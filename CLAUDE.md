@@ -43,7 +43,9 @@ Read this first. It is the compacted history of the project so a new session can
 - Commit as `superxplodz <superxplodz@users.noreply.github.com>`. Pull/rebase first: the app pushes "Update collection" commits often.
 
 ## Open tasks (as of 2026-11-29)
-1. Colours still unknown: BX-14 04 Hells Scythe, BX-14 06 Wizard Arrow, BX-36 01, UX-05 01 (Mall of Toys calls it "Standard"), UX-12 01, CX-17 01. BX-55 02-06 releases 2026-12-26, so fill after release.
+1. Done 2026-11-29: BX-14 04 Green, BX-14 06 "Copper red?" (BeysAndBricks Red, Fandom brown), BX-36 01 Teal (Fandom + product photo only), UX-05 01 Purple, UX-12 01 Pink / purple, CX-17 01 Blue / purple. Still to do: BX-55 02-06 releases 2026-12-26, fill after release.
+   - Network: this session uses the `beyblade-tracker` cloud environment, which allows beysandbricks.com, otakumart.co.nz, malloftoys.com, beyblade.fandom.com, wafuu.com, japan-figure.com, hlj.com. eBay blocks bots.
+   - Fast lookups: BeysAndBricks `xmlsitemap.php?type=products` lists every per-pull page ("Primary Color" field). Fandom API `api.php?action=parse&prop=wikitext&page=<Bey name>` lists release colours. Shopify stores serve `/products/<handle>.json`.
 2. Disputed colours (marked `?`): BX-24 02, BX-31 01, BX-39 02/03, CX-08 01, CX-19 01/03, plus others in `BEY_COLOR`. Confirm with box art or a third retailer.
 3. His collection has a custom "Turquoise" Reaper main blade copy. It is probably CX-05 02 Rhino Reaper (BeysAndBricks lists it Green). Ask him before moving it.
 4. Limited/metal-coat releases (BX-00/UX-00/CX-00 products) are separate products. Consider linking them as colour variants of the base part.
