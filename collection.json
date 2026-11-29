@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updatedAt": 1795949158528,
+ "updatedAt": 1795955474821,
  "owned": {
   "tt:lock:emperor@tt:p:cx-11-emperor-might-deck-set#0": 1,
   "tt:main:might@tt:p:cx-11-emperor-might-deck-set#0": 1,
@@ -59,7 +59,8 @@
   "tt:blade:hells-hammer@tt:p:ux-02-starter-hells-hammer-3-70h#0": 1,
   "tt:ratchet:3-85@tt:p:ux-10-customize-set-u#0": 1,
   "tt:bit:bs@tt:p:bx-44-booster-tricera-press-m-85bs#0": 1,
-  "tt:main:reaper@tt:p:cx-05-random-booster-vol-6#1": 1
+  "tt:main:reaper@tt:p:cx-05-random-booster-vol-6#1": 1,
+  "tt:launcher:long-winder-launcher@tt:p:cx-07-starter-pegasus-blast-atr#x": 1
  },
  "wish": {},
  "want": {},
@@ -252,7 +253,8 @@
     "tt:lock:pegasus@tt:p:cx-07-starter-pegasus-blast-atr#0",
     "tt:main:blast@tt:p:cx-07-starter-pegasus-blast-atr#0",
     "tt:assist:a@tt:p:cx-07-starter-pegasus-blast-atr#0",
-    "tt:rbit:tr@tt:p:cx-07-starter-pegasus-blast-atr#0"
+    "tt:rbit:tr@tt:p:cx-07-starter-pegasus-blast-atr#0",
+    "tt:launcher:long-winder-launcher@tt:p:cx-07-starter-pegasus-blast-atr#x"
    ],
    "date": "2026-11-18",
    "note": "",
@@ -264,5 +266,6 @@
  "seen": {},
  "target": {},
  "vcolor": {},
- "cvars": []
+ "cvars": [],
+ "sales": []
 }
