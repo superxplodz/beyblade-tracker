@@ -49,6 +49,6 @@ Read this first. It is the compacted history of the project so a new session can
 2. Done 2026-11-29: BX-24 02 Yellow, BX-31 01 Red, BX-39 02 Yellow / 03 Green (were swapped), CX-08 01 Red / orange, CX-19 01 Gold / green, 02 Red / blue, 03 Black / red. Only `?` left: BX-14 06 "Copper red?".
    - Known retailer errors: BeysAndBricks CX-19 03 page shows the 01 photo and says Yellow. Otakumart lists unnumbered select pulls in a different order than the codes.
 3. His collection has a custom "Turquoise" Reaper main blade copy. It is probably CX-05 02 Rhino Reaper (BeysAndBricks lists it Green). Ask him before moving it.
-4. Limited/metal-coat releases (BX-00/UX-00/CX-00 products) are separate products. Consider linking them as colour variants of the base part.
+4. Done 2026-11-29: limited releases were already variants of the base part (same part id). Fixed a bug where every BX-00 product showed "Upper Form". `pullColor()` in extras.js now keys -00 products by product id (`'tt:p:<slug>#i'`) and reads "Metal Coat: X" / "X Ver." from the name.
 5. Metal Taper (CX-20) battle type: CX-20 released 2026-11-21, so it can now be confirmed.
 6. Shopee price scan paused at a CAPTCHA. Never solve CAPTCHAs; ask him to clear it in the browser. FB groups scanned: Beyblade Indonesia Marketplace, Beyblade X Indonesia Community, FJBBI. Read-only, never post or message.

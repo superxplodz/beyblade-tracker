@@ -79,7 +79,6 @@
     'tt|BX-48#0': 'Black', 'tt|BX-48#1': 'Blue', 'tt|BX-48#2': 'Black', 'tt|BX-48#3': 'Gold', 'tt|BX-48#4': 'Red',
     'tt|BX-50#1': 'Black', 'tt|BX-50#2': 'White / green', 'tt|BX-50#3': 'Red', 'tt|BX-50#4': 'Yellow', 'tt|BX-50#5': 'Purple',
     'tt|BX-55#0': 'Silver / clear green',
-    'tt|BX-00#0': 'Upper Form', 'tt|BX-00#1': 'Barrage Form',
     'tt|UX-05#0': 'Purple', 'tt|UX-05#1': 'Black', 'tt|UX-05#2': 'Yellow',
     'tt|UX-12#0': 'Pink / purple', 'tt|UX-12#1': 'Green', 'tt|UX-12#2': 'Blue', 'tt|UX-12#3': 'Yellow', 'tt|UX-12#4': 'Black', 'tt|UX-12#5': 'Red',
     'tt|UX-16#0': 'Cyan', 'tt|UX-16#1': 'Grey / white', 'tt|UX-16#2': 'Pink / yellow',
@@ -101,6 +100,18 @@
     'tt|CX-08#0': 'Red / orange',
     'tt|CX-08#1': 'Blue',
     'tt|BX-31#0': 'Red',
+    // Code-00 releases (BX-00/UX-00/CX-00) share one code, so they are keyed by product id instead.
+    'tt:p:bx-00-random-booster-lightning-l-drago-1-60f#0': 'Upper Form', 'tt:p:bx-00-random-booster-lightning-l-drago-1-60f#1': 'Barrage Form',
+  };
+  // Colour of one pull. Shared -00 codes never use the code key; their name can carry the colour
+  // ("Metal Coat: Black", "Gunmetal Ver.", "Red Ver.").
+  const pullColor = (prod, i) => {
+    if (BEY_COLOR[`${prod.id}#${i}`]) return BEY_COLOR[`${prod.id}#${i}`];
+    if (!/-00H?$/.test(prod.code)) return BEY_COLOR[`${prod.brand}|${prod.code}#${i}`] || '';
+    const coat = prod.name.match(/Metal Coat: ([^(]+?)\s*(\(|$)/);
+    if (coat) return `Metal coat ${coat[1].trim().toLowerCase()}`;
+    const ver = prod.name.match(/\(?([A-Z][a-z]+) Ver\.\)?/);
+    return ver ? ver[1] : '';
   };
   // Single beys inside multi-bey sets that have their own photo
   const BEY_IMG = { 'UX-15#1': 'combos/UX15-tyrr', 'CX-11#2': 'combos/CX11-sharkgill', 'UX-10#1': 'combos/UX10-pteraswing',
@@ -205,7 +216,7 @@
       bey.img = img || prodImg;
       for (const pid of bey.parts) {
         const vid = `${pid}@${prod.id}#${i}`;
-        C.variants[vid] = { id: vid, part: pid, product: prod.id, bey: i, label: `${prod.code} · ${bey.name}`, img: bey.img || C.parts[pid].img, color: (BEY_COLOR[`${prod.brand}|${prod.code}#${i}`] || '').replace(/\?$/, ''), colorUnsure: /\?$/.test(BEY_COLOR[`${prod.brand}|${prod.code}#${i}`] || '') };
+        C.variants[vid] = { id: vid, part: pid, product: prod.id, bey: i, label: `${prod.code} · ${bey.name}`, img: bey.img || C.parts[pid].img, color: pullColor(prod, i).replace(/\?$/, ''), colorUnsure: /\?$/.test(pullColor(prod, i)) };
       }
     });
     prod.extra.forEach(pid => {
