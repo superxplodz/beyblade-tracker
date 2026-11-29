@@ -245,6 +245,9 @@
   .toast:not([hidden]) { display: flex; align-items: center; gap: 10px; }
   .toast-undo { border: 0; border-radius: var(--r-pill); background: var(--accent); color: var(--on-accent); font: inherit; font-weight: 800; min-height: 36px; padding: 0 14px; cursor: pointer; }
   /* Edit purchase dialog */
+  .nudge { width: 100%; margin-top: var(--s-3); display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; cursor: pointer; color: var(--text); font: inherit; min-height: 56px; border-color: var(--accent); }
+  .nudge > span[aria-hidden] { font-size: 24px; color: var(--accent); }
+  .fillrow { flex-wrap: wrap; } .fillrow .input { flex: 1 1 130px; max-width: 180px; }
   .stepper.big button { width: 44px; height: 44px; }
   .ebrow { flex-wrap: wrap; min-height: 60px; }
   .ebrow .icon-btn { width: 44px; height: 44px; }
@@ -754,6 +757,8 @@
     save(quiet ? '' : `Removed ${x.lot ? x.name : 'one ' + (p?.code || '') + ' purchase'}`);
   }
   const purchaseBrand = x => x.lot ? x.brand : productById(x.pid)?.brand;
+  const buyTitle = x => { if (x.lot) return x.name; const p = productById(x.pid); return p ? `${p.code} ${x.bey === 'all' ? p.name : p.beys[x.bey].name}` : 'Purchase'; };
+  const buyCost = x => (x.price || 0) + (x.ship || 0);
 
   // ---------- Rendering helpers ----------
   const fmtDay = d => new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
@@ -802,16 +807,19 @@
     const wantSets = brandProducts().filter(p => S.want[p.id]);
     const metaOwned = owned.filter(p => { const st = pStat(p); return st && (TIERV[st.tier] || 0) >= 4; }).length;
     const deck = bestMetaDeck(true);
-    const spentAll = purchases.reduce((t, x) => t + (x.price || 0), 0);
+    const spentAll = purchases.reduce((t, x) => t + buyCost(x), 0);
+    const noPrice = purchases.filter(x => !x.price);
     let h = `<div class="hero">
       <h2>${owned.length ? 'Your vault' : 'Start your vault'}</h2>
       <div class="muted small">${brandName(brand)} · ${owned.length ? `${pieces} pieces from ${purchases.length} purchase${purchases.length === 1 ? '' : 's'}` : 'Add a set from Sets, or single parts from Parts'}</div>
       <div class="tiles">
         <div class="tile"><div class="k">Unique parts</div><div class="v">${battleOwned.length}</div></div>
         <div class="tile"><div class="k">Total pieces</div><div class="v">${pieces}</div></div>
-        <div class="tile"><div class="k">Total spent</div><div class="v" style="font-size:${spentAll > 99999999 ? '1.2rem' : '1.45rem'}">${spentAll ? rp(spentAll) : '—'}</div></div>
+        <div class="tile"><div class="k">Total spent</div><div class="v" style="font-size:${spentAll > 99999999 ? '1.2rem' : '1.45rem'}">${spentAll ? rp(spentAll) : '—'}</div>
+          ${noPrice.length ? `<div class="small muted">(${noPrice.length} without price)</div>` : ''}</div>
         <div class="tile"><div class="k">A-tier or better</div><div class="v">${metaOwned}</div></div>
       </div></div>`;
+    if (noPrice.length) h += `<button class="card nudge" data-fillprices="1"><span><b>${noPrice.length} purchase${noPrice.length === 1 ? ' has' : 's have'} no price</b><br><span class="muted small">Tap to fill ${noPrice.length === 1 ? 'it' : 'them'} in</span></span><span aria-hidden="true">›</span></button>`;
     if (owned.length) {
       h += `<div class="section-head"><h2>Best deck you can build</h2><button class="btn btn-sm" data-tab="decks">Open in Decks</button></div>
         <div class="card stack">${deck.slots.some(s => Object.keys(s.p).length) ? deck.slots.map((s, i) => `<div class="row"><span class="rank">${i + 1}</span>
@@ -834,8 +842,7 @@
       ${img(setImg(p), p.img)}<div class="main" data-gotoset="${esc(p.code)}"><div class="name">${esc(p.code)} ${esc(p.name)}</div><div class="sub">${esc(p.beys.map(b => b.name).join(' · '))}</div></div>
       <button class="btn btn-sm" data-want="${esc(p.id)}">Remove</button></div>`).join('')}</div>`;
     if (wish.length) h += `<div class="section-head"><h2>Wishlist parts</h2></div><div class="list">${wish.map(partRow).join('')}</div>`;
-    const spent = purchases.reduce((t, x) => t + (x.price || 0), 0);
-    h += `<div class="section-head" id="purchases"><h2>Purchases</h2>${spent ? `<span class="muted small">Spent <b style="color:var(--text)">${rp(spent)}</b></span>` : ''}</div>
+    h += `<div class="section-head" id="purchases"><h2>Purchases</h2>${spentAll ? `<span class="muted small">Spent <b style="color:var(--text)">${rp(spentAll)}</b>${noPrice.length ? ` (${noPrice.length} without price)` : ''}</span>` : ''}</div>
       <div class="grid grid-2" style="margin-bottom:12px"><button class="btn btn-primary" id="logSet">+ Log a set</button><button class="btn" id="logLot">+ Loose parts / lot</button></div>`;
     const gaps = purchases.map(x => [x, missingFromBuy(x)]).filter(([, m]) => m.length);
     if (gaps.length) h += `<div class="card" style="margin-bottom:12px"><div class="name" style="font-weight:700">Missing from the box</div>
@@ -1541,6 +1548,15 @@
     else if (!takeOne(E.parts, id)) { const i = E.parts.map(baseOf).lastIndexOf(baseOf(id)); if (i >= 0) E.parts.splice(i, 1); }
     E.partial = boxMissing(E).length > 0; E.confirm = false; ebRefresh();
   }
+  // Quick list to fill in purchases logged without a price
+  function fillPricesDialog() {
+    const list = S.purchases.filter(x => purchaseBrand(x) === brand && !x.price);
+    openDlg(`<div class="dlg-head"><h2>Add missing prices</h2><button class="btn icon-btn" data-close aria-label="Close">✕</button></div>
+      <p class="muted" style="margin:0">Type what you paid. 150k, 150rb and 1,2jt all work. Leave blank to skip.</p>
+      ${list.length ? `<div class="list">${list.map(x => `<div class="item fillrow"><div class="main" style="cursor:default"><div class="name">${esc(buyTitle(x))}</div><div class="sub"><span>${esc(x.date)}</span><span>${x.parts.length} parts</span></div></div>
+        <input class="input" data-fillprice="${esc(x.id)}" inputmode="numeric" placeholder="e.g. 150k" aria-label="Price for ${esc(buyTitle(x))}"></div>`).join('')}</div>
+      <div class="row" style="justify-content:flex-end"><button class="btn btn-primary" id="fillSave">Save prices</button></div>` : '<div class="okbox">Every purchase has a price.</div>'}`);
+  }
   function settingsDialog() {
     const tok = ghToken();
     const theme = document.documentElement.dataset.theme || 'auto';
@@ -1658,6 +1674,10 @@
     else if (t.id === 'addCustom') customDialog();
     else if (t.id === 'logSet') logSetDialog();
     else if (t.id === 'logLot') { if (!ui.lot || ui.lot.brand !== brand) ui.lot = { brand, name: '', date: today(), price: '', note: '', q: '', cat: 'all', items: {} }; lotDialog(); }
+    else if (d.fillprices) fillPricesDialog();
+    else if (t.id === 'fillSave') { let n = 0;
+      document.querySelectorAll('[data-fillprice]').forEach(i => { const v = parsePrice(i.value); const x = S.purchases.find(y => y.id === i.dataset.fillprice); if (v && x) { x.price = v; n++; } });
+      if (!n) { toast('Type at least one price'); return; } dlg.close(); save(`Saved ${n} price${n === 1 ? '' : 's'}`); }
     else if (t.id === 'lotSave') { if (addLot(ui.lot)) { ui.lot = null; dlg.close(); } else toast('Add at least one part'); }
     else if (t.id === 'cSave') {
       const name = $('cName').value.trim(); if (!name) return;
