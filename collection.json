@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updatedAt": 1795958491750,
+ "updatedAt": 1795958586926,
  "owned": {
   "tt:lock:emperor@tt:p:cx-11-emperor-might-deck-set#0": 1,
   "tt:main:might@tt:p:cx-11-emperor-might-deck-set#0": 1,
@@ -60,12 +60,24 @@
   "tt:ratchet:3-85@tt:p:ux-10-customize-set-u#0": 1,
   "tt:bit:bs@tt:p:bx-44-booster-tricera-press-m-85bs#0": 1,
   "tt:main:reaper@tt:p:cx-05-random-booster-vol-6#1": 1,
-  "tt:launcher:long-winder-launcher@tt:p:cx-07-starter-pegasus-blast-atr#x": 1
+  "tt:launcher:long-winder-launcher@tt:p:cx-07-starter-pegasus-blast-atr#x": 1,
+  "tt:stadium:xtreme-stadium@tt:p:bx-10-xtreme-stadium#x": 1
  },
  "wish": {},
  "want": {},
  "notes": {},
  "purchases": [
+  {
+   "id": "umx1vdelq",
+   "pid": "tt:p:bx-10-xtreme-stadium",
+   "bey": "all",
+   "parts": [
+    "tt:stadium:xtreme-stadium@tt:p:bx-10-xtreme-stadium#x"
+   ],
+   "date": "2026-11-29",
+   "price": 468131,
+   "note": ""
+  },
   {
    "id": "umx1nqm5i",
    "lot": true,
