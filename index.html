@@ -251,7 +251,8 @@
   .monthrow { display: grid; grid-template-columns: 82px 1fr auto; align-items: center; gap: 10px; width: 100%; min-height: 40px; border: 0; border-radius: var(--r-md); background: none; color: var(--text); font: inherit; font-size: var(--fs-sm); text-align: left; padding: 0 6px; cursor: pointer; }
   .monthrow[aria-pressed="true"] { background: var(--surface-2); outline: 2px solid var(--accent); outline-offset: -2px; }
   .monthrow .bar { display: block; }
-  .fillrow { flex-wrap: wrap; } .fillrow .input { flex: 1 1 130px; max-width: 180px; }
+  .fillrow { flex-wrap: wrap; }
+  .sellbtn { min-height: 32px; margin-left: 4px; } .fillrow .input { flex: 1 1 130px; max-width: 180px; }
   .stepper.big button { width: 44px; height: 44px; }
   .ebrow { flex-wrap: wrap; min-height: 60px; }
   .ebrow .icon-btn { width: 44px; height: 44px; }
@@ -390,7 +391,7 @@
   const TABS = ['home', 'parts', 'sets', 'meta', 'decks'];
 
   // ---------- State ----------
-  const blank = () => ({ v: 1, updatedAt: 0, owned: {}, wish: {}, want: {}, notes: {}, purchases: [], custom: [], decks: [], seen: {}, target: {}, vcolor: {}, cvars: [] });
+  const blank = () => ({ v: 1, updatedAt: 0, owned: {}, wish: {}, want: {}, notes: {}, purchases: [], custom: [], decks: [], seen: {}, target: {}, vcolor: {}, cvars: [], sales: [] });
   let S = blank();
   let brand = 'tt', tab = 'home';
   const ui = { partsQ: '', partsCat: 'all', partsShow: 'all', partsSort: 'meta', partsType: 'any', ovWin: null, setsQ: '', setsLine: 'all', setsShow: 'all',
@@ -475,7 +476,7 @@
   const vqty = id => S.owned[id] || 0;
   const qty = id => (S.owned[id] || 0) + (C.partVariants[id] || []).reduce((n, v) => n + (S.owned[v.id] || 0), 0);
   function migrate() {
-    S.want = S.want || {}; S.seen = S.seen || {}; S.target = S.target || {}; S.vcolor = S.vcolor || {}; S.cvars = S.cvars || [];
+    S.want = S.want || {}; S.seen = S.seen || {}; S.target = S.target || {}; S.vcolor = S.vcolor || {}; S.cvars = S.cvars || []; S.sales = S.sales || [];
     for (const x of S.purchases) {
       if (x.lot || !x.parts || x.parts.some(id => id.includes('@'))) continue;
       const p = productById(x.pid); if (!p) continue;
@@ -830,6 +831,8 @@
     const deck = bestMetaDeck(true);
     const spentAll = purchases.reduce((t, x) => t + buyCost(x), 0);
     const noPrice = purchases.filter(x => !x.price);
+    const sales = (S.sales || []).filter(s => s.brand === brand);
+    const soldAll = sales.reduce((t, s) => t + (s.price || 0), 0);
     let h = `<div class="hero">
       <h2>${owned.length ? 'Your vault' : 'Start your vault'}</h2>
       <div class="muted small">${brandName(brand)} · ${owned.length ? `${pieces} pieces from ${purchases.length} purchase${purchases.length === 1 ? '' : 's'}` : 'Add a set from Sets, or single parts from Parts'}</div>
@@ -838,6 +841,7 @@
         <div class="tile"><div class="k">Total pieces</div><div class="v">${pieces}</div></div>
         <div class="tile"><div class="k">Total spent</div><div class="v" style="font-size:${spentAll > 99999999 ? '1.2rem' : '1.45rem'}">${spentAll ? rp(spentAll) : '—'}</div>
           ${noPrice.length ? `<div class="small muted">(${noPrice.length} without price)</div>` : ''}</div>
+        ${sales.length ? `<div class="tile"><div class="k">Net spent</div><div class="v" style="font-size:1.45rem">${rp(spentAll - soldAll)}</div><div class="small muted">Sold ${rp(soldAll)}</div></div>` : ''}
         <div class="tile"><div class="k">A-tier or better</div><div class="v">${metaOwned}</div></div>
       </div></div>`;
     if (noPrice.length) h += `<button class="card nudge" data-fillprices="1"><span><b>${noPrice.length} purchase${noPrice.length === 1 ? ' has' : 's have'} no price</b><br><span class="muted small">Tap to fill ${noPrice.length === 1 ? 'it' : 'them'} in</span></span><span aria-hidden="true">›</span></button>`;
@@ -897,6 +901,10 @@
           <button class="btn btn-sm" data-editbuy="${esc(x.id)}">Edit</button></div>`;
       }).join('') + `</div>` : '<div class="card empty">No purchases match this filter.</div>';
     } else h += '<div class="card empty">No purchases logged yet.</div>';
+    if (sales.length) h += `<div class="section-head" id="sales"><h2>Sold / traded</h2><span class="muted small">Received <b style="color:var(--text)">${rp(soldAll)}</b></span></div>
+      <div class="list">${sales.map(s => `<div class="item"><div class="main" style="cursor:default"><div class="name">${esc(saleTitle(s))}</div>
+        <div class="sub"><span class="tag">${s.price ? 'Sold' : 'Trade'}</span><span>${esc(s.date)}</span><span>${s.parts.length} part${s.parts.length === 1 ? '' : 's'}</span>${s.price ? `<span>${rp(s.price)}</span>` : ''}${s.note ? `<span>${esc(s.note)}</span>` : ''}</div></div>
+        <button class="btn btn-sm" data-unsale="${esc(s.id)}">Undo</button></div>`).join('')}</div>`;
     $('tab-home').innerHTML = h;
   }
 
@@ -1301,12 +1309,12 @@
       ${priceBlock(id, searchName(p))}
       <h3>Your copies</h3>
       <div class="list">
-        <div class="item">${swatch('')}<div class="main"><div class="name">Colour not specified</div><div class="sub">Loose, from a lot, or unsure which release</div></div>
+        <div class="item">${swatch('')}<div class="main"><div class="name">Colour not specified</div><div class="sub">Loose, from a lot, or unsure which release${vqty(id) ? ` <button class="linkbtn sellbtn" data-sellcopy="${esc(id)}">Sell or trade</button>` : ''}</div></div>
           <div class="stepper ${vqty(id) ? '' : 'zero'}"><button data-vdec="${esc(id)}">−</button><span>${vqty(id)}</span><button data-vinc="${esc(id)}">+</button></div></div>
         ${vars.map(v => { const prod = productById(v.product); const q = vqty(v.id); const col = vColor(v);
           return `<div class="item ${q ? 'owned' : ''}">${img(v.img, (prod?.img || '') + '|' + (p.img || ''))}
             <div class="main"><div class="name">${swatch(col)}${esc(colLabel(v))}${unsure(v)}${isPrize(v) ? ' <span class="tag tag-up">Prize</span>' : ''}</div>
-              <div class="sub">${v.custom ? 'Your own entry' + moveRow(S.cvars.find(c => c.id === v.id) || { id: v.id, part: v.part, color: v.label }) : `${esc(prod.code)}${typeof v.bey === 'number' ? ' ' + String(v.bey + 1).padStart(2, '0') : ''} · ${esc(v.bey === 'x' ? 'Loose part in ' + prod.name : prod.beys[v.bey].name)}`}</div></div>
+              <div class="sub">${v.custom ? 'Your own entry' + moveRow(S.cvars.find(c => c.id === v.id) || { id: v.id, part: v.part, color: v.label }) : `${esc(prod.code)}${typeof v.bey === 'number' ? ' ' + String(v.bey + 1).padStart(2, '0') : ''} · ${esc(v.bey === 'x' ? 'Loose part in ' + prod.name : prod.beys[v.bey].name)}`}${q ? ` <button class="linkbtn sellbtn" data-sellcopy="${esc(v.id)}">Sell or trade</button>` : ''}</div></div>
             <div class="stepper ${q ? '' : 'zero'}"><button data-vdec="${esc(v.id)}">−</button><span>${q}</span><button data-vinc="${esc(v.id)}">+</button></div></div>`; }).join('')}
       </div>
       <details class="morecol"><summary>Colour not listed?</summary>
@@ -1531,7 +1539,7 @@
       ? `<div class="okbox">Save these changes? <b>${esc(sum || 'Details only')}</b></div>
         <div class="row between"><button class="btn" data-ebback="1">Back</button><button class="btn btn-primary" data-ebsave="1">Confirm save</button></div>`
       : `<div class="muted small">${esc(sum ? 'Changes: ' + sum : 'No part changes yet')}</div>
-        <div class="row between wrap" style="gap:8px"><button class="btn btn-danger" data-unbuy="${esc(E.uid)}">Delete</button>
+        <div class="row between wrap" style="gap:8px"><div class="row" style="gap:8px"><button class="btn btn-danger" data-unbuy="${esc(E.uid)}">Delete</button><button class="btn" data-sellbuy="${esc(E.uid)}">Sell / trade</button></div>
           <div class="row" style="gap:8px"><button class="btn" data-close>Cancel</button><button class="btn btn-primary" data-ebsave="1">Save</button></div></div>`;
   }
   // Swap the box contents (old set / pull out, new in). Parts added by hand stay.
@@ -1596,6 +1604,50 @@
     else if (!takeOne(E.parts, id)) { const i = E.parts.map(baseOf).lastIndexOf(baseOf(id)); if (i >= 0) E.parts.splice(i, 1); }
     E.partial = boxMissing(E).length > 0; E.confirm = false; ebRefresh();
   }
+  // ---- Sell or trade: copies leave S.owned and are logged in S.sales (price empty = trade)
+  // rows: [{ id, max, n }] where id is a part or copy id; from: purchase id when started from a purchase
+  function sellDialog(rows, from) {
+    if (ui.eb) { ui.eb.newCvars.forEach(dropCvar); ui.eb = null; }
+    ui.sell = { rows, from: from || null };
+    openDlg(`<div class="dlg-head"><h2>Sell or trade</h2><button class="btn icon-btn" data-close aria-label="Close">✕</button></div>
+      <p class="muted" style="margin:0">These copies leave your collection. Leave the price empty for a trade.</p>
+      <div class="list" id="sellRows"></div>
+      <div class="grid grid-2"><label class="muted small">Date<input class="input" id="sellDate" type="date" value="${today()}"></label>
+        <label class="muted small">Price received (Rp)<input class="input" id="sellPrice" inputmode="numeric" placeholder="e.g. 120k"></label></div>
+      <label class="muted small">Note · optional<input class="input" id="sellNote" placeholder="e.g. sold to Budi, traded for a 9-60"></label>
+      <div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-close>Cancel</button><button class="btn btn-primary" id="sellSave">Log it</button></div>`);
+    sellRefresh();
+  }
+  function sellRefresh() {
+    $('sellRows').innerHTML = ui.sell.rows.map((r, i) => { const pid = baseOf(r.id), q = part(pid), v = C.variants[r.id];
+      return `<div class="item">${img(v?.img || q?.img, '', 'thumb-sm')}<div class="main" style="cursor:default"><div class="name">${esc(q ? label(q) : pid)}</div>
+          <div class="sub">${swatch(v ? vColor(v) : '')}<span>${esc(copyLabel(r.id))}</span><span>own ${vqty(r.id)}</span></div></div>
+        <div class="stepper big ${r.n ? '' : 'zero'}"><button data-selldec="${i}" aria-label="One less">−</button><span>${r.n}</span><button data-sellinc="${i}" aria-label="One more">+</button></div></div>`; }).join('');
+  }
+  // Rows for selling from a purchase: its copies you still own
+  function buySellRows(x) {
+    return Object.entries(countIds(x.parts)).map(([id, n]) => ({ id, max: Math.min(n, vqty(id)) })).filter(r => r.max > 0).map(r => ({ ...r, n: r.max }));
+  }
+  function sellSave() {
+    const L = ui.sell, want = L.rows.flatMap(r => Array(r.n).fill(r.id));
+    if (!want.length) { toast('Pick at least one part'); return; }
+    const parts = [];
+    for (const id of want) if (S.owned[id]) { parts.push(id); if (--S.owned[id] <= 0) delete S.owned[id]; }
+    const sale = { id: 's' + Date.now().toString(36), brand: part(baseOf(want[0]))?.brand || brand, date: $('sellDate').value || today(),
+      price: parsePrice($('sellPrice').value), note: $('sellNote').value.trim(), parts, ...(L.from ? { from: L.from } : {}) };
+    S.sales.unshift(sale); ui.sell = null; dlg.close(); save('');
+    toast(`${sale.price ? 'Sold' : 'Traded'} ${parts.length} part${parts.length === 1 ? '' : 's'}${sale.price ? ' for ' + rp(sale.price) : ''}`, () => removeSale(sale.id, true));
+  }
+  // Take a sale back out: its copies return to your collection
+  function removeSale(id, quiet) {
+    const i = S.sales.findIndex(s => s.id === id); if (i < 0) return;
+    const s = S.sales[i];
+    for (const v of s.parts) S.owned[v] = (S.owned[v] || 0) + 1;
+    S.sales.splice(i, 1); save(quiet ? 'Sale undone' : '');
+    if (!quiet) toast('Sale removed. Parts are back.', () => { for (const v of s.parts) if (S.owned[v] && --S.owned[v] <= 0) delete S.owned[v]; S.sales.splice(i, 0, s); save('Sale restored'); });
+  }
+  const saleTitle = s => { const names = [...new Set(s.parts.map(id => { const q = part(baseOf(id)); return q ? label(q) : baseOf(id); }))];
+    return names.slice(0, 3).join(', ') + (names.length > 3 ? ` +${names.length - 3}` : ''); };
   // Quick list to fill in purchases logged without a price
   function fillPricesDialog() {
     const list = S.purchases.filter(x => purchaseBrand(x) === brand && !x.price);
@@ -1723,6 +1775,12 @@
     else if (t.id === 'logSet') logSetDialog();
     else if (t.id === 'logLot') { if (!ui.lot || ui.lot.brand !== brand) ui.lot = { brand, name: '', date: today(), price: '', note: '', q: '', cat: 'all', items: {} }; lotDialog(); }
     else if (d.fillprices) fillPricesDialog();
+    else if (d.sellcopy) sellDialog([{ id: d.sellcopy, max: vqty(d.sellcopy), n: 1 }]);
+    else if (d.sellbuy) { const x = S.purchases.find(y => y.id === d.sellbuy); const rows = x ? buySellRows(x) : [];
+      if (rows.length) sellDialog(rows, x.id); else toast('None of these copies are in your collection now'); }
+    else if (d.sellinc || d.selldec) { const r = ui.sell?.rows[+(d.sellinc || d.selldec)]; if (r) { r.n = Math.max(0, Math.min(r.max, r.n + (d.sellinc ? 1 : -1))); sellRefresh(); } }
+    else if (t.id === 'sellSave') sellSave();
+    else if (d.unsale) removeSale(d.unsale);
     else if (d.buyplat !== undefined) { ui.buyPlat = d.buyplat; renderHome(); }
     else if (d.buymonth !== undefined) { ui.buyMonth = ui.buyMonth === d.buymonth ? 'all' : d.buymonth; renderHome(); }
     else if (t.id === 'fillSave') { let n = 0;
