@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updatedAt": 1795945766310,
+ "updatedAt": 1795949158528,
  "owned": {
   "tt:lock:emperor@tt:p:cx-11-emperor-might-deck-set#0": 1,
   "tt:main:might@tt:p:cx-11-emperor-might-deck-set#0": 1,
@@ -45,7 +45,6 @@
   "tt:blade:wizard-arrow@tt:p:bx-05-booster-wizard-arrow-4-80b#0": 1,
   "tt:ratchet:4-80@tt:p:bx-05-booster-wizard-arrow-4-80b#0": 1,
   "tt:bit:b@tt:p:bx-05-booster-wizard-arrow-4-80b#0": 1,
-  "tt:main:reaper@c#turquoise": 1,
   "tt:lock:hells@tt:p:cx-05-random-booster-vol-6#2": 1,
   "tt:main:arc@tt:p:cx-05-random-booster-vol-6#2": 1,
   "tt:assist:t@tt:p:cx-05-random-booster-vol-6#2": 1,
@@ -59,7 +58,8 @@
   "tt:ratchet:1-70@tt:p:cx-20-customize-set-c#x": 1,
   "tt:blade:hells-hammer@tt:p:ux-02-starter-hells-hammer-3-70h#0": 1,
   "tt:ratchet:3-85@tt:p:ux-10-customize-set-u#0": 1,
-  "tt:bit:bs@tt:p:bx-44-booster-tricera-press-m-85bs#0": 1
+  "tt:bit:bs@tt:p:bx-44-booster-tricera-press-m-85bs#0": 1,
+  "tt:main:reaper@tt:p:cx-05-random-booster-vol-6#1": 1
  },
  "wish": {},
  "want": {},
@@ -113,7 +113,7 @@
    "brand": "tt",
    "name": "Facebook Auction 2",
    "parts": [
-    "tt:main:reaper@c#turquoise",
+    "tt:main:reaper@tt:p:cx-05-random-booster-vol-6#1",
     "tt:lock:wolf@tt:p:cx-10-booster-wolf-hunt-f0-60db#0",
     "tt:lock:hells@tt:p:cx-05-random-booster-vol-6#2",
     "tt:main:arc@tt:p:cx-05-random-booster-vol-6#2",
@@ -264,11 +264,5 @@
  "seen": {},
  "target": {},
  "vcolor": {},
- "cvars": [
-  {
-   "id": "tt:main:reaper@c#turquoise",
-   "part": "tt:main:reaper",
-   "color": "Turquoise"
-  }
- ]
+ "cvars": []
 }
