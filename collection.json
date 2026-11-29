@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updatedAt": 1795945605734,
+ "updatedAt": 1795945697512,
  "owned": {
   "tt:lock:emperor@tt:p:cx-11-emperor-might-deck-set#0": 1,
   "tt:main:might@tt:p:cx-11-emperor-might-deck-set#0": 1,
@@ -53,12 +53,29 @@
   "tt:bit:gn@tt:p:ux-06-booster-leon-crest-7-60gn#0": 1,
   "tt:ratchet:1-70@tt:p:ux-15-shark-scale-deck-set#1": 1,
   "tt:ratchet:3-60@tt:p:bx-31-random-booster-vol-3#1": 1,
-  "tt:bit:l@tt:p:ux-15-shark-scale-deck-set#1": 1
+  "tt:bit:l@tt:p:ux-15-shark-scale-deck-set#1": 1,
+  "tt:rblade:glory-valkyrie@tt:p:ux-20-starter-glory-valkyrie-lf#0": 1,
+  "tt:bit:j@tt:p:ux-17-starter-meteor-dragoon-3-70j#0": 1,
+  "tt:ratchet:1-70@tt:p:cx-20-customize-set-c#x": 1
  },
  "wish": {},
  "want": {},
  "notes": {},
  "purchases": [
+  {
+   "id": "umx1np52g",
+   "lot": true,
+   "brand": "tt",
+   "name": "Facebook Auction 4",
+   "parts": [
+    "tt:rblade:glory-valkyrie@tt:p:ux-20-starter-glory-valkyrie-lf#0",
+    "tt:bit:j@tt:p:ux-17-starter-meteor-dragoon-3-70j#0",
+    "tt:ratchet:1-70@tt:p:cx-20-customize-set-c#x"
+   ],
+   "date": "2026-11-29",
+   "price": 398750,
+   "note": ""
+  },
   {
    "id": "umwtcdqrj",
    "lot": true,
