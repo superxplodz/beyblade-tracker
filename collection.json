@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updatedAt": 1795442960577,
+ "updatedAt": 1795945601052,
  "owned": {
   "tt:lock:emperor@tt:p:cx-11-emperor-might-deck-set#0": 1,
   "tt:main:might@tt:p:cx-11-emperor-might-deck-set#0": 1,
@@ -63,7 +63,7 @@
    "id": "umwtcdqrj",
    "lot": true,
    "brand": "tt",
-   "name": "Loose parts",
+   "name": "Facebot Auction 3",
    "parts": [
     "tt:ratchet:1-70@tt:p:ux-15-shark-scale-deck-set#1",
     "tt:ratchet:3-60@tt:p:bx-31-random-booster-vol-3#1",
