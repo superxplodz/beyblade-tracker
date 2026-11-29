@@ -67,14 +67,15 @@
   const BEY_COLOR = {
     // Random booster pulls (index 0 = 01). Cross-checked across Otakumart, BeysAndBricks, Mall of Toys,
     // BeyWarehouse and eBay listings, Nov 2026. Pulls no retailer names a colour for are left blank.
+    // A trailing '?' marks a colour where sources disagree; the app shows it as unconfirmed.
     'tt|BX-14#0': 'Purple', 'tt|BX-14#1': 'Orange', 'tt|BX-14#2': 'Black', 'tt|BX-14#4': 'Blue',
     'tt|BX-16#1': 'Black / pink', 'tt|BX-16#2': 'Yellow',
-    'tt|BX-24#0': 'Green / black', 'tt|BX-24#1': 'Yellow', 'tt|BX-24#2': 'Black', 'tt|BX-24#3': 'Blue', 'tt|BX-24#4': 'Red', 'tt|BX-24#5': 'Purple',
+    'tt|BX-24#0': 'Green / black', 'tt|BX-24#1': 'Yellow?', 'tt|BX-24#2': 'Black', 'tt|BX-24#3': 'Blue', 'tt|BX-24#4': 'Red', 'tt|BX-24#5': 'Purple',
     'tt|BX-27#1': 'Black', 'tt|BX-27#2': 'White',
     'tt|BX-31#1': 'Green', 'tt|BX-31#2': 'Orange', 'tt|BX-31#3': 'Blue', 'tt|BX-31#4': 'Black', 'tt|BX-31#5': 'Purple',
     'tt|BX-35#0': 'Black', 'tt|BX-35#1': 'Yellow', 'tt|BX-35#2': 'Red', 'tt|BX-35#3': 'Green', 'tt|BX-35#4': 'Blue', 'tt|BX-35#5': 'Purple',
     'tt|BX-36#1': 'Black', 'tt|BX-36#2': 'White',
-    'tt|BX-39#1': 'Green', 'tt|BX-39#2': 'Yellow',
+    'tt|BX-39#1': 'Green?', 'tt|BX-39#2': 'Yellow?',
     'tt|BX-48#0': 'Black', 'tt|BX-48#1': 'Blue', 'tt|BX-48#2': 'Black', 'tt|BX-48#3': 'Gold', 'tt|BX-48#4': 'Red',
     'tt|BX-50#1': 'Black', 'tt|BX-50#2': 'White / green', 'tt|BX-50#3': 'Red', 'tt|BX-50#4': 'Yellow', 'tt|BX-50#5': 'Purple',
     'tt|BX-55#0': 'Silver / clear green',
@@ -88,7 +89,18 @@
     'tt|CX-08#2': 'Green', 'tt|CX-08#3': 'Purple', 'tt|CX-08#4': 'Magenta', 'tt|CX-08#5': 'Yellow',
     'tt|CX-17#1': 'White / pink', 'tt|CX-17#2': 'Red', 'tt|CX-17#3': 'Yellow / blue', 'tt|CX-17#4': 'Pink', 'tt|CX-17#5': 'Green',
     'tt|CX-18#0': 'Purple', 'tt|CX-18#1': 'Gold', 'tt|CX-18#2': 'Black',
-    'tt|CX-19#0': 'Gold', 'tt|CX-19#1': 'Red', 'tt|CX-19#2': 'Silver / grey',
+    'tt|CX-19#0': 'Gold?', 'tt|CX-19#1': 'Red', 'tt|CX-19#2': 'Silver / grey?',
+    'tt|BX-16#0': 'Red / blue',
+    'tt|BX-27#0': 'Orange',
+    'tt|BX-39#0': 'Red',
+    'tt|BX-50#0': 'Yellow',
+    'tt|UX-18#0': 'Bronze',
+    'tt|CX-05#0': 'Pink',
+    'tt|CX-05#1': 'Green',
+    'tt|CX-06#0': 'White',
+    'tt|CX-08#0': 'Red?',
+    'tt|CX-08#1': 'Blue',
+    'tt|BX-31#0': 'Red?',
   };
   // Single beys inside multi-bey sets that have their own photo
   const BEY_IMG = { 'UX-15#1': 'combos/UX15-tyrr', 'CX-11#2': 'combos/CX11-sharkgill', 'UX-10#1': 'combos/UX10-pteraswing',
@@ -193,7 +205,7 @@
       bey.img = img || prodImg;
       for (const pid of bey.parts) {
         const vid = `${pid}@${prod.id}#${i}`;
-        C.variants[vid] = { id: vid, part: pid, product: prod.id, bey: i, label: `${prod.code} · ${bey.name}`, img: bey.img || C.parts[pid].img, color: BEY_COLOR[`${prod.brand}|${prod.code}#${i}`] || '' };
+        C.variants[vid] = { id: vid, part: pid, product: prod.id, bey: i, label: `${prod.code} · ${bey.name}`, img: bey.img || C.parts[pid].img, color: (BEY_COLOR[`${prod.brand}|${prod.code}#${i}`] || '').replace(/\?$/, ''), colorUnsure: /\?$/.test(BEY_COLOR[`${prod.brand}|${prod.code}#${i}`] || '') };
       }
     });
     prod.extra.forEach(pid => {

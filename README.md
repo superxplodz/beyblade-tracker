@@ -7,9 +7,10 @@ Static site at **https://beyvault.superxplodz.biz.id**, served by GitHub Pages f
 | `index.html` | The whole app: collection, parts library, products, deck builder, stats. |
 | `data.js` | Parts and product catalog. Takara Tomy and Hasbro are tracked separately. |
 | `extras.js` | Part photos (BeybladeHub), official ATK/DEF/STA stats, meta ratings, and release/colour variants. |
-| `collection.enc` | Your collection, AES-256-GCM encrypted with a key derived from your username + password (PBKDF2, 310k rounds). Written by the site when GitHub sync is on. |
+| `collection.json` | Your collection, written by the site when GitHub sync is on. Not encrypted. |
+| `CLAUDE.md` | Project handoff notes. Claude Code reads it at the start of every session. |
 | `meta.json` | Live tournament meta from BEYWATCH.GG (30d / 90d / 6mo / all time). Rebuilt every Monday by `.github/workflows/meta.yml` running `scripts/fetch-meta.mjs`. |
-| `prices.json` | Snapshot of Indonesian Tokopedia listings for common parts and sets. Tokopedia blocks GitHub's servers, so this is refreshed by hand, not by the weekly job. |
+| `prices.json` | Snapshot of Indonesian listings (Tokopedia, Shopee, FB buy/sell groups). Refreshed by hand, not by the weekly job. |
 | `CNAME` | Custom domain for GitHub Pages. |
 
 ## Features
@@ -28,21 +29,11 @@ Static site at **https://beyvault.superxplodz.biz.id**, served by GitHub Pages f
 
 ## Sync between devices
 Settings → Connect GitHub with a fine-grained token: Only select repositories → `beyblade-tracker`,
-Permissions → Contents: Read and write. Edits are then saved encrypted to `collection.enc`.
+Permissions → Contents: Read and write. Edits are then saved to `collection.json`.
 Without a token, edits stay in that browser.
 
 ## Adding new releases
 Add a line to `TT_PRODUCTS` or `H_PRODUCTS` in `data.js`. Notation is documented at the top of the file.
 
 ## Sign-in
-The site asks for a username and password. They never leave the browser: they derive the key that decrypts `collection.enc`.
-There is no reset. If you forget them, restore from an exported JSON backup and set new ones.
-"Stay signed in" keeps the derived key on that device until you choose Settings → Sign out.
-
-## Weekly meta refresh
-The Action runs Mondays 03:17 UTC. Run it by hand from Actions → Weekly meta update → Run workflow.
-If BEYWATCH changes its layout and parsing fails, the old `meta.json` is kept and the run shows as failed.
-
-## Prices and deals
-Each part and set has an Indonesian price box: snapshot listings, prices you log yourself (FB groups, Shopee, local shops), and a target price.
-When any seen price is at or under your target, the part shows a **Deal** tag. Quick links open Tokopedia (new and bekas), Shopee and Facebook Marketplace sorted by cheapest.
+None. Sign-in was removed. If the repo is public, anyone can read `collection.json`.

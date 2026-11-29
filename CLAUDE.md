@@ -1,0 +1,51 @@
+# Bey Vault: handoff for Claude Code
+
+Read this first. It is the compacted history of the project so a new session can continue without the old chat.
+
+## Owner and goal
+- Owner: Nicholas (GitHub `superxplodz`), Cimahi, Indonesia. Collects and plays competitive Beyblade X (3on3 locals).
+- Site: https://beyvault.superxplodz.biz.id (GitHub Pages from `main`, custom domain via `CNAME`).
+- Purpose: track every part he owns (per colour/release), log purchases and spend, build meta decks, and find good Indonesian prices.
+
+## How he wants replies
+- Telegram-style, ADHD/dyslexia friendly: lead with the action/decision, short 1-2 sentence blocks, bullets for 3+ items, bold only for asks, numbers, dates, risks.
+- Sentences under 15 words. No em dashes, no filler. End with the next action or one question.
+- Always cross-check facts (contents, colours, release dates) on 2+ retailer sites and say when sources disagree.
+
+## Files
+| File | What it is |
+|---|---|
+| `index.html` | The whole app (~130 KB, vanilla JS, no build step). |
+| `data.js` | Catalog: `TT_PRODUCTS` / `H_PRODUCTS`, accessories, H-only blades. Notation documented at top. |
+| `extras.js` | Part photos, stats, battle types (`TYPE_FILL`), release dates (`C.releases`), creator picks, colourways (`BEY_COLOR`). |
+| `collection.json` | His collection. Written by the app via GitHub sync. **Never edit or overwrite it from code changes.** |
+| `meta.json` | BEYWATCH.GG meta, rebuilt Mondays by `.github/workflows/meta.yml` → `scripts/fetch-meta.mjs`. |
+| `prices.json` | Indonesian price snapshot: Tokopedia, Shopee, 3 FB buy/sell groups. Refreshed by hand. |
+
+## Catalog notation (data.js)
+- Bey strings: `"Blade|ratchet|bit"`, `"Blade||bit"` (ratchet-integrated), `"@Lock/Main/Assist|r|b"`, `"@Lock/Metal/Over+Assist|r|b"`.
+- Extras: `'lock:X','main:X','metal:X','over:X','assist:X','blade:X','ratchet:1-70','bit:K','acc:Name'`.
+- Flags: `{ random, partial, limited, collab }`. Products with only `acc:` extras become accessories.
+- Part ids: `${brand}:${kind}:${slug}`, kinds blade, rblade, ratchet, bit, rbit, lock, main, metal, over, assist, launcher, stadium, gear.
+- Variant (copy) ids: `${partId}@${productId}#${beyIndex|x}`. User colour copies: `${partId}@c#${slug}` stored in `S.cvars`.
+
+## Colour / variant system (latest work)
+- `BEY_COLOR` in extras.js: key `brand|CODE#index` (index 0 = pull 01). Value is a colour name; trailing `?` = sources disagree, shown as an "unconfirmed" tag.
+- Every random booster pull is its own selectable variant with a colour swatch. Pull 01 of a multi-pull booster gets a Prize tag.
+- Sources used, in order of trust: BeysAndBricks per-pull "Primary Color", Otakumart booster lists, Mall of Toys, BeyWarehouse, eBay.
+- User can still add an own colour copy ("Colour not listed?") or override a catalogue colour (`S.vcolor`).
+
+## Conventions
+- Brands are separate catalogs: Takara Tomy (`tt`) and Hasbro (`hb`). Never merge them.
+- Prices in IDR. `parsePrice` understands 300k / 300rb / 1,2jt.
+- Sign-in was removed on 2026-11-19 at his request. Old encrypted data unlocks once, then is stored plain. Do not re-add a password unless asked.
+- Before pushing, load the page headless (Playwright) and check for page errors and a clean mobile layout at 400px.
+- Commit as `superxplodz <superxplodz@users.noreply.github.com>`. Pull/rebase first: the app pushes "Update collection" commits often.
+
+## Open tasks (as of 2026-11-29)
+1. Colours still unknown: BX-14 04 Hells Scythe, BX-14 06 Wizard Arrow, BX-36 01, UX-05 01 (Mall of Toys calls it "Standard"), UX-12 01, CX-17 01. BX-55 02-06 releases 2026-12-26, so fill after release.
+2. Disputed colours (marked `?`): BX-24 02, BX-31 01, BX-39 02/03, CX-08 01, CX-19 01/03, plus others in `BEY_COLOR`. Confirm with box art or a third retailer.
+3. His collection has a custom "Turquoise" Reaper main blade copy. It is probably CX-05 02 Rhino Reaper (BeysAndBricks lists it Green). Ask him before moving it.
+4. Limited/metal-coat releases (BX-00/UX-00/CX-00 products) are separate products. Consider linking them as colour variants of the base part.
+5. Metal Taper (CX-20) battle type: CX-20 released 2026-11-21, so it can now be confirmed.
+6. Shopee price scan paused at a CAPTCHA. Never solve CAPTCHAs; ask him to clear it in the browser. FB groups scanned: Beyblade Indonesia Marketplace, Beyblade X Indonesia Community, FJBBI. Read-only, never post or message.
