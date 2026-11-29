@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updatedAt": 1795955902288,
+ "updatedAt": 1795958491750,
  "owned": {
   "tt:lock:emperor@tt:p:cx-11-emperor-might-deck-set#0": 1,
   "tt:main:might@tt:p:cx-11-emperor-might-deck-set#0": 1,
@@ -226,7 +226,8 @@
     "tt:bit:fb@tt:p:cx-11-emperor-might-deck-set#2"
    ],
    "date": "2026-11-18",
-   "note": ""
+   "note": "",
+   "price": 491005
   },
   {
    "id": "uux-21",
@@ -243,7 +244,8 @@
     "tt:bit:b@tt:p:ux-21-hells-nether-deck-set#2"
    ],
    "date": "2026-11-18",
-   "note": ""
+   "note": "",
+   "price": 468131
   },
   {
    "id": "ucx-07",
