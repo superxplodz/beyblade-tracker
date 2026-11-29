@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updatedAt": 1795955878451,
+ "updatedAt": 1795955902288,
  "owned": {
   "tt:lock:emperor@tt:p:cx-11-emperor-might-deck-set#0": 1,
   "tt:main:might@tt:p:cx-11-emperor-might-deck-set#0": 1,
@@ -177,7 +177,7 @@
     "tt:bit:db@tt:p:ux-03-booster-wizard-rod-5-70db#0"
    ],
    "date": "2026-11-20",
-   "price": null,
+   "price": 87500,
    "note": ""
   },
   {
