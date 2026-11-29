@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updatedAt": 1795958586926,
+ "updatedAt": 1795958597779,
  "owned": {
   "tt:lock:emperor@tt:p:cx-11-emperor-might-deck-set#0": 1,
   "tt:main:might@tt:p:cx-11-emperor-might-deck-set#0": 1,
@@ -74,7 +74,7 @@
    "parts": [
     "tt:stadium:xtreme-stadium@tt:p:bx-10-xtreme-stadium#x"
    ],
-   "date": "2026-11-29",
+   "date": "2026-11-11",
    "price": 468131,
    "note": ""
   },
