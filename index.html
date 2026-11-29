@@ -711,6 +711,23 @@
     save(`Added ${ids.length} loose part${ids.length === 1 ? '' : 's'}`);
     return true;
   }
+  // Whole-set purchases logged before the catalogue listed everything in the box (e.g. starter launchers).
+  // Compared by base part id, so colour copies moved onto another release still count.
+  function missingFromBuy(x) {
+    if (x.lot || x.bey !== 'all' || !x.parts) return [];
+    const p = productById(x.pid); if (!p) return [];
+    const have = {};
+    for (const id of x.parts) { const b = id.split('@')[0]; have[b] = (have[b] || 0) + 1; }
+    const want = [];
+    p.beys.forEach((b, i) => b.parts.forEach(pid => want.push(`${pid}@${p.id}#${i}`)));
+    p.extra.forEach(pid => want.push(`${pid}@${p.id}#x`));
+    return want.filter(v => { const b = v.split('@')[0]; if (have[b]) { have[b]--; return false; } return true; });
+  }
+  function syncBuy(x) {
+    const miss = missingFromBuy(x);
+    for (const v of miss) { S.owned[v] = (S.owned[v] || 0) + 1; x.parts.push(v); }
+    return miss.length;
+  }
   function removePurchase(uid, quiet) {
     const i = S.purchases.findIndex(x => x.id === uid); if (i < 0) return;
     S.purchases[i].parts.forEach(id => { if (S.owned[id]) { S.owned[id]--; if (!S.owned[id]) delete S.owned[id]; } });
@@ -802,6 +819,13 @@
     const spent = purchases.reduce((t, x) => t + (x.price || 0), 0);
     h += `<div class="section-head" id="purchases"><h2>Purchases</h2>${spent ? `<span class="muted small">Spent <b style="color:var(--text)">${rp(spent)}</b></span>` : ''}</div>
       <div class="grid grid-2" style="margin-bottom:12px"><button class="btn btn-primary" id="logSet">+ Log a set</button><button class="btn" id="logLot">+ Loose parts / lot</button></div>`;
+    const gaps = purchases.map(x => [x, missingFromBuy(x)]).filter(([, m]) => m.length);
+    if (gaps.length) h += `<div class="card" style="margin-bottom:12px"><div class="name" style="font-weight:700">Missing from the box</div>
+      <p class="muted" style="margin:4px 0 8px;font-size:14px">These sets were logged before the catalogue listed everything inside.</p>
+      <div class="list">${gaps.map(([x, m]) => { const p = productById(x.pid); return `<div class="item"><div class="main"><div class="name">${esc(p.code)} ${esc(p.name)}</div>
+        <div class="sub">${m.map(v => `<span>+ ${esc(label(part(v.split('@')[0])))}</span>`).join('')}</div></div>
+        <button class="btn btn-sm" data-syncbuy="${esc(x.id)}">Add</button></div>`; }).join('')}</div>
+      ${gaps.length > 1 ? `<div style="margin-top:8px"><button class="btn" data-syncall="1">Add all to ${gaps.length} sets</button></div>` : ''}</div>`;
     h += purchases.length ? `<div class="list">` + purchases.map(x => {
       const p = productById(x.pid);
       const title = x.lot ? esc(x.name) : `${esc(p.code)} ${esc(x.bey === 'all' ? p.name : p.beys[x.bey].name)}`;
@@ -1393,6 +1417,8 @@
     else if (d.win) { ui.win = d.win; try { localStorage.setItem('beyvault-win', ui.win); } catch (x) {} render(); }
     else if (d.inc) setQty(d.inc, vqty(d.inc) + 1);
     else if (d.dec) { if (vqty(d.dec)) setQty(d.dec, vqty(d.dec) - 1); else if (qty(d.dec)) { partDialog(d.dec); toast('Pick which colour to remove'); } }
+    else if (d.syncbuy) { const x = S.purchases.find(y => y.id === d.syncbuy); const n = x ? syncBuy(x) : 0; if (n) save(`Added ${n} missing part${n === 1 ? '' : 's'}`); }
+    else if (d.syncall) { const n = S.purchases.filter(x => purchaseBrand(x) === brand).reduce((t, x) => t + syncBuy(x), 0); if (n) save(`Added ${n} missing part${n === 1 ? '' : 's'}`); }
     else if (d.movecopy) { const [from, to] = d.movecopy.split('|'); doMove(from, to); }
     else if (d.moveall) { const list = (S.cvars || []).filter(c => C.parts[c.part]?.brand === brand).map(c => [c, bestMatch(c)]).filter(([, v]) => v);
       if (!confirm(`Move ${list.length} colour copies?\n\n${list.map(([c, v]) => `${c.color} ${label(C.parts[c.part])} → ${relName(v)}`).join('\n')}`)) return;

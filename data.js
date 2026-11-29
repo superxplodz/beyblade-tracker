@@ -374,7 +374,7 @@ window.CATALOG = (() => {
           : k === 'ratchet' ? ratchet(brand, v) : k === 'bit' ? bit(brand, v) : null;
       }).filter(Boolean);
       // Starters come with a launcher
-      if (!extraIds.some(x => parts[x].acc) && /starter|deluxe launcher/i.test(name)) extraIds.push(acc(brand, brand === 'tt' ? (/UX-22/.test(code) ? 'Long Winder Launcher' : 'Winder Launcher') : 'Ripcord Launcher'));
+      if (!extraIds.some(x => parts[x].acc) && /starter|deluxe launcher/i.test(name)) extraIds.push(acc(brand, brand === 'tt' ? (/UX-14|UX-22|CX-07|CX-09/.test(code) ? 'Long Winder Launcher' : 'Winder Launcher') : 'Ripcord Launcher'));
       const p = { id, brand, code, name, beys: beyList, extra: extraIds, random: !!(flags && flags.random), partial: !!(flags && flags.partial), limited: !!(flags && flags.limited) || /-00/.test(code), collab: !!(flags && flags.collab), acc: !beyList.length && extraIds.length > 0, order: i };
       products.push(p);
       for (const bey of beyList) for (const pid of bey.parts) if (!parts[pid].products.includes(id)) parts[pid].products.push(id);
