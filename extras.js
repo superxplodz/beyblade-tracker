@@ -95,7 +95,7 @@
     'tt|BX-50#0': 'Yellow',
     'tt|UX-18#0': 'Bronze',
     'tt|CX-05#0': 'Pink',
-    'tt|CX-05#1': 'Green',
+    'tt|CX-05#1': 'Turquoise / green?',
     'tt|CX-06#0': 'White',
     'tt|CX-08#0': 'Red / orange',
     'tt|CX-08#1': 'Blue',

@@ -151,6 +151,7 @@
   .tag { font-size: 11px; padding: 1px 8px; border-radius: var(--r-pill); background: var(--surface-2); color: var(--muted); font-weight: 700; white-space: nowrap; }
   .sw { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 7px; vertical-align: -2px; border: 1px solid var(--border); flex: none; }
   .sw-none { background: repeating-linear-gradient(45deg, var(--surface-2) 0 3px, var(--border) 3px 5px); }
+  .movecv .input-sm { width: auto; max-width: 100%; min-height: 32px; padding: 4px 8px; font-size: var(--fs-xs); flex: 1 1 140px; }
   .morecol summary { cursor: pointer; color: var(--muted); font-size: var(--fs-xs); font-weight: 700; }
   .linkbtn { border: 0; background: none; padding: 0; color: var(--accent); font: inherit; font-size: var(--fs-xs); font-weight: 700; cursor: pointer; }
   .pickrow { cursor: pointer; min-height: 44px; } .pickrow:hover { background: var(--surface-2); }
@@ -394,7 +395,7 @@
   // Colour swatch from a colour name ("Black / pink" -> two-tone dot)
   const SW = { black: '#1c1d22', white: '#f2f3f5', grey: '#9aa0a8', gray: '#9aa0a8', silver: '#c4c9d0', gold: '#d9a93a', yellow: '#f2d23c',
     orange: '#f08a2c', red: '#e0393e', pink: '#f07db4', magenta: '#d63aa8', purple: '#8a4fd8', violet: '#8a4fd8', blue: '#3d7be0',
-    cyan: '#2cc4d8', green: '#3bb662', lime: '#a6d93b', chartreuse: '#a6d93b', clear: 'rgba(200,220,255,.5)', navy: '#22356b', teal: '#1f9e95' };
+    cyan: '#2cc4d8', green: '#3bb662', lime: '#a6d93b', chartreuse: '#a6d93b', clear: 'rgba(200,220,255,.5)', navy: '#22356b', teal: '#1f9e95', turquoise: '#30c5b5', aqua: '#30c5b5', copper: '#b8673a', bronze: '#a8743a', brown: '#8a5a3a' };
   function swatch(name) {
     const cols = String(name || '').toLowerCase().split(/[\/,&]| and /).map(w => { const k = Object.keys(SW).find(c => w.includes(c)); return k && SW[k]; }).filter(Boolean);
     if (!cols.length) return '<span class="sw sw-none" aria-hidden="true"></span>';
@@ -409,6 +410,44 @@
     const slug = color.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'c';
     let id = `${pid}@c#${slug}`, n = 2; while ((S.cvars || []).some(v => v.id === id)) id = `${pid}@c#${slug}-${n++}`;
     (S.cvars = S.cvars || []).push({ id, part: pid, color }); mergeCustom(); return id;
+  }
+  // Match your own colour copies to a catalogue release. Close colours score 1, same word scores 2.
+  const FAM = { turquoise: ['teal', 'cyan', 'aqua', 'green', 'blue'], teal: ['turquoise', 'cyan', 'aqua', 'green', 'blue'], cyan: ['teal', 'turquoise', 'aqua', 'blue'],
+    aqua: ['teal', 'turquoise', 'cyan'], copper: ['bronze', 'brown', 'orange', 'red'], bronze: ['copper', 'brown', 'gold'], brown: ['copper', 'bronze'],
+    gold: ['yellow', 'bronze'], yellow: ['gold'], magenta: ['pink', 'purple'], pink: ['magenta'], violet: ['purple'], purple: ['violet', 'magenta'],
+    grey: ['silver', 'gray'], gray: ['silver', 'grey'], silver: ['grey', 'gray'], lime: ['green'], green: ['lime', 'teal', 'turquoise'], navy: ['blue'], blue: ['navy', 'cyan'] };
+  const colWords = c => String(c || '').toLowerCase().match(/[a-z]+/g) || [];
+  function colScore(a, b) {
+    const B = colWords(b); let n = 0;
+    for (const w of colWords(a)) n += B.includes(w) ? 2 : (FAM[w] || []).some(x => B.includes(x)) ? 1 : 0;
+    return n;
+  }
+  const catVars = pid => (C.partVariants[pid] || []).filter(v => !v.custom);
+  function bestMatch(cv) {
+    let best = null, top = 0;
+    for (const v of catVars(cv.part)) { const n = colScore(cv.color, vColor(v)); if (n > top) { top = n; best = v; } }
+    return best;
+  }
+  const relName = v => { const p = productById(v.product); return `${p.code}${typeof v.bey === 'number' && p.beys.length > 1 ? ' ' + String(v.bey + 1).padStart(2, '0') : ''}${vColor(v) ? ' ' + vColor(v) : ''}`; };
+  // Move every trace of a colour copy (counts, purchases, decks) onto a catalogue release
+  function moveCopy(from, to) {
+    if (!C.variants[from] || !C.variants[to] || from === to) return 0;
+    const n = S.owned[from] || 0;
+    if (n) S.owned[to] = (S.owned[to] || 0) + n;
+    delete S.owned[from]; delete S.vcolor[from];
+    for (const x of S.purchases) if (x.parts) x.parts = x.parts.map(id => id === from ? to : id);
+    S.decks = JSON.parse(JSON.stringify(S.decks).split(JSON.stringify(from)).join(JSON.stringify(to)));
+    S.cvars = S.cvars.filter(v => v.id !== from);
+    const pid = C.variants[from].part; delete C.variants[from];
+    C.partVariants[pid] = (C.partVariants[pid] || []).filter(v => v.id !== from);
+    return n;
+  }
+  function moveRow(cv) {
+    const opts = catVars(cv.part); if (!opts.length) return '';
+    const sug = bestMatch(cv);
+    return `<div class="row wrap movecv" style="gap:6px;margin-top:6px">${sug ? `<button class="btn btn-sm" data-movecopy="${esc(cv.id)}|${esc(sug.id)}">Move to ${esc(relName(sug))}</button>` : ''}
+      <select class="input input-sm" data-movesel="${esc(cv.id)}" aria-label="Move to a catalogue release"><option value="">${sug ? 'Other release…' : 'Move to a release…'}</option>
+        ${opts.map(v => `<option value="${esc(v.id)}">${esc(relName(v))}</option>`).join('')}</select></div>`;
   }
   mergeCustom();
 
@@ -1181,7 +1220,7 @@
         ${vars.map(v => { const prod = productById(v.product); const q = vqty(v.id); const col = vColor(v);
           return `<div class="item ${q ? 'owned' : ''}">${img(v.img, (prod?.img || '') + '|' + (p.img || ''))}
             <div class="main"><div class="name">${swatch(col)}${esc(colLabel(v))}${unsure(v)}${isPrize(v) ? ' <span class="tag tag-up">Prize</span>' : ''}</div>
-              <div class="sub">${v.custom ? 'Your own entry' : `${esc(prod.code)}${typeof v.bey === 'number' ? ' ' + String(v.bey + 1).padStart(2, '0') : ''} · ${esc(v.bey === 'x' ? 'Loose part in ' + prod.name : prod.beys[v.bey].name)}`}</div></div>
+              <div class="sub">${v.custom ? 'Your own entry' + moveRow(S.cvars.find(c => c.id === v.id) || { id: v.id, part: v.part, color: v.label }) : `${esc(prod.code)}${typeof v.bey === 'number' ? ' ' + String(v.bey + 1).padStart(2, '0') : ''} · ${esc(v.bey === 'x' ? 'Loose part in ' + prod.name : prod.beys[v.bey].name)}`}</div></div>
             <div class="stepper ${q ? '' : 'zero'}"><button data-vdec="${esc(v.id)}">−</button><span>${q}</span><button data-vinc="${esc(v.id)}">+</button></div></div>`; }).join('')}
       </div>
       <details class="morecol"><summary>Colour not listed?</summary>
@@ -1320,6 +1359,12 @@
         <li>Generate, copy and paste it below</li></ol>
       <input class="input" id="ghTok" placeholder="github_pat_…" autocomplete="off">
       <div class="row"><button class="btn btn-primary" id="ghSave">Connect</button><span class="muted" id="ghMsg" style="font-size:13px"></span></div>`}
+      ${(() => { const cvs = (S.cvars || []).filter(c => C.parts[c.part]?.brand === brand); if (!cvs.length) return '';
+        const sugs = cvs.map(c => [c, bestMatch(c)]).filter(([, v]) => v);
+        return `<h3>Your colour copies</h3><p class="muted" style="margin:0;font-size:14px">Colours you named yourself. Move one onto its catalogue release when you know which it is.</p>
+        <div class="list">${cvs.map(c => `<div class="item"><div class="main"><div class="name" data-open="${esc(c.part)}">${swatch(c.color)}${esc(c.color)} ${esc(label(C.parts[c.part]))}</div>
+          <div class="sub">You own ${S.owned[c.id] || 0}${moveRow(c)}</div></div></div>`).join('')}</div>
+        ${sugs.length > 1 ? `<div><button class="btn" data-moveall="1">Move all ${sugs.length} to their best match</button></div>` : ''}`; })()}
       <h3>Backup</h3>
       <div class="row wrap"><button class="btn" id="exportBtn">Export JSON</button>
         <label class="btn">Import JSON<input type="file" id="importFile" accept=".json,application/json" hidden></label></div>
@@ -1348,6 +1393,11 @@
     else if (d.win) { ui.win = d.win; try { localStorage.setItem('beyvault-win', ui.win); } catch (x) {} render(); }
     else if (d.inc) setQty(d.inc, vqty(d.inc) + 1);
     else if (d.dec) { if (vqty(d.dec)) setQty(d.dec, vqty(d.dec) - 1); else if (qty(d.dec)) { partDialog(d.dec); toast('Pick which colour to remove'); } }
+    else if (d.movecopy) { const [from, to] = d.movecopy.split('|'); doMove(from, to); }
+    else if (d.moveall) { const list = (S.cvars || []).filter(c => C.parts[c.part]?.brand === brand).map(c => [c, bestMatch(c)]).filter(([, v]) => v);
+      if (!confirm(`Move ${list.length} colour copies?\n\n${list.map(([c, v]) => `${c.color} ${label(C.parts[c.part])} → ${relName(v)}`).join('\n')}`)) return;
+      for (const [c, v] of list) moveCopy(c.id, v.id);
+      save(`Moved ${list.length} copies`); settingsDialog(); }
     else if (d.newcolor) { const name = ($('newColName')?.value || ''); const vid = newColorCopy(d.newcolor, name);
       if (vid) { S.owned[vid] = 1; save(`Added ${name.trim()} copy`); partDialog(d.newcolor); } }
     else if (d.buybey != null && $('buyBey')) { $('buyBey').value = d.buybey; document.querySelectorAll('[data-buybey]').forEach(x => x.setAttribute('aria-current', x.dataset.buybey === d.buybey)); }
@@ -1442,8 +1492,18 @@
     else if (t.id === 'changePass') { dlg.close(); showLock('change'); }
   });
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+  // Ask, move, then reopen whichever dialog was showing
+  function doMove(from, to) {
+    const cv = (S.cvars || []).find(c => c.id === from); if (!cv || !C.variants[to]) return;
+    const n = S.owned[from] || 0, where = relName(C.variants[to]);
+    if (!confirm(`Move your ${cv.color} ${label(C.parts[cv.part])}${n ? ` (×${n})` : ''} to ${where}?\n\nYour own colour entry is removed.`)) return;
+    const inSettings = !!$('exportBtn');
+    moveCopy(from, to); save(`Moved to ${where}`);
+    if (inSettings) settingsDialog(); else partDialog(cv.part);
+  }
   document.addEventListener('change', e => {
     const t = e.target;
+    if (t.dataset.movesel) { const to = t.value; t.value = ''; if (to) doMove(t.dataset.movesel, to); return; }
     if (t.dataset.slot) { const [i, f] = t.dataset.slot.split(':'); const s = ui.deck.slots[i]; if (t.value) s.p[f] = t.value; else delete s.p[f]; delete s.src; renderDecks(); }
     if (t.id === 'importFile' && t.files[0]) {
       t.files[0].text().then(txt => { const j = JSON.parse(txt); if (!j.owned) throw new Error('bad file'); S = { ...blank(), ...j }; mergeCustom(); migrate(); dlg.close(); save('Collection imported'); })
