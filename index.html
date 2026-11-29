@@ -242,6 +242,19 @@
   .toast { position: fixed; left: 50%; bottom: calc(var(--nav-h) + 20px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--text); color: var(--bg);
     padding: 10px 16px; border-radius: var(--r-pill); font-size: var(--fs-sm); font-weight: 700; z-index: 50; box-shadow: var(--shadow); max-width: calc(100vw - 32px); }
   @media (min-width: 900px) { .toast { bottom: 24px; } }
+  .toast:not([hidden]) { display: flex; align-items: center; gap: 10px; }
+  .toast-undo { border: 0; border-radius: var(--r-pill); background: var(--accent); color: var(--on-accent); font: inherit; font-weight: 800; min-height: 36px; padding: 0 14px; cursor: pointer; }
+  /* Edit purchase dialog */
+  .stepper.big button { width: 44px; height: 44px; }
+  .ebrow { flex-wrap: wrap; min-height: 60px; }
+  .ebrow .icon-btn { width: 44px; height: 44px; }
+  .ebrow .linkbtn { min-height: 32px; text-align: left; }
+  .ebtools { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+  .ebtools .btn { min-height: 44px; }
+  .ebtools .btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+  .boxrow { cursor: pointer; min-height: 52px; } .boxrow input { width: 24px; height: 24px; flex: none; accent-color: var(--accent); }
+  .ebfoot { position: sticky; bottom: 0; background: var(--surface); border-top: 1px solid var(--border); padding: 10px 0 4px; display: flex; flex-direction: column; gap: 8px; z-index: 2; }
+  .ebfoot .btn { min-height: 44px; }
   .stats { display: flex; flex-direction: column; gap: 6px; }
   .stat { display: grid; grid-template-columns: 36px 1fr 28px; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); }
   .stat b { color: var(--text); text-align: right; }
@@ -645,7 +658,12 @@
   function setQty(id, n) { n = Math.max(0, n); if (n) S.owned[id] = n; else delete S.owned[id]; save(); }
 
   let toastT;
-  function toast(m) { const t = $('toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 2200); }
+  // undo: optional function; shows an Undo button and keeps the toast up longer
+  function toast(m, undo) {
+    const t = $('toast'); t.innerHTML = `<span>${esc(m)}</span>${undo ? '<button class="toast-undo" id="toastUndo">Undo</button>' : ''}`;
+    t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, undo ? 7000 : 2200);
+    if (undo) $('toastUndo').onclick = () => { clearTimeout(toastT); t.hidden = true; undo(); };
+  }
 
   // ---------- GitHub sync (optional) ----------
   const ghToken = () => { try { return localStorage.getItem('beyvault-gh') || ''; } catch (e) { return ''; } };
@@ -714,7 +732,7 @@
   // Whole-set purchases logged before the catalogue listed everything in the box (e.g. starter launchers).
   // Compared by base part id, so colour copies moved onto another release still count.
   function missingFromBuy(x) {
-    if (x.lot || x.bey !== 'all' || !x.parts) return [];
+    if (x.lot || x.partial || x.bey !== 'all' || !x.parts) return [];
     const p = productById(x.pid); if (!p) return [];
     const have = {};
     for (const id of x.parts) { const b = id.split('@')[0]; have[b] = (have[b] || 0) + 1; }
@@ -1264,16 +1282,38 @@
         <button class="btn btn-sm btn-primary" data-pickset="${esc(p.id)}">Choose</button></div>`).join('') || '<div class="empty">No sets match.</div>'}</div>`);
     const inp = $('logSetQ'); inp.focus(); inp.setSelectionRange(q.length, q.length); inp.oninput = () => logSetDialog(inp.value);
   }
+  // Pull cards for a random booster (one per pull + "Full set"); cur = selected index or 'all'
+  function pullRows(p, attr, cur) {
+    return p.beys.map((b, i) => { const c = C.variants[`${b.parts[0]}@${p.id}#${i}`]; const col = c ? vColor(c) : ''; const prize = i === 0 && p.beys.length > 1;
+      return `<div class="item pickrow" data-${attr}="${i}" aria-current="${cur === i}">${img(b.img, p.img, 'thumb-sm')}<div class="main"><div class="name">${swatch(col)}${esc(col || (prize ? 'Prize colour' : 'Colour not listed'))}${c ? unsure(c) : ''}${prize ? ' <span class="tag tag-up">Prize</span>' : ''}</div>
+        <div class="sub">${esc(p.code)} ${String(i + 1).padStart(2, '0')} · ${esc(b.name)}</div></div></div>`; }).join('') +
+      `<div class="item pickrow" data-${attr}="all" aria-current="${cur === 'all'}"><div class="main"><div class="name">Full set</div><div class="sub">All ${p.beys.length} pulls</div></div></div>`;
+  }
+  // "Copy / colour" picker for one entry. pfx 'lot' or 'eb' gives data-<pfx>set / data-<pfx>new and #<pfx>NewCol
+  const copyLabel = id => { const v = C.variants[id]; return v ? `${colLabel(v)} · ${v.custom ? 'your entry' : productById(v.product).code}` : 'Colour not specified'; };
+  function copyPicker(id, pfx) {
+    const pid = id.split('@')[0], vars = C.partVariants[pid] || [];
+    return `<div class="list" style="flex-basis:100%;margin-top:6px">
+      <div class="item pickrow" data-${pfx}set="${esc(id)}>>${esc(pid)}" aria-current="${id === pid}">${swatch('')}<div class="main"><div class="name">Colour not specified</div></div></div>
+      ${vars.map(w => `<div class="item pickrow" data-${pfx}set="${esc(id)}>>${esc(w.id)}" aria-current="${id === w.id}">${img(w.img, '', 'thumb-sm')}<div class="main"><div class="name">${swatch(vColor(w))}${esc(colLabel(w))}${unsure(w)}${isPrize(w) ? ' <span class="tag tag-up">Prize</span>' : ''}</div>
+        <div class="sub">${w.custom ? 'Your own entry' : esc(vTitle(w))}${vqty(w.id) ? ` · own ${vqty(w.id)}` : ''}</div></div></div>`).join('')}
+      <div class="item" style="gap:8px"><input class="input" id="${pfx}NewCol" placeholder="Colour not listed? e.g. Clear blue" style="flex:1"><button class="btn btn-sm" data-${pfx}new="${esc(id)}">Add</button></div></div>`;
+  }
+  // Part search results with a "+ Add" button carrying data-<attr>
+  function partResults(q, cat, attr, n) {
+    const res = brandParts().filter(p => (cat === 'all' || catOf(p.kind) === cat) && (!q || [p.name, p.code, p.alt].join(' ').toLowerCase().includes(q)));
+    sortMeta(res);
+    return `<div class="list">${res.slice(0, n).map(p => `<div class="item" style="min-height:52px">${img(p.img, '', 'thumb-sm')}
+      <div class="main"><div class="name">${esc(label(p))}</div><div class="sub">${typeTag(partType(p))}<span>${esc(KIND[p.kind])}</span>${qty(p.id) ? '<span class="tag tag-own">Owned</span>' : ''}</div></div>
+      <button class="btn btn-sm" data-${attr}="${esc(p.id)}">+ Add</button></div>`).join('') || '<div class="empty">No parts match.</div>'}</div>`;
+  }
   function buyDialog(pid) { buyDialog2(pid); }
   function buyDialog2(pid) {
     const p = productById(pid);
     openDlg(`<div class="dlg-head"><h2>${esc(p.code)} ${esc(p.name)}</h2><button class="btn icon-btn" data-close aria-label="Close">✕</button></div>
       ${p.random ? `<p class="muted" style="margin:0">Random booster. Which one did you pull?</p>
         <input type="hidden" id="buyBey" value="0">
-        <div class="list" id="buyBeyList">${p.beys.map((b, i) => { const c = C.variants[`${b.parts[0]}@${p.id}#${i}`]; const col = c ? vColor(c) : '';
-          return `<div class="item pickrow" data-buybey="${i}" aria-current="${i === 0}">${img(b.img, p.img, 'thumb-sm')}<div class="main"><div class="name">${swatch(col)}${esc(col || (i === 0 && p.beys.length > 1 ? 'Prize colour' : 'Colour not listed'))}${c ? unsure(c) : ''}${i === 0 && p.beys.length > 1 ? ' <span class="tag tag-up">Prize</span>' : ''}</div>
-            <div class="sub">${esc(p.code)} ${String(i + 1).padStart(2, '0')} · ${esc(b.name)}</div></div></div>`; }).join('')}
-          <div class="item pickrow" data-buybey="all" aria-current="false"><div class="main"><div class="name">Full set</div><div class="sub">All ${p.beys.length} pulls</div></div></div></div>`
+        <div class="list" id="buyBeyList">${pullRows(p, 'buybey', 0)}</div>`
         : `<p class="muted" style="margin:0">Adds every part in this set to your collection.</p>`}
       <div class="grid grid-2"><label class="muted small">Date<input class="input" id="buyDate" type="date" value="${today()}"></label>
         <label class="muted small">Price (Rp) · optional<input class="input" id="buyPrice" inputmode="numeric" placeholder="450000"></label></div>
@@ -1333,40 +1373,173 @@
     const L = ui.lot; const q = L.q.trim().toLowerCase();
     const items = Object.entries(L.items);
     $('lotItems').innerHTML = items.length ? `<div class="list">${items.map(([id, n]) => { const pid = id.split('@')[0]; const p = part(pid); const v = C.variants[id];
-      const vars = C.partVariants[pid] || [];
-      const cur = v ? `${colLabel(v)} · ${v.custom ? 'your entry' : productById(v.product).code}` : 'Colour not specified';
       return `<div class="item" style="min-height:52px;flex-wrap:wrap">${img(v?.img || p.img, '', 'thumb-sm')}<div class="main"><div class="name">${esc(label(p))}</div>
-          <div class="sub"><button class="linkbtn" data-lotpick="${esc(id)}" aria-expanded="${L.pick === id}">${swatch(v ? vColor(v) : '')}${esc(cur)} ▾</button></div></div>
+          <div class="sub"><button class="linkbtn" data-lotpick="${esc(id)}" aria-expanded="${L.pick === id}">${swatch(v ? vColor(v) : '')}${esc(copyLabel(id))} ▾</button></div></div>
         <div class="stepper"><button data-lotdec="${esc(id)}">−</button><span>${n}</span><button data-lotinc="${esc(id)}">+</button></div>
-        ${L.pick === id ? `<div class="list" style="flex-basis:100%;margin-top:6px">
-          <div class="item pickrow" data-lotset="${esc(id)}>>${esc(pid)}" aria-current="${id === pid}">${swatch('')}<div class="main"><div class="name">Colour not specified</div></div></div>
-          ${vars.map(w => `<div class="item pickrow" data-lotset="${esc(id)}>>${esc(w.id)}" aria-current="${id === w.id}">${img(w.img, '', 'thumb-sm')}<div class="main"><div class="name">${swatch(vColor(w))}${esc(colLabel(w))}${unsure(w)}${isPrize(w) ? ' <span class="tag tag-up">Prize</span>' : ''}</div>
-            <div class="sub">${w.custom ? 'Your own entry' : esc(vTitle(w))}${vqty(w.id) ? ` · own ${vqty(w.id)}` : ''}</div></div></div>`).join('')}
-          <div class="item" style="gap:8px"><input class="input" id="lotNewCol" placeholder="Colour not listed? e.g. Clear blue" style="flex:1"><button class="btn btn-sm" data-lotnew="${esc(id)}">Add</button></div></div>` : ''}</div>`; }).join('')}</div>
+        ${L.pick === id ? copyPicker(id, 'lot') : ''}</div>`; }).join('')}</div>
       <div class="muted small" style="margin-top:6px">${items.reduce((t, [, n]) => t + n, 0)} pieces</div>` : '<div class="infobox">Nothing added yet. Search below and tap +.</div>';
-    const res = brandParts().filter(p => (L.cat === 'all' || catOf(p.kind) === L.cat) && (!q || [p.name, p.code, p.alt].join(' ').toLowerCase().includes(q)));
-    sortMeta(res);
-    $('lotResults').innerHTML = `<div class="list">${res.slice(0, q ? 12 : 8).map(p => `<div class="item" style="min-height:52px">${img(p.img, '', 'thumb-sm')}
-      <div class="main"><div class="name">${esc(label(p))}</div><div class="sub">${typeTag(partType(p))}<span>${esc(KIND[p.kind])}</span>${qty(p.id) ? '<span class="tag tag-own">Owned</span>' : ''}</div></div>
-      <button class="btn btn-sm" data-lotinc="${esc(p.id)}">+ Add</button></div>`).join('') || '<div class="empty">No parts match.</div>'}</div>`;
+    $('lotResults').innerHTML = partResults(q, L.cat, 'lotinc', q ? 12 : 8);
   }
   // Move one lot entry to another copy (release or colour), merging counts
   function lotMove(from, to) {
     const L = ui.lot; if (from !== to) { L.items[to] = (L.items[to] || 0) + (L.items[from] || 0); delete L.items[from]; }
     L.pick = null; lotRefresh();
   }
+  // ---- Edit a purchase. Everything happens on a draft (ui.eb); Save applies only the difference to S.owned.
+  const baseOf = id => id.split('@')[0];
+  const countIds = ids => ids.reduce((m, id) => (m[id] = (m[id] || 0) + 1, m), {});
+  const takeOne = (arr, id) => { const i = arr.lastIndexOf(id); if (i >= 0) arr.splice(i, 1); return i >= 0; };
+  // Variant ids a box (or one pull of it) contains
+  function boxIds(pid, bey) {
+    const p = productById(pid); if (!p) return [];
+    const ids = [];
+    p.beys.forEach((b, i) => { if (bey === 'all' || bey === i) b.parts.forEach(q => ids.push(`${q}@${p.id}#${i}`)); });
+    if (bey === 'all') p.extra.forEach(q => ids.push(`${q}@${p.id}#x`));
+    return ids;
+  }
+  // Box parts not in the draft, matched by base part so recoloured copies still count
+  function boxMissing(E) {
+    const have = countIds(E.parts.map(baseOf));
+    return boxIds(E.pid, E.bey).filter(id => { const b = baseOf(id); if (have[b]) { have[b]--; return false; } return true; });
+  }
   function editBuyDialog(uid) {
     const x = S.purchases.find(y => y.id === uid); if (!x) return;
-    const p = productById(x.pid);
-    const counts = {}; x.parts.forEach(id => { const pid = id.split('@')[0]; counts[pid] = (counts[pid] || 0) + 1; });
-    openDlg(`<div class="dlg-head"><h2>${x.lot ? esc(x.name) : esc(p.code) + ' ' + esc(p.name)}</h2><button class="btn icon-btn" data-close aria-label="Close">✕</button></div>
-      ${x.lot ? `<label class="muted small">Name<input class="input" id="ebName" value="${esc(x.name)}"></label>` : ''}
-      <div class="grid grid-2"><label class="muted small">Date<input class="input" id="ebDate" type="date" value="${esc(x.date)}"></label>
-        <label class="muted small">Price (Rp)<input class="input" id="ebPrice" inputmode="numeric" value="${x.price ?? ''}"></label></div>
-      <label class="muted small">Note<input class="input" id="ebNote" value="${esc(x.note || '')}"></label>
-      <h3>Parts</h3><div class="list">${Object.entries(counts).map(([id, n]) => { const q = part(id); const cols = [...new Set(x.parts.filter(y => y.split('@')[0] === id && C.variants[y]).map(y => vColor(C.variants[y]) || (C.variants[y].custom ? '' : productById(C.variants[y].product).code)).filter(Boolean))];
-        return `<div class="item" style="min-height:48px">${img(q?.img, '', 'thumb-sm')}<div class="main" data-open="${esc(id)}"><div class="name">${esc(q ? label(q) : id)}</div>${cols.length ? `<div class="sub">${cols.map(c => `<span class="tag">${esc(c)}</span>`).join('')}</div>` : ''}</div>${n > 1 ? `<span class="tag">×${n}</span>` : ''}</div>`; }).join('')}</div>
-      <div class="row between"><button class="btn btn-danger" data-unbuy="${esc(x.id)}">Delete purchase</button><button class="btn btn-primary" data-savebuy="${esc(x.id)}">Save</button></div>`);
+    ui.eb = { uid, lot: !!x.lot, wasLot: !!x.lot, brand: purchaseBrand(x), pid: x.pid || null, origPid: x.pid || null, bey: x.bey ?? 'all', origBey: x.bey ?? 'all',
+      name: x.name || '', date: x.date || today(), price: x.price ?? '', note: x.note || '', partial: !!x.partial,
+      parts: [...x.parts], orig: [...x.parts], q: '', cat: 'all', pick: null, setQ: '', showSet: false, split: !!x.partial, confirm: false, newCvars: [], saved: false };
+    ebRender();
+  }
+  function ebRender() {
+    const E = ui.eb, p = E.lot ? null : productById(E.pid);
+    openDlg(`<div class="dlg-head"><h2>${E.lot ? 'Edit lot' : esc(p.code) + ' ' + esc(p.name)}</h2><button class="btn icon-btn" data-close aria-label="Close">✕</button></div>
+      ${E.lot ? `<label class="muted small">Name<input class="input" id="ebName" value="${esc(E.name)}"></label>` : ''}
+      <div class="grid grid-2"><label class="muted small">Date<input class="input" id="ebDate" type="date" value="${esc(E.date)}"></label>
+        <label class="muted small">Price (Rp)<input class="input" id="ebPrice" inputmode="numeric" value="${esc(String(E.price))}"></label></div>
+      <label class="muted small">Note<input class="input" id="ebNote" value="${esc(E.note)}"></label>
+      ${E.lot ? '' : `<div class="ebtools">
+          <button class="btn" data-ebtool="set" aria-pressed="${E.showSet}">Change set</button>
+          <button class="btn" data-ebtool="split" aria-pressed="${E.split}">Split / partial</button>
+          <button class="btn" data-ebtool="lot">Convert to lot</button></div>
+        ${E.showSet ? `<div class="card stack" style="padding:12px"><div class="search"><input class="input" id="ebSetQ" placeholder="Search a set: CX-11, Hells Nether…" value="${esc(E.setQ)}" autocomplete="off"></div><div id="ebSetList"></div></div>` : ''}
+        ${p.random ? `<h3>Which pull</h3><div class="list" id="ebPulls"></div>` : ''}
+        ${E.split ? `<h3>In the box</h3><p class="muted small" style="margin:0">Untick parts you did not get.</p><div class="list" id="ebBox"></div>` : ''}`}
+      <h3>Parts</h3><div id="ebItems"></div>
+      <h3>Add a part</h3>
+      <div class="search"><input class="input" id="ebQ" placeholder="Search: Shark Scale, 9-60, Ball…" value="${esc(E.q)}" autocomplete="off"></div>
+      <div class="chips">${[['all', 'All'], ...CATS].map(([k, n]) => `<button class="chip" data-ebcat="${k}" aria-pressed="${E.cat === k}">${n}</button>`).join('')}</div>
+      <div id="ebResults"></div>
+      <div class="ebfoot" id="ebFoot"></div>`);
+    if (E.lot) $('ebName').oninput = e => E.name = e.target.value;
+    $('ebDate').oninput = e => E.date = e.target.value;
+    $('ebPrice').oninput = e => E.price = e.target.value;
+    $('ebNote').oninput = e => E.note = e.target.value;
+    $('ebQ').oninput = e => { E.q = e.target.value; ebRefresh(); };
+    if ($('ebSetQ')) { $('ebSetQ').oninput = e => { E.setQ = e.target.value; ebRefresh(); }; $('ebSetQ').focus(); }
+    ebRefresh();
+  }
+  function ebRefresh() {
+    const E = ui.eb; if (!E || !$('ebItems')) return;
+    const p = E.lot ? null : productById(E.pid);
+    if ($('ebPulls')) $('ebPulls').innerHTML = pullRows(p, 'ebbey', E.bey);
+    if ($('ebSetList')) { const q = E.setQ.trim().toLowerCase();
+      const list = C.products.filter(x => x.brand === E.brand && (!q || [x.code, x.name, ...x.beys.map(b => b.name)].join(' ').toLowerCase().includes(q))).slice(0, 20);
+      $('ebSetList').innerHTML = `<div class="list">${list.map(x => `<div class="item pickrow" data-ebprod="${esc(x.id)}" aria-current="${x.id === E.pid}">${img(setImg(x), x.img, 'thumb-sm')}<div class="main"><div class="name">${esc(x.code)} ${esc(x.name)}</div><div class="sub">${esc(setKind(x))}</div></div></div>`).join('') || '<div class="empty">No sets match.</div>'}</div>`; }
+    if ($('ebBox')) { const have = countIds(E.parts.map(baseOf));
+      $('ebBox').innerHTML = boxIds(E.pid, E.bey).map((id, k) => { const b = baseOf(id), on = have[b] > 0; if (on) have[b]--; const q = part(b);
+        return `<label class="item boxrow"><input type="checkbox" data-ebbox="${k}" ${on ? 'checked' : ''}>${img(q?.img, '', 'thumb-sm')}<div class="main"><div class="name">${esc(q ? label(q) : b)}</div><div class="sub">${esc(KIND[q?.kind] || '')}</div></div></label>`; }).join(''); }
+    // Parts, grouped by exact copy id in first-seen order
+    const groups = [], at = {};
+    for (const id of E.parts) { if (!(id in at)) { at[id] = groups.length; groups.push([id, 0]); } groups[at[id]][1]++; }
+    $('ebItems').innerHTML = groups.length ? `<div class="list">${groups.map(([id, n]) => { const pid = baseOf(id), q = part(pid), v = C.variants[id];
+      return `<div class="item ebrow">${img(v?.img || q?.img, '', 'thumb-sm')}<div class="main"><div class="name">${esc(q ? label(q) : pid)}</div>
+          <div class="sub"><button class="linkbtn" data-ebpick="${esc(id)}" aria-expanded="${E.pick === id}">${swatch(v ? vColor(v) : '')}${esc(copyLabel(id))} ▾</button></div></div>
+        <div class="stepper big"><button data-ebdec="${esc(id)}" aria-label="One less">−</button><span>${n}</span><button data-ebinc="${esc(id)}" aria-label="One more">+</button></div>
+        <button class="btn icon-btn" data-ebdel="${esc(id)}" aria-label="Remove ${esc(q ? label(q) : pid)}">✕</button>
+        ${E.pick === id ? copyPicker(id, 'eb') : ''}</div>`; }).join('')}</div>
+      <div class="muted small" style="margin-top:6px">${E.parts.length} piece${E.parts.length === 1 ? '' : 's'}</div>` : '<div class="infobox">No parts. Search below and tap + Add.</div>';
+    const q = E.q.trim().toLowerCase();
+    $('ebResults').innerHTML = q || E.cat !== 'all' ? partResults(q, E.cat, 'ebadd', 10) : '';
+    ebFoot();
+  }
+  function ebDiff(E) {
+    const a = countIds(E.orig), b = countIds(E.parts), rem = [], add = [];
+    for (const id of new Set([...Object.keys(a), ...Object.keys(b)])) { const d = (b[id] || 0) - (a[id] || 0); for (let i = 0; i < Math.abs(d); i++) (d > 0 ? add : rem).push(id); }
+    // Removing one copy and adding another copy of the same part is a colour change
+    let moves = 0; const left = [...add];
+    for (const r of rem) { const k = left.findIndex(id => baseOf(id) === baseOf(r)); if (k >= 0) { left.splice(k, 1); moves++; } }
+    return { rem, add, moves, plus: add.length - moves, minus: rem.length - moves };
+  }
+  function ebSummary(E, D) {
+    const s = n => n === 1 ? '' : 's';
+    return [E.lot && !E.wasLot && 'converted to lot', !E.lot && E.pid !== E.origPid && 'set changed', !E.lot && E.pid === E.origPid && E.bey !== E.origBey && 'pull changed',
+      D.plus && `+${D.plus} part${s(D.plus)}`, D.minus && `−${D.minus} part${s(D.minus)}`, D.moves && `${D.moves} colour change${s(D.moves)}`].filter(Boolean).join(', ');
+  }
+  function ebFoot() {
+    const E = ui.eb, sum = ebSummary(E, ebDiff(E));
+    $('ebFoot').innerHTML = E.confirm
+      ? `<div class="okbox">Save these changes? <b>${esc(sum || 'Details only')}</b></div>
+        <div class="row between"><button class="btn" data-ebback="1">Back</button><button class="btn btn-primary" data-ebsave="1">Confirm save</button></div>`
+      : `<div class="muted small">${esc(sum ? 'Changes: ' + sum : 'No part changes yet')}</div>
+        <div class="row between wrap" style="gap:8px"><button class="btn btn-danger" data-unbuy="${esc(E.uid)}">Delete</button>
+          <div class="row" style="gap:8px"><button class="btn" data-close>Cancel</button><button class="btn btn-primary" data-ebsave="1">Save</button></div></div>`;
+  }
+  // Swap the box contents (old set / pull out, new in). Parts added by hand stay.
+  function ebSwapBox(pid, bey) {
+    const E = ui.eb;
+    for (const id of boxIds(E.pid, E.bey)) takeOne(E.parts, id);
+    E.pid = pid; E.bey = bey; E.parts.push(...boxIds(pid, bey)); E.partial = false; E.pick = null;
+  }
+  function ebSave() {
+    const E = ui.eb, i = S.purchases.findIndex(y => y.id === E.uid); if (i < 0) return;
+    const D = ebDiff(E), sum = ebSummary(E, D), before = S.purchases[i], dec = [];
+    for (const id of D.rem) if (S.owned[id]) { dec.push(id); if (--S.owned[id] <= 0) delete S.owned[id]; }
+    for (const id of D.add) S.owned[id] = (S.owned[id] || 0) + 1;
+    const x = { ...before, parts: [...E.parts], date: E.date || before.date, price: parsePrice(E.price), note: E.note.trim() };
+    if (E.lot) { Object.assign(x, { lot: true, brand: E.brand, name: E.name.trim() || 'Loose parts' }); delete x.pid; delete x.bey; delete x.partial; }
+    else { x.pid = E.pid; x.bey = E.bey; if (E.partial && boxMissing(E).length) x.partial = true; else delete x.partial; }
+    S.purchases[i] = x;
+    E.saved = true; dlg.close();
+    save('');
+    // Undo reverses exactly this edit: the parts added come out, the parts taken out go back
+    toast(`Saved${sum ? ': ' + sum : ''}`, () => {
+      for (const id of D.add) if (S.owned[id]) { if (--S.owned[id] <= 0) delete S.owned[id]; }
+      for (const id of dec) S.owned[id] = (S.owned[id] || 0) + 1;
+      const j = S.purchases.findIndex(y => y.id === before.id); if (j >= 0) S.purchases[j] = before;
+      save('Edit undone');
+    });
+  }
+  function dropCvar(id) {
+    if (S.owned[id]) return;
+    S.cvars = (S.cvars || []).filter(v => v.id !== id);
+    const v = C.variants[id]; if (v) { C.partVariants[v.part] = (C.partVariants[v.part] || []).filter(w => w.id !== id); delete C.variants[id]; }
+  }
+  function ebClick(d) {
+    const E = ui.eb; if (!E) return false;
+    if (d.ebsave) { if (E.confirm) ebSave(); else { E.confirm = true; ebFoot(); } return true; }
+    if (d.ebback) { E.confirm = false; ebFoot(); return true; }
+    E.confirm = false;
+    if (d.ebpick) E.pick = E.pick === d.ebpick ? null : d.ebpick;
+    else if (d.ebinc) { const i = E.parts.lastIndexOf(d.ebinc); E.parts.splice(i < 0 ? E.parts.length : i + 1, 0, d.ebinc); }
+    else if (d.ebdec) takeOne(E.parts, d.ebdec);
+    else if (d.ebdel) { E.parts = E.parts.filter(y => y !== d.ebdel); if (E.pick === d.ebdel) E.pick = null; }
+    else if (d.ebadd) E.parts.push(d.ebadd);
+    else if (d.ebset) { const [from, to] = d.ebset.split('>>'); E.parts = E.parts.map(y => y === from ? to : y); E.pick = null; }
+    else if (d.ebnew) { const name = $('ebNewCol')?.value || ''; const vid = newColorCopy(baseOf(d.ebnew), name); if (!vid) { toast('Type a colour first'); return true; }
+      E.newCvars.push(vid); E.parts = E.parts.map(y => y === d.ebnew ? vid : y); E.pick = null; }
+    else if (d.ebcat) { E.cat = d.ebcat; document.querySelectorAll('[data-ebcat]').forEach(b => b.setAttribute('aria-pressed', b.dataset.ebcat === d.ebcat)); }
+    else if (d.ebbey != null) ebSwapBox(E.pid, d.ebbey === 'all' ? 'all' : +d.ebbey);
+    else if (d.ebprod) { const np = productById(d.ebprod); ebSwapBox(np.id, np.random ? 0 : 'all'); E.showSet = false; E.setQ = ''; ebRender(); return true; }
+    else if (d.ebtool === 'set') { E.showSet = !E.showSet; ebRender(); return true; }
+    else if (d.ebtool === 'split') { E.split = !E.split; ebRender(); return true; }
+    else if (d.ebtool === 'lot') { const p = productById(E.pid); E.lot = true; E.name = E.name || `${p.code} ${p.name}`; E.showSet = E.split = false; ebRender(); return true; }
+    else return false;
+    ebRefresh(); return true;
+  }
+  function ebBoxToggle(k, on) {
+    const E = ui.eb, id = boxIds(E.pid, E.bey)[k]; if (!id) return;
+    if (on) E.parts.push(id);
+    else if (!takeOne(E.parts, id)) { const i = E.parts.map(baseOf).lastIndexOf(baseOf(id)); if (i >= 0) E.parts.splice(i, 1); }
+    E.partial = boxMissing(E).length > 0; E.confirm = false; ebRefresh();
   }
   function settingsDialog() {
     const tok = ghToken();
@@ -1409,9 +1582,10 @@
 
   // ---------- Events ----------
   document.addEventListener('click', async e => {
-    const t = e.target.closest('button, [data-open], [data-loaddeck], [data-gotoset], [data-pickset], [data-editbuy], [data-setprice], [data-lotset], [data-buybey]');
+    const t = e.target.closest('button, [data-open], [data-loaddeck], [data-gotoset], [data-pickset], [data-editbuy], [data-setprice], [data-lotset], [data-buybey], [data-ebset], [data-ebbey], [data-ebprod]');
     if (!t) return;
     const d = t.dataset;
+    if (ui.eb && dlg.open && ebClick(d)) return;
     if (d.brand) { brand = d.brand; try { localStorage.setItem('beyvault-brand', brand); } catch (x) {} render(); }
     else if (d.tab) { if (dlg.open) dlg.close(); go(d.tab); }
     else if (d.win) { ui.win = d.win; try { localStorage.setItem('beyvault-win', ui.win); } catch (x) {} render(); }
@@ -1451,7 +1625,6 @@
     else if (d.lotinc) { ui.lot.items[d.lotinc] = (ui.lot.items[d.lotinc] || 0) + 1; lotRefresh(); }
     else if (d.lotdec) { const n = (ui.lot.items[d.lotdec] || 0) - 1; if (n > 0) ui.lot.items[d.lotdec] = n; else delete ui.lot.items[d.lotdec]; lotRefresh(); }
     else if (d.editbuy) editBuyDialog(d.editbuy);
-    else if (d.savebuy) { const x = S.purchases.find(y => y.id === d.savebuy); if (x) { x.date = $('ebDate').value || x.date; x.price = parsePrice($('ebPrice').value); x.note = $('ebNote').value.trim(); if (x.lot) x.name = $('ebName').value.trim() || x.name; } dlg.close(); save('Purchase updated'); }
     else if (d.gotoset) { if (dlg.open) dlg.close(); ui.setsQ = d.gotoset; go('sets'); }
     else if (d.pcat) { ui.partsCat = d.pcat; renderParts(); }
     else if (d.pshow) { ui.partsShow = d.pshow; renderParts(); }
@@ -1518,6 +1691,8 @@
     else if (t.id === 'changePass') { dlg.close(); showLock('change'); }
   });
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+  // Closing the edit dialog without saving discards the draft, including colours made in it
+  dlg.addEventListener('close', () => { if (dlg.open) return; const E = ui.eb; if (E && !E.saved) E.newCvars.forEach(dropCvar); ui.eb = null; });
   // Ask, move, then reopen whichever dialog was showing
   function doMove(from, to) {
     const cv = (S.cvars || []).find(c => c.id === from); if (!cv || !C.variants[to]) return;
@@ -1530,6 +1705,7 @@
   document.addEventListener('change', e => {
     const t = e.target;
     if (t.dataset.movesel) { const to = t.value; t.value = ''; if (to) doMove(t.dataset.movesel, to); return; }
+    if (t.dataset.ebbox != null && ui.eb) { ebBoxToggle(+t.dataset.ebbox, t.checked); return; }
     if (t.dataset.slot) { const [i, f] = t.dataset.slot.split(':'); const s = ui.deck.slots[i]; if (t.value) s.p[f] = t.value; else delete s.p[f]; delete s.src; renderDecks(); }
     if (t.id === 'importFile' && t.files[0]) {
       t.files[0].text().then(txt => { const j = JSON.parse(txt); if (!j.owned) throw new Error('bad file'); S = { ...blank(), ...j }; mergeCustom(); migrate(); dlg.close(); save('Collection imported'); })
