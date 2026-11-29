@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updatedAt": 1795945697512,
+ "updatedAt": 1795945766310,
  "owned": {
   "tt:lock:emperor@tt:p:cx-11-emperor-might-deck-set#0": 1,
   "tt:main:might@tt:p:cx-11-emperor-might-deck-set#0": 1,
@@ -56,12 +56,29 @@
   "tt:bit:l@tt:p:ux-15-shark-scale-deck-set#1": 1,
   "tt:rblade:glory-valkyrie@tt:p:ux-20-starter-glory-valkyrie-lf#0": 1,
   "tt:bit:j@tt:p:ux-17-starter-meteor-dragoon-3-70j#0": 1,
-  "tt:ratchet:1-70@tt:p:cx-20-customize-set-c#x": 1
+  "tt:ratchet:1-70@tt:p:cx-20-customize-set-c#x": 1,
+  "tt:blade:hells-hammer@tt:p:ux-02-starter-hells-hammer-3-70h#0": 1,
+  "tt:ratchet:3-85@tt:p:ux-10-customize-set-u#0": 1,
+  "tt:bit:bs@tt:p:bx-44-booster-tricera-press-m-85bs#0": 1
  },
  "wish": {},
  "want": {},
  "notes": {},
  "purchases": [
+  {
+   "id": "umx1nqm5i",
+   "lot": true,
+   "brand": "tt",
+   "name": "Facebook Auction 5",
+   "parts": [
+    "tt:blade:hells-hammer@tt:p:ux-02-starter-hells-hammer-3-70h#0",
+    "tt:ratchet:3-85@tt:p:ux-10-customize-set-u#0",
+    "tt:bit:bs@tt:p:bx-44-booster-tricera-press-m-85bs#0"
+   ],
+   "date": "2026-11-29",
+   "price": null,
+   "note": ""
+  },
   {
    "id": "umx1np52g",
    "lot": true,
