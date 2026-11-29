@@ -42,7 +42,7 @@ window.CATALOG = (() => {
     UF: ['Under Flat', 'Attack', 2.1], UN: ['Under Needle', 'Defense', 2.1], U: ['Unite', 'Balance', 2.1],
     V: ['Vortex', 'Attack', 2.1], WB: ['Wall Ball', 'Stamina', 2.1], WW: ['Wall Wedge', 'Defense', 2.4],
     W: ['Wedge', 'Defense', 2.1], Y: ['Yield', 'Stamina', 2.1], Z: ['Zap', 'Attack', 2.1],
-    MO: ['Metal Orb', 'Stamina', null], LP: ['Low Point', 'Balance', null], MT: ['Metal Taper', '', null],
+    MO: ['Metal Orb', 'Stamina', null], LP: ['Low Point', 'Balance', null], MT: ['Metal Taper', 'Balance', null],
     // Ratchet-integrated bits (no separate ratchet)
     Tr: ['Turbo', 'Balance', 13.5, 'rib'], Op: ['Operate', 'Defense', 14.1, 'rib'],
   };
