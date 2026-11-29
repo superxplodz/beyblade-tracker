@@ -247,6 +247,10 @@
   /* Edit purchase dialog */
   .nudge { width: 100%; margin-top: var(--s-3); display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; cursor: pointer; color: var(--text); font: inherit; min-height: 56px; border-color: var(--accent); }
   .nudge > span[aria-hidden] { font-size: 24px; color: var(--accent); }
+  .monthcard { padding: 10px 12px; margin-bottom: 4px; } .monthcard summary { cursor: pointer; list-style: none; min-height: 32px; }
+  .monthrow { display: grid; grid-template-columns: 82px 1fr auto; align-items: center; gap: 10px; width: 100%; min-height: 40px; border: 0; border-radius: var(--r-md); background: none; color: var(--text); font: inherit; font-size: var(--fs-sm); text-align: left; padding: 0 6px; cursor: pointer; }
+  .monthrow[aria-pressed="true"] { background: var(--surface-2); outline: 2px solid var(--accent); outline-offset: -2px; }
+  .monthrow .bar { display: block; }
   .fillrow { flex-wrap: wrap; } .fillrow .input { flex: 1 1 130px; max-width: 180px; }
   .stepper.big button { width: 44px; height: 44px; }
   .ebrow { flex-wrap: wrap; min-height: 60px; }
@@ -719,16 +723,16 @@
     if (beyIdx === 'all' || beyIdx == null) { p.beys.forEach((b, i) => b.parts.forEach(pid => ids.push(`${pid}@${p.id}#${i}`))); p.extra.forEach(pid => ids.push(`${pid}@${p.id}#x`)); }
     else ids = p.beys[beyIdx].parts.map(pid => `${pid}@${p.id}#${beyIdx}`);
     ids.forEach(id => S.owned[id] = (S.owned[id] || 0) + 1);
-    S.purchases.unshift({ id: 'u' + Date.now().toString(36), pid, bey: beyIdx ?? 'all', parts: ids, date: extra.date || today(), price: extra.price ?? null, note: note || '' });
+    S.purchases.unshift({ id: 'u' + Date.now().toString(36), pid, bey: beyIdx ?? 'all', parts: ids, date: extra.date || today(), price: extra.price ?? null, note: note || '', ...(extra.details || {}) });
     delete S.want[pid];
     save(`Added ${p.code} · ${p.beys.length > 1 && beyIdx !== 'all' && beyIdx != null ? p.beys[beyIdx].name : p.name}`);
   }
   // A lot / loose parts: plain part ids, repeated once per copy
-  function addLot(lot) {
+  function addLot(lot, details = {}) {
     const ids = Object.entries(lot.items).flatMap(([id, n]) => Array(n).fill(id));
     if (!ids.length) return false;
     ids.forEach(id => S.owned[id] = (S.owned[id] || 0) + 1);
-    S.purchases.unshift({ id: 'u' + Date.now().toString(36), lot: true, brand, name: lot.name.trim() || 'Loose parts', parts: ids, date: lot.date || today(), price: parsePrice(lot.price), note: lot.note || '' });
+    S.purchases.unshift({ id: 'u' + Date.now().toString(36), lot: true, brand, name: lot.name.trim() || 'Loose parts', parts: ids, date: lot.date || today(), price: parsePrice(lot.price), note: lot.note || '', ...details });
     save(`Added ${ids.length} loose part${ids.length === 1 ? '' : 's'}`);
     return true;
   }
@@ -759,6 +763,23 @@
   const purchaseBrand = x => x.lot ? x.brand : productById(x.pid)?.brand;
   const buyTitle = x => { if (x.lot) return x.name; const p = productById(x.pid); return p ? `${p.code} ${x.bey === 'all' ? p.name : p.beys[x.bey].name}` : 'Purchase'; };
   const buyCost = x => (x.price || 0) + (x.ship || 0);
+  const PLATFORMS = ['FB group', 'Shopee', 'Tokopedia', 'Offline', 'Other'];
+  const platSelect = (id, val) => `<select class="input" id="${id}"><option value="">Not set</option>${PLATFORMS.map(p => `<option ${p === val ? 'selected' : ''}>${p}</option>`).join('')}</select>`;
+  // Seller / Platform / Shipping inputs, shared by the buy, lot and edit dialogs (ids: <pfx>Seller, <pfx>Plat, <pfx>Ship)
+  const detailFields = (pfx, x = {}) => `<details class="morecol" ${x.seller || x.platform || x.ship ? 'open' : ''}><summary>Seller, platform, shipping</summary>
+    <div class="grid grid-2" style="margin-top:8px"><label class="muted small">Seller<input class="input" id="${pfx}Seller" value="${esc(x.seller || '')}" placeholder="e.g. Andi, Toko X"></label>
+      <label class="muted small">Platform${platSelect(pfx + 'Plat', x.platform)}</label></div>
+    <label class="muted small">Shipping (Rp)<input class="input" id="${pfx}Ship" inputmode="numeric" value="${x.ship || ''}" placeholder="e.g. 15k"></label></details>`;
+  // Write the detail fields onto a purchase, dropping empty ones
+  function readDetails(pfx, x) {
+    const seller = ($(pfx + 'Seller')?.value || '').trim(), platform = $(pfx + 'Plat')?.value || '', ship = parsePrice($(pfx + 'Ship')?.value);
+    if (seller) x.seller = seller; else delete x.seller;
+    if (platform) x.platform = platform; else delete x.platform;
+    if (ship) x.ship = ship; else delete x.ship;
+    return x;
+  }
+  const monthOf = x => (x.date || '').slice(0, 7);
+  const monthName = m => m ? new Date(m + '-01T00:00:00').toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }) : 'No date';
 
   // ---------- Rendering helpers ----------
   const fmtDay = d => new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
@@ -851,15 +872,31 @@
         <div class="sub">${m.map(v => `<span>+ ${esc(label(part(v.split('@')[0])))}</span>`).join('')}</div></div>
         <button class="btn btn-sm" data-syncbuy="${esc(x.id)}">Add</button></div>`; }).join('')}</div>
       ${gaps.length > 1 ? `<div style="margin-top:8px"><button class="btn" data-syncall="1">Add all to ${gaps.length} sets</button></div>` : ''}</div>`;
-    h += purchases.length ? `<div class="list">` + purchases.map(x => {
-      const p = productById(x.pid);
-      const title = x.lot ? esc(x.name) : `${esc(p.code)} ${esc(x.bey === 'all' ? p.name : p.beys[x.bey].name)}`;
-      const pic = x.lot ? (() => { const f = part(x.parts[0]); return img(f?.img); })() : img(setImg(p), p.img);
-      return `<div class="item">${pic}<div class="main" data-editbuy="${esc(x.id)}"><div class="name">${title}</div>
-        <div class="sub"><span class="tag">${x.lot ? 'Lot' : 'Set'}</span><span>${esc(x.date)}</span><span>${x.parts.length} part${x.parts.length === 1 ? '' : 's'}</span>
-        ${x.price ? `<span>${rp(x.price)}</span>` : ''}${x.note ? `<span>${esc(x.note)}</span>` : ''}</div></div>
-        <button class="btn btn-sm" data-editbuy="${esc(x.id)}">Edit</button></div>`;
-    }).join('') + `</div>` : '<div class="card empty">No purchases logged yet.</div>';
+    if (purchases.length) {
+      ui.buyPlat ??= 'all'; ui.buyMonth ??= 'all';
+      const plats = new Set(purchases.map(x => x.platform || ''));
+      const months = [...new Set(purchases.map(monthOf))].sort().reverse();
+      if (ui.buyMonth !== 'all' && !months.includes(ui.buyMonth)) ui.buyMonth = 'all';
+      if (ui.buyPlat !== 'all' && !plats.has(ui.buyPlat)) ui.buyPlat = 'all';
+      const platOk = x => ui.buyPlat === 'all' || (x.platform || '') === ui.buyPlat;
+      const shown = purchases.filter(x => platOk(x) && (ui.buyMonth === 'all' || monthOf(x) === ui.buyMonth));
+      const perMonth = months.map(m => [m, purchases.filter(x => monthOf(x) === m && platOk(x)).reduce((t, x) => t + buyCost(x), 0)]);
+      const maxM = Math.max(1, ...perMonth.map(([, v]) => v));
+      h += `<details class="card monthcard" ${ui.buyMonth !== 'all' ? 'open' : ''}><summary class="row between"><b>Spend per month</b>${chev}</summary><div class="stack" style="margin-top:8px;gap:4px">${perMonth.map(([m, v]) =>
+        `<button class="monthrow" data-buymonth="${esc(m)}" aria-pressed="${ui.buyMonth === m}"><span>${esc(monthName(m))}</span><span class="bar"><i style="width:${v / maxM * 100}%"></i></span><b class="num">${v ? rp(v) : '—'}</b></button>`).join('')}</div></details>`;
+      h += `<div class="chips" style="margin:10px 0 8px">${[['all', 'All'], ...PLATFORMS.filter(p => plats.has(p)).map(p => [p, p]), ...(plats.has('') ? [['', 'Not set']] : [])].map(([k, n]) =>
+        `<button class="chip" data-buyplat="${esc(k)}" aria-pressed="${ui.buyPlat === k}">${esc(n)}</button>`).join('')}</div>
+        <div class="row between" style="gap:8px;margin-bottom:8px"><select class="input" id="buyMonthSel" style="max-width:190px" aria-label="Filter by month"><option value="all">All months</option>${months.map(m => `<option value="${esc(m)}" ${ui.buyMonth === m ? 'selected' : ''}>${esc(monthName(m))}</option>`).join('')}</select>
+          <span class="muted small" style="text-align:right">${shown.length} shown · ${rp(shown.reduce((t, x) => t + buyCost(x), 0))}</span></div>`;
+      h += shown.length ? `<div class="list">` + shown.map(x => {
+        const p = productById(x.pid);
+        const pic = x.lot ? img(part(baseOf(x.parts[0] || ''))?.img) : img(setImg(p), p.img);
+        return `<div class="item">${pic}<div class="main" data-editbuy="${esc(x.id)}"><div class="name">${esc(buyTitle(x))}</div>
+          <div class="sub"><span class="tag">${x.lot ? 'Lot' : 'Set'}</span>${x.platform ? `<span class="tag">${esc(x.platform)}</span>` : ''}<span>${esc(x.date)}</span><span>${x.parts.length} part${x.parts.length === 1 ? '' : 's'}</span>
+          ${x.price ? `<span>${rp(x.price)}${x.ship ? ` + ${rp(x.ship)} ship` : ''}</span>` : x.ship ? `<span>${rp(x.ship)} ship</span>` : ''}${x.seller ? `<span>${esc(x.seller)}</span>` : ''}${x.note ? `<span>${esc(x.note)}</span>` : ''}</div></div>
+          <button class="btn btn-sm" data-editbuy="${esc(x.id)}">Edit</button></div>`;
+      }).join('') + `</div>` : '<div class="card empty">No purchases match this filter.</div>';
+    } else h += '<div class="card empty">No purchases logged yet.</div>';
     $('tab-home').innerHTML = h;
   }
 
@@ -1324,7 +1361,8 @@
         : `<p class="muted" style="margin:0">Adds every part in this set to your collection.</p>`}
       <div class="grid grid-2"><label class="muted small">Date<input class="input" id="buyDate" type="date" value="${today()}"></label>
         <label class="muted small">Price (Rp) · optional<input class="input" id="buyPrice" inputmode="numeric" placeholder="450000"></label></div>
-      <label class="muted small">Note · optional<input class="input" id="buyNote" placeholder="e.g. Tokopedia, birthday gift"></label>
+      <label class="muted small">Note · optional<input class="input" id="buyNote" placeholder="e.g. birthday gift"></label>
+      ${detailFields('buy')}
       <div class="row" style="justify-content:flex-end"><button class="btn btn-primary" data-confirmbuy="${esc(pid)}">Add to collection</button></div>`);
   }
   function unbuyDialog(pid) {
@@ -1371,6 +1409,7 @@
       <div class="chips" id="lotCats">${[['all', 'All'], ...CATS].map(([k, n]) => `<button class="chip" data-lotcat="${k}" aria-pressed="${L.cat === k}">${n}</button>`).join('')}</div>
       <div id="lotResults"></div>
       <label class="muted small">Note · optional<input class="input" id="lotNote" value="${esc(L.note)}"></label>
+      ${detailFields('lot')}
       <div class="row" style="justify-content:flex-end"><button class="btn btn-primary" id="lotSave">Add to collection</button></div>`);
     for (const k of ['Name', 'Date', 'Price', 'Note']) $('lot' + k).oninput = e => L[k.toLowerCase()] = e.target.value;
     $('lotQ').oninput = e => { L.q = e.target.value; lotRefresh(); };
@@ -1413,6 +1452,7 @@
     const x = S.purchases.find(y => y.id === uid); if (!x) return;
     ui.eb = { uid, lot: !!x.lot, wasLot: !!x.lot, brand: purchaseBrand(x), pid: x.pid || null, origPid: x.pid || null, bey: x.bey ?? 'all', origBey: x.bey ?? 'all',
       name: x.name || '', date: x.date || today(), price: x.price ?? '', note: x.note || '', partial: !!x.partial,
+      seller: x.seller || '', platform: x.platform || '', ship: x.ship || '',
       parts: [...x.parts], orig: [...x.parts], q: '', cat: 'all', pick: null, setQ: '', showSet: false, split: !!x.partial, confirm: false, newCvars: [], saved: false };
     ebRender();
   }
@@ -1423,6 +1463,7 @@
       <div class="grid grid-2"><label class="muted small">Date<input class="input" id="ebDate" type="date" value="${esc(E.date)}"></label>
         <label class="muted small">Price (Rp)<input class="input" id="ebPrice" inputmode="numeric" value="${esc(String(E.price))}"></label></div>
       <label class="muted small">Note<input class="input" id="ebNote" value="${esc(E.note)}"></label>
+      ${detailFields('eb', E)}
       ${E.lot ? '' : `<div class="ebtools">
           <button class="btn" data-ebtool="set" aria-pressed="${E.showSet}">Change set</button>
           <button class="btn" data-ebtool="split" aria-pressed="${E.split}">Split / partial</button>
@@ -1440,6 +1481,9 @@
     $('ebDate').oninput = e => E.date = e.target.value;
     $('ebPrice').oninput = e => E.price = e.target.value;
     $('ebNote').oninput = e => E.note = e.target.value;
+    $('ebSeller').oninput = e => E.seller = e.target.value;
+    $('ebPlat').onchange = e => E.platform = e.target.value;
+    $('ebShip').oninput = e => E.ship = e.target.value;
     $('ebQ').oninput = e => { E.q = e.target.value; ebRefresh(); };
     if ($('ebSetQ')) { $('ebSetQ').oninput = e => { E.setQ = e.target.value; ebRefresh(); }; $('ebSetQ').focus(); }
     ebRefresh();
@@ -1502,6 +1546,10 @@
     for (const id of D.rem) if (S.owned[id]) { dec.push(id); if (--S.owned[id] <= 0) delete S.owned[id]; }
     for (const id of D.add) S.owned[id] = (S.owned[id] || 0) + 1;
     const x = { ...before, parts: [...E.parts], date: E.date || before.date, price: parsePrice(E.price), note: E.note.trim() };
+    const seller = String(E.seller).trim(), ship = parsePrice(E.ship);
+    if (seller) x.seller = seller; else delete x.seller;
+    if (E.platform) x.platform = E.platform; else delete x.platform;
+    if (ship) x.ship = ship; else delete x.ship;
     if (E.lot) { Object.assign(x, { lot: true, brand: E.brand, name: E.name.trim() || 'Loose parts' }); delete x.pid; delete x.bey; delete x.partial; }
     else { x.pid = E.pid; x.bey = E.bey; if (E.partial && boxMissing(E).length) x.partial = true; else delete x.partial; }
     S.purchases[i] = x;
@@ -1653,7 +1701,7 @@
     else if (d.cfilter) { ui.comboFilter = d.cfilter; renderMeta(); }
     else if (d.sinc) { const p = productById(d.sinc); if (p.random) buyDialog(p.id); else addPurchase(p.id, 'all', ''); }
     else if (d.sdec) { const list = S.purchases.filter(x => x.pid === d.sdec); if (list.length === 1) { if (confirm('Remove this purchase and its parts?')) removePurchase(list[0].id); } else if (list.length) unbuyDialog(d.sdec); }
-    else if (d.confirmbuy) { const sel = $('buyBey'); addPurchase(d.confirmbuy, sel ? (sel.value === 'all' ? 'all' : +sel.value) : 'all', $('buyNote').value.trim(), { date: $('buyDate').value || today(), price: parsePrice($('buyPrice').value) }); dlg.close(); }
+    else if (d.confirmbuy) { const sel = $('buyBey'); addPurchase(d.confirmbuy, sel ? (sel.value === 'all' ? 'all' : +sel.value) : 'all', $('buyNote').value.trim(), { date: $('buyDate').value || today(), price: parsePrice($('buyPrice').value), details: readDetails('buy', {}) }); dlg.close(); }
     else if (d.unbuy) { if (dlg.open) dlg.close(); if (confirm('Remove this purchase and its parts from your collection?')) removePurchase(d.unbuy); }
     else if (d.usecombo) {
       const c = metaFor().combos.find(x => x.slug === d.usecombo) || (C.creatorPicks || []).map(x => comboFromName(x.name)).find(x => x?.slug === d.usecombo);
@@ -1675,10 +1723,12 @@
     else if (t.id === 'logSet') logSetDialog();
     else if (t.id === 'logLot') { if (!ui.lot || ui.lot.brand !== brand) ui.lot = { brand, name: '', date: today(), price: '', note: '', q: '', cat: 'all', items: {} }; lotDialog(); }
     else if (d.fillprices) fillPricesDialog();
+    else if (d.buyplat !== undefined) { ui.buyPlat = d.buyplat; renderHome(); }
+    else if (d.buymonth !== undefined) { ui.buyMonth = ui.buyMonth === d.buymonth ? 'all' : d.buymonth; renderHome(); }
     else if (t.id === 'fillSave') { let n = 0;
       document.querySelectorAll('[data-fillprice]').forEach(i => { const v = parsePrice(i.value); const x = S.purchases.find(y => y.id === i.dataset.fillprice); if (v && x) { x.price = v; n++; } });
       if (!n) { toast('Type at least one price'); return; } dlg.close(); save(`Saved ${n} price${n === 1 ? '' : 's'}`); }
-    else if (t.id === 'lotSave') { if (addLot(ui.lot)) { ui.lot = null; dlg.close(); } else toast('Add at least one part'); }
+    else if (t.id === 'lotSave') { if (addLot(ui.lot, readDetails('lot', {}))) { ui.lot = null; dlg.close(); } else toast('Add at least one part'); }
     else if (t.id === 'cSave') {
       const name = $('cName').value.trim(); if (!name) return;
       const kind = $('cKind').value;
@@ -1726,6 +1776,7 @@
     const t = e.target;
     if (t.dataset.movesel) { const to = t.value; t.value = ''; if (to) doMove(t.dataset.movesel, to); return; }
     if (t.dataset.ebbox != null && ui.eb) { ebBoxToggle(+t.dataset.ebbox, t.checked); return; }
+    if (t.id === 'buyMonthSel') { ui.buyMonth = t.value; renderHome(); return; }
     if (t.dataset.slot) { const [i, f] = t.dataset.slot.split(':'); const s = ui.deck.slots[i]; if (t.value) s.p[f] = t.value; else delete s.p[f]; delete s.src; renderDecks(); }
     if (t.id === 'importFile' && t.files[0]) {
       t.files[0].text().then(txt => { const j = JSON.parse(txt); if (!j.owned) throw new Error('bad file'); S = { ...blank(), ...j }; mergeCustom(); migrate(); dlg.close(); save('Collection imported'); })
