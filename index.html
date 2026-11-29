@@ -835,6 +835,9 @@
     const noPrice = purchases.filter(x => !x.price);
     const sales = (S.sales || []).filter(s => s.brand === brand);
     const soldAll = sales.reduce((t, s) => t + (s.price || 0), 0);
+    // Estimated market value: copies owned × typical (median) price, for parts that have a price
+    let worth = 0, priced = 0;
+    for (const p of owned) { const m = marketOf(p.id); if (m) { worth += qty(p.id) * m.mid; priced++; } }
     let h = `<div class="hero">
       <h2>${owned.length ? 'Your vault' : 'Start your vault'}</h2>
       <div class="muted small">${brandName(brand)} · ${owned.length ? `${pieces} pieces from ${purchases.length} purchase${purchases.length === 1 ? '' : 's'}` : 'Add a set from Sets, or single parts from Parts'}</div>
@@ -843,6 +846,8 @@
         <div class="tile"><div class="k">Total pieces</div><div class="v">${pieces}</div></div>
         <div class="tile"><div class="k">Total spent</div><div class="v" style="font-size:${spentAll > 99999999 ? '1.2rem' : '1.45rem'}">${spentAll ? rp(spentAll) : '—'}</div>
           ${noPrice.length ? `<div class="small muted">(${noPrice.length} without price)</div>` : ''}</div>
+        <div class="tile"><div class="k">Market value</div><div class="v" style="font-size:${worth > 99999999 ? '1.2rem' : '1.45rem'}">${worth ? '~' + rp(worth) : '—'}</div>
+          <div class="small muted">${owned.length ? `${priced} of ${owned.length} parts priced` : 'Nothing owned yet'}</div></div>
         ${sales.length ? `<div class="tile"><div class="k">Net spent</div><div class="v" style="font-size:1.45rem">${rp(spentAll - soldAll)}</div><div class="small muted">Sold ${rp(soldAll)}</div></div>` : ''}
         <div class="tile"><div class="k">A-tier or better</div><div class="v">${metaOwned}</div></div>
       </div></div>`;
