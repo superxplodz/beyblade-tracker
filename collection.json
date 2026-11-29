@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updatedAt": 1795945601052,
+ "updatedAt": 1795945605734,
  "owned": {
   "tt:lock:emperor@tt:p:cx-11-emperor-might-deck-set#0": 1,
   "tt:main:might@tt:p:cx-11-emperor-might-deck-set#0": 1,
@@ -77,7 +77,7 @@
    "id": "umwq6u2qm",
    "lot": true,
    "brand": "tt",
-   "name": "Facebook",
+   "name": "Facebook Auction 2",
    "parts": [
     "tt:main:reaper@c#turquoise",
     "tt:lock:wolf@tt:p:cx-10-booster-wolf-hunt-f0-60db#0",
