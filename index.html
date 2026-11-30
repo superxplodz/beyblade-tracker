@@ -1025,7 +1025,7 @@
         <span style="width:8px;flex:none"></span>${[['all', 'Any'], ['bought', 'Bought'], ['want', '★ Want']].map(([k, n]) => `<button class="chip" data-sshow="${k}" aria-pressed="${ui.setsShow === k}">${n}</button>`).join('')}</div>
       ${filterPanel('sf', SET_FILTERS, ui.sf, SET_SORTS, 'code')}
       <div class="muted small">${list.length} set${list.length === 1 ? '' : 's'} shown</div>
-      ${brand === 'hb' ? '<div class="note">Hasbro list covers the main releases only. Use “+ Custom” on Parts for anything missing.</div>' : ''}
+      ${brand === 'hb' ? '<div class="note">Hasbro list from the Fandom product list (Nov 2026). A few packs with unclear contents are left out. Use “+ Custom” on Parts for anything missing.</div>' : ''}
       <div class="sets-grid">${list.map(setCard).join('') || '<div class="card empty">No sets match.</div>'}</div>
     </div>`;
     const inp = $('setsQ'); inp.oninput = () => { ui.setsQ = inp.value; const pos = inp.selectionStart; renderSets(); const n = $('setsQ'); n.focus(); n.setSelectionRange(pos, pos); };
