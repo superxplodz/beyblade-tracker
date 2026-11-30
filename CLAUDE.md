@@ -20,7 +20,16 @@ Read this first. It is the compacted history of the project so a new session can
 | `extras.js` | Part photos, stats, battle types (`TYPE_FILL`), release dates (`C.releases`), creator picks, colourways (`BEY_COLOR`). |
 | `collection.json` | His collection. Written by the app via GitHub sync. **Never edit or overwrite it from code changes.** |
 | `meta.json` | BEYWATCH.GG meta, rebuilt Mondays by `.github/workflows/meta.yml` → `scripts/fetch-meta.mjs`. |
-| `prices.json` | Indonesian price snapshot: Tokopedia, Shopee, 3 FB buy/sell groups. Refreshed by hand. |
+| `prices.json` | Indonesian price snapshot: Tokopedia, Shopee, 3 FB buy/sell groups. Refreshed weekly by the "Bey Vault weekly price scan" scheduled task (Sundays, commits locally, owner pushes). |
+| `sw.js`, `manifest.webmanifest`, `icon.svg` | Offline mode / installable app. Network first for app files and data, cache first for photos. |
+
+## Features added 2026-11-30 (index.html)
+- Purchases: full editor (draft + diff save + undo), seller/platform/shipping, filters, spend per month, missing-price list.
+- Sales: `S.sales` (Sell or trade from a copy or a purchase). Tournament log: `S.results` (Decks tab). Spares and price alerts (`S.target`) on Home.
+- Meta: matchup helper (type triangle + spin + strength, no head-to-head data exists), creator picks parse CX names.
+- Deck sharing: `#deck=<base64url JSON>` links, text, 1080px PNG.
+- Filters: "More filters" on Parts and Sets, saved in localStorage.
+- No Node/Python on this PC: test by serving with a PowerShell HttpListener and the built-in browser. The built-in browser cannot register service workers.
 
 ## Catalog notation (data.js)
 - Bey strings: `"Blade|ratchet|bit"`, `"Blade||bit"` (ratchet-integrated), `"@Lock/Main/Assist|r|b"`, `"@Lock/Metal/Over+Assist|r|b"`.
