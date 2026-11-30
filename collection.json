@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updatedAt": 1795958608063,
+ "updatedAt": 1796049915003,
  "owned": {
   "tt:lock:emperor@tt:p:cx-11-emperor-might-deck-set#0": 1,
   "tt:main:might@tt:p:cx-11-emperor-might-deck-set#0": 1,
@@ -50,9 +50,9 @@
   "tt:assist:t@tt:p:cx-05-random-booster-vol-6#2": 1,
   "tt:ratchet:4-70@tt:p:cx-05-random-booster-vol-6#4": 1,
   "tt:bit:gn@tt:p:ux-06-booster-leon-crest-7-60gn#0": 1,
-  "tt:ratchet:1-70@tt:p:ux-15-shark-scale-deck-set#1": 1,
+  "tt:ratchet:1-70@tt:p:ux-15-shark-scale-deck-set#1": 2,
   "tt:ratchet:3-60@tt:p:bx-31-random-booster-vol-3#1": 1,
-  "tt:bit:l@tt:p:ux-15-shark-scale-deck-set#1": 1,
+  "tt:bit:l@tt:p:ux-15-shark-scale-deck-set#1": 2,
   "tt:rblade:glory-valkyrie@tt:p:ux-20-starter-glory-valkyrie-lf#0": 1,
   "tt:bit:j@tt:p:ux-17-starter-meteor-dragoon-3-70j#0": 1,
   "tt:ratchet:1-70@tt:p:cx-20-customize-set-c#x": 1,
@@ -61,12 +61,57 @@
   "tt:bit:bs@tt:p:bx-44-booster-tricera-press-m-85bs#0": 1,
   "tt:main:reaper@tt:p:cx-05-random-booster-vol-6#1": 1,
   "tt:launcher:long-winder-launcher@tt:p:cx-07-starter-pegasus-blast-atr#x": 1,
-  "tt:stadium:xtreme-stadium@tt:p:bx-10-xtreme-stadium#x": 1
+  "tt:stadium:xtreme-stadium@tt:p:bx-10-xtreme-stadium#x": 1,
+  "tt:blade:shark-scale@tt:p:ux-15-shark-scale-deck-set#0": 1,
+  "tt:ratchet:4-50@tt:p:ux-15-shark-scale-deck-set#0": 1,
+  "tt:bit:uf@tt:p:ux-15-shark-scale-deck-set#0": 1,
+  "tt:blade:tyranno-roar@tt:p:ux-15-shark-scale-deck-set#1": 1,
+  "tt:lock:hells@tt:p:ux-15-shark-scale-deck-set#2": 1,
+  "tt:main:brave@tt:p:ux-15-shark-scale-deck-set#2": 1,
+  "tt:assist:j@tt:p:ux-15-shark-scale-deck-set#2": 1,
+  "tt:ratchet:3-60@tt:p:ux-15-shark-scale-deck-set#2": 1,
+  "tt:bit:gf@tt:p:ux-15-shark-scale-deck-set#2": 1,
+  "tt:ratchet:8-80@tt:p:cx-20-customize-set-c#x": 1,
+  "tt:ratchet:m-65@tt:p:cx-20-customize-set-c#0": 1
  },
  "wish": {},
  "want": {},
  "notes": {},
  "purchases": [
+  {
+   "id": "umx3dqvsr",
+   "lot": true,
+   "brand": "tt",
+   "name": "Clasik Flash Sale",
+   "parts": [
+    "tt:ratchet:8-80@tt:p:cx-20-customize-set-c#x",
+    "tt:ratchet:m-65@tt:p:cx-20-customize-set-c#0"
+   ],
+   "date": "2026-11-30",
+   "price": 30000,
+   "note": ""
+  },
+  {
+   "id": "umx3dkm4y",
+   "pid": "tt:p:ux-15-shark-scale-deck-set",
+   "bey": "all",
+   "parts": [
+    "tt:blade:shark-scale@tt:p:ux-15-shark-scale-deck-set#0",
+    "tt:ratchet:4-50@tt:p:ux-15-shark-scale-deck-set#0",
+    "tt:bit:uf@tt:p:ux-15-shark-scale-deck-set#0",
+    "tt:blade:tyranno-roar@tt:p:ux-15-shark-scale-deck-set#1",
+    "tt:ratchet:1-70@tt:p:ux-15-shark-scale-deck-set#1",
+    "tt:bit:l@tt:p:ux-15-shark-scale-deck-set#1",
+    "tt:lock:hells@tt:p:ux-15-shark-scale-deck-set#2",
+    "tt:main:brave@tt:p:ux-15-shark-scale-deck-set#2",
+    "tt:assist:j@tt:p:ux-15-shark-scale-deck-set#2",
+    "tt:ratchet:3-60@tt:p:ux-15-shark-scale-deck-set#2",
+    "tt:bit:gf@tt:p:ux-15-shark-scale-deck-set#2"
+   ],
+   "date": "2026-11-30",
+   "price": 349910,
+   "note": ""
+  },
   {
    "id": "umx1vdelq",
    "pid": "tt:p:bx-10-xtreme-stadium",
