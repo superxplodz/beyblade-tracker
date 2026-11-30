@@ -219,9 +219,13 @@
         C.variants[vid] = { id: vid, part: pid, product: prod.id, bey: i, label: `${prod.code} · ${bey.name}`, img: bey.img || C.parts[pid].img, color: pullColor(prod, i).replace(/\?$/, ''), colorUnsure: /\?$/.test(pullColor(prod, i)) };
       }
     });
+    // Loose parts (launchers, grips, prize parts) take their colour from the product name:
+    // "Metal Coat: Gold", "(White Ver.)", "(Black×Green)"
+    const coat = prod.name.match(/Metal Coat: ([^(]+?)\s*(\(|$)/), ver = prod.name.match(/\(([A-Z][a-z]+(?: [A-Z][a-z]+)?) Ver\.\)/), two = prod.name.match(/\(([A-Z][a-z]+)×([A-Z][a-z]+)\)/);
+    const exColor = coat ? `Metal coat ${coat[1].trim().toLowerCase()}` : two ? `${two[1]} / ${two[2].toLowerCase()}` : ver ? ver[1] : '';
     prod.extra.forEach(pid => {
       const vid = `${pid}@${prod.id}#x`;
-      C.variants[vid] = { id: vid, part: pid, product: prod.id, bey: 'x', label: `${prod.code} · loose part`, img: prodImg || C.parts[pid].img };
+      C.variants[vid] = { id: vid, part: pid, product: prod.id, bey: 'x', label: `${prod.code} · loose part`, img: prodImg || C.parts[pid].img, color: exColor };
     });
   }
   C.partVariants = {};
