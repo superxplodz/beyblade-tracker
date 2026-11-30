@@ -860,6 +860,8 @@
         ${sales.length ? `<div class="tile"><div class="k">Net spent</div><div class="v" style="font-size:1.45rem">${rp(spentAll - soldAll)}</div><div class="small muted">Sold ${rp(soldAll)}</div></div>` : ''}
         <div class="tile"><div class="k">A-tier or better</div><div class="v">${metaOwned}</div></div>
       </div></div>`;
+    const alerts = priceAlerts(), dealN = alerts.filter(r => r.hit).length, wishN = all.filter(p => S.wish[p.id] && !S.target?.[p.id]).length;
+    if (alerts.length || wishN) h += `<button class="card nudge ${dealN ? '' : 'nudge-soft'}" data-alerts="1"><span><b>${dealN ? `🔔 ${dealN} price alert${dealN === 1 ? '' : 's'}` : 'Price alerts'}</b><br><span class="muted small">${dealN ? 'At or under your target price' : `Watching ${alerts.length}${wishN ? ` · ${wishN} wishlist part${wishN === 1 ? '' : 's'} without a target` : ''}`}</span></span><span aria-hidden="true">›</span></button>`;
     const spares = spareList();
     if (spares.length) { const sv = spares.reduce((t, s) => t + s.value, 0);
       h += `<button class="card nudge nudge-soft" data-spares="1"><span><b>Spares · ${spares.reduce((t, s) => t + s.n, 0)} extra pieces</b><br><span class="muted small">${spares.length} part${spares.length === 1 ? '' : 's'} you own 2+ of${sv ? ` · worth ~${rp(sv)}` : ''}</span></span><span aria-hidden="true">›</span></button>`; }
@@ -1869,6 +1871,31 @@
   }
   const saleTitle = s => { const names = [...new Set(s.parts.map(id => { const q = part(baseOf(id)); return q ? label(q) : baseOf(id); }))];
     return names.slice(0, 3).join(', ') + (names.length > 3 ? ` +${names.length - 3}` : ''); };
+  // ---- Price alerts: your target prices vs the lowest listing in prices.json (and prices you logged)
+  const keyName = k => { if (k.includes('|')) { const [b, code] = k.split('|'); const p = C.products.find(x => x.brand === b && x.code === code); return p ? `${p.code} ${p.name}` : k; } const p = part(k); return p ? label(p) : k; };
+  function priceAlerts() {
+    const rows = Object.entries(S.target || {}).filter(([k, t]) => t && (k.includes('|') ? k.startsWith(brand + '|') : part(k)?.brand === brand)).map(([k, t]) => {
+      const m = marketOf(k), cheapest = m ? [...m.snap, ...m.mine].filter(x => x.price).sort((a, b) => a.price - b.price)[0] : null;
+      return { k, t, m, cheapest, hit: !!(m && m.low <= t) };
+    });
+    return rows.sort((a, b) => b.hit - a.hit || (a.m?.low ?? Infinity) / a.t - (b.m?.low ?? Infinity) / b.t);
+  }
+  function alertsDialog() {
+    const rows = priceAlerts(), deals = rows.filter(r => r.hit);
+    const wishNoTarget = brandParts().filter(p => S.wish[p.id] && !S.target?.[p.id]);
+    const row = r => `<div class="item"><div class="main" ${r.k.includes('|') ? '' : `data-open="${esc(r.k)}"`}><div class="name">${esc(keyName(r.k))}</div>
+        <div class="sub"><span>Target ${rp(r.t)}</span>${r.m ? `<span>Lowest ${rp(r.m.low)}</span>` : '<span>No listing yet</span>'}${r.cheapest?.src ? `<span class="tag">${esc(r.cheapest.src.replace(/^FB: /, 'FB · '))}</span>` : ''}${r.cheapest?.cond === 'used' ? '<span class="tag">Bekas</span>' : ''}</div></div>
+      ${r.hit && r.cheapest?.url ? `<a class="btn btn-sm btn-primary" href="${esc(r.cheapest.url)}" target="_blank" rel="noopener">Open</a>` : ''}<button class="btn btn-sm" data-untarget="${esc(r.k)}" aria-label="Stop watching">✕</button></div>`;
+    openDlg(`<div class="dlg-head"><h2>Price alerts</h2><button class="btn icon-btn" data-close aria-label="Close">✕</button></div>
+      <p class="muted" style="margin:0">Compared with Shopee, Tokopedia and FB group listings checked ${esc(PRICES?.checked || '—')}, plus prices you logged. The weekly price scan refreshes them.</p>
+      ${deals.length ? `<h3>At or under your target</h3><div class="list">${deals.map(row).join('')}</div>` : '<div class="infobox">No deals at your targets right now.</div>'}
+      ${rows.length > deals.length ? `<h3>Watching</h3><div class="list">${rows.filter(r => !r.hit).map(row).join('')}</div>` : ''}
+      ${wishNoTarget.length ? `<h3>Wishlist parts without a target</h3><p class="muted small" style="margin:0">Typical price shown. Type your max to get alerts.</p>
+        <div class="list">${wishNoTarget.map(p => { const m = marketOf(p.id); return `<div class="item fillrow"><div class="main" data-open="${esc(p.id)}"><div class="name">${esc(label(p))}</div><div class="sub">${m ? `<span>Typical ${rp(m.mid)}</span><span>Low ${rp(m.low)}</span>` : '<span>No price yet</span>'}</div></div>
+          <input class="input" data-tgt="${esc(p.id)}" inputmode="numeric" placeholder="Max, e.g. 80k" aria-label="Target for ${esc(label(p))}"></div>`; }).join('')}</div>
+        <div class="row" style="justify-content:flex-end"><button class="btn btn-primary" id="tgtSave">Save targets</button></div>` : ''}
+      ${!rows.length && !wishNoTarget.length ? '<div class="muted small">Set a target on any part or set (Indonesian price → Set as target), or star parts to add them to your wishlist.</div>' : ''}`);
+  }
   // ---- Spares: parts you own 2+ of, with the typical market price for the extra copies
   const spareList = () => brandParts().filter(p => qty(p.id) >= 2).map(p => { const m = marketOf(p.id), n = qty(p.id) - 1;
     return { p, own: qty(p.id), n, m, value: m ? n * m.mid : 0 }; }).sort((a, b) => b.value - a.value || b.n - a.n);
@@ -2016,6 +2043,10 @@
     else if (t.id === 'logLot') { if (!ui.lot || ui.lot.brand !== brand) ui.lot = { brand, name: '', date: today(), price: '', note: '', q: '', cat: 'all', items: {} }; lotDialog(); }
     else if (d.fclear) { const g = d.fclear; ui[g] = ui[g].sort ? { sort: ui[g].sort } : {}; try { localStorage.setItem('beyvault-' + g, JSON.stringify(ui[g])); } catch (x) {} (g === 'pf' ? renderParts : renderSets)(); }
     else if (d.fillprices) fillPricesDialog();
+    else if (d.alerts) alertsDialog();
+    else if (d.untarget) { const k = d.untarget, v = S.target[k]; delete S.target[k]; save(''); alertsDialog(); toast('Stopped watching', () => { S.target[k] = v; save('Watching again'); }); }
+    else if (t.id === 'tgtSave') { let n = 0; document.querySelectorAll('[data-tgt]').forEach(i => { const v = parsePrice(i.value); if (v) { S.target[i.dataset.tgt] = v; n++; } });
+      if (!n) { toast('Type at least one target'); return; } save(`Watching ${n} more`); alertsDialog(); }
     else if (d.spares) sparesDialog();
     else if (d.sellspare) sellDialog(spareSellRows(d.sellspare));
     else if (d.sellcopy) sellDialog([{ id: d.sellcopy, max: vqty(d.sellcopy), n: 1 }]);
