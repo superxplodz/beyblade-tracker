@@ -26,7 +26,33 @@
   };
   const LOCK_IMG = { Dran: 'Dr', Wizard: 'Wz', Perseus: 'Pr', Hells: 'Hl', Rhino: 'Rh', Fox: 'Fx', Pegasus: 'Pg', Cerberus: 'Cr', Whale: 'Wh',
     Sol: 'Sl', Wolf: 'Wl', Emperor: 'Em', Phoenix: 'Ph', Bahamut: 'Bh', Knight: 'Kn', Valkyrie: 'Vl', Ragna: 'Rg', Unicorn: 'Un',
-    Brachio: 'Br', Croco: 'Co', Kid: 'Kd', Leon: 'Ln' };
+    Brachio: 'Br', Croco: 'Co', Kid: 'Kd', Leon: 'Ln', Tiga: 'Tg' };
+  // Parts BeybladeHub has no photo for: Fandom part-page images (checked 2026-11-30). Path after .../beyblade/images/
+  const FW = 'https://static.wikia.nocookie.net/beyblade/images/', FS = '/revision/latest/scale-to-width-down/200';
+  const FANDOM_IMG = {
+    'tt:lock:bucks': 'd/d9/LockChipStag.png', 'hb:lock:stag': 'd/d9/LockChipStag.png', 'tt:lock:hornet': '8/88/LockChipHornet.png', 'hb:lock:hornet': '8/88/LockChipHornet.png',
+    'tt:lock:kraken': 'd/d4/LockChipKraken.png', 'hb:lock:kraken': 'd/d4/LockChipKraken.png', 'tt:lock:drake': '7/71/LockChipDrake.png', 'hb:lock:enlil': 'b/bf/LockChipEnlil.png',
+    'tt:main:antlers': 'f/fd/MainBladeAntler.png', 'hb:main:antler': 'f/fd/MainBladeAntler.png', 'tt:main:fort': '3/3b/MainBladeFort.png', 'hb:main:fort': '3/3b/MainBladeFort.png',
+    'tt:main:wriggle': '1/12/MainBladeWriggle.png', 'hb:main:wriggle': '1/12/MainBladeWriggle.png', 'hb:metal:hurricane': '6/67/MetalBladeHurricane.png', 'hb:metal:armor': '8/81/MetalBladeFortress.png',
+    'hb:over:i': '9/91/OverBladeI.png', 'hb:blade:yell-kong': '0/03/Yell_Kong_3-60GB.jpeg', 'hb:blade:gust-bat': 'c/cc/BladeBatGust.png', 'hb:blade:glare-cyclops': '8/86/BladeCyclopsEye.png',
+    'hb:blade:hack-viking': '0/02/BladeHackViking.png', 'hb:blade:clamp-crab': 'a/a7/BladeClampCrab.png', 'hb:rblade:seize-jaguar': '4/4f/RatchetBladeSeizeJaguar.png',
+    'hb:rblade:cutter-shinobi': 'f/fc/RatchetBladeCutterShinobi.png', 'hb:rblade:rampart-aegis': '3/35/RatchetBladeRampartAegis.png', 'hb:blade:stun-medusa': 'd/dd/Stun_Medusa_9-60GB.jpeg',
+    'tt:blade:victory-valkyrie': '6/6b/VictoryValkyrie_2-60RA.jpeg', 'hb:blade:victory-valkyrie': '6/6b/VictoryValkyrie_2-60RA.jpeg',
+    // Hasbro collab tops and Hasbro stadiums
+    'hb:blade:spider-man': 'a/a5/BladeSpiderMan.png', 'hb:blade:venom': 'f/fb/Venom_3-80N.jpeg', 'hb:blade:iron-man': 'c/c8/Iron_Man_4-80B.jpeg', 'hb:blade:thanos': 'a/af/Thanos_4-60P.jpeg',
+    'hb:blade:captain-america': '8/8d/Captain_America_4-70GB.jpeg', 'hb:blade:red-hulk': 'e/ed/Red_Hulk_1-80R.jpeg', 'hb:blade:miles-morales': '1/19/Miles_Morales_1-60GN.jpeg',
+    'hb:blade:green-goblin': '9/95/Green_Goblin_9-80HT.jpeg', 'hb:blade:doctor-doom': '2/2e/Doctor_Doom_0-80LO.jpeg', 'hb:blade:hulk': '2/2a/BladeHulk.png',
+    'hb:blade:the-mandalorian': '9/96/The_Mandalorian_3-60F.jpeg', 'hb:blade:moff-gideon': '6/6f/Moff_Gideon_3-80N.jpeg', 'hb:blade:luke-skywalker': 'a/a0/Luke_Skywalker_4-80B.jpeg',
+    'hb:blade:darth-vader': 'b/bb/Darth_Vader_4-60P.jpeg', 'hb:blade:obi-wan-kenobi': 'b/ba/Obi-Wan_Kenobi_4-60P.jpeg', 'hb:blade:general-grievous': '5/5e/General_Grievous_3-80HN.jpeg',
+    'hb:blade:chewbacca': '3/3f/Chewbacca_4-80LF.jpeg', 'hb:blade:stormtrooper': '1/14/Stormtrooper_5-70B.jpeg', 'hb:blade:grogu': '6/6c/BladeGrogu.png',
+    'hb:blade:optimus-primal': '9/9a/Optimus_Primal_3-60F.jpeg', 'hb:blade:starscream': 'c/c1/Starscream_3-80N.jpeg', 'hb:blade:optimus-prime': '2/20/Optimus_Prime_4-60P.jpeg',
+    'hb:blade:megatron': '9/97/Megatron_4-80B.jpeg', 'hb:blade:bumblebee': 'a/aa/Bumblebee_3-60GP.jpeg', 'hb:blade:shockwave': '1/19/Shockwave_5-80O.jpeg',
+    'hb:stadium:beystadium': '3/3c/XBS_2.jpeg', 'hb:stadium:tournament-beystadium': '0/07/Xtreme_Stadium.jpeg', 'hb:stadium:clash-and-carry-stadium': 'f/f8/CCB_1.jpeg',
+    'hb:stadium:drop-attack-stadium': '1/15/Drop_Attack_Beystadium.jpeg', 'hb:stadium:sneak-attack-beystadium': '5/58/Sneak_Attack_Beystadium.jpg',
+    'hb:stadium:infinity-rail-beystadium': '4/46/Infinity_Rail_Beystadium.jpeg', 'hb:stadium:double-xtreme-motorized-stadium': 'a/ae/Double_Xtreme_Stadium_Main.jpg',
+    'hb:stadium:wide-xtreme-stadium': '1/1e/Wide_Xtreme_Stadium.jpeg', 'hb:launcher:entry-launcher': 'b/b1/Beyblade_X_Entry_Launcher.jpeg', 'hb:launcher:ripcord-launcher': 'b/b1/Beyblade_X_Entry_Launcher.jpeg',
+    'hb:lock:nfc': '1/1e/NFL_CX_Top_Pack_Box.jpeg', 'hb:lock:afc': '1/1e/NFL_CX_Top_Pack_Box.jpeg',
+  };
   const MAIN_IMG = { Brave: 'Br', Courage: 'Br', Arc: 'Ar', Dark: 'Dr', Reaper: 'Rp', Brush: 'Bs', Blast: 'Bl', Flame: 'Fl', Eclipse: 'Ec',
     Hunt: 'Hn', Might: 'Mg', Flare: 'Fr', Volt: 'Vl', Fang: 'Fn' };
   const METAL_IMG = { Blitz: 'Bl', Fortress: 'Fr', Rage: 'Rg', Delta: 'Dl', Whip: 'Wh', Tread: 'Tr-v2', Force: 'Fc' };
@@ -199,7 +225,7 @@
 
   // ---------- Apply to parts ----------
   for (const p of Object.values(C.parts)) {
-    p.img = partImage(p);
+    p.img = FANDOM_IMG[p.id] ? FW + FANDOM_IMG[p.id] + FS : partImage(p);
     const ttName = p.brand === 'hb' && (p.kind === 'blade' || p.kind === 'rblade') ? (H2T[p.name] || p.name) : p.name;
     let st = null, meta = null;
     if (p.kind === 'blade' || p.kind === 'rblade') { st = STATS[ttName]; meta = META.blade[ttName]; }
@@ -286,4 +312,8 @@
     const pick = prods.find(x => x.acc && /^(BX|UX|CX)-\d{2}$/.test(x.code) && !x.code.endsWith('00')) || prods.find(x => /^(BX|UX|CX)-\d{2}$/.test(x.code) && !x.code.endsWith('00'));
     if (pick) part.img = `https://beyblade.takaratomy.co.jp/beyblade-x/lineup/_image/${pick.code.replace('-', '')}_list.png`;
   }
+  // Hasbro launchers and grips look like the Takara Tomy ones: reuse that photo
+  for (const part of Object.values(C.parts)) if (part.brand === 'hb' && part.acc && !part.img) part.img = C.parts[part.id.replace(/^hb:/, 'tt:')]?.img || '';
+  // Products with no photo of their own fall back to their first part with one
+  for (const prod of C.products) if (!prod.img) prod.img = [...prod.beys.flatMap(b => b.parts), ...prod.extra].map(id => C.parts[id]?.img).find(Boolean) || '';
 })();

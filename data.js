@@ -570,7 +570,9 @@ window.CATALOG = (() => {
   for (const m of Object.keys(TT_METALS)) main('tt', m, true);
   for (const a of Object.keys(ASSIST)) assist('tt', a);
   for (const o of Object.keys(OVER)) over('tt', o);
-  for (const n of Object.keys(ACCESSORIES)) acc('tt', n);
+  // Hasbro-only stadiums and launchers exist only in the Hasbro catalogue
+  const HB_ONLY_ACC = ['Clash and Carry Stadium', 'Drop Attack Stadium', 'Double Xtreme Motorized Stadium', 'Entry Launcher', 'Beystadium', 'Tournament Beystadium', 'Sneak Attack Beystadium', 'Infinity Rail Beystadium'];
+  for (const n of Object.keys(ACCESSORIES)) if (!HB_ONLY_ACC.includes(n)) acc('tt', n);
 
   // Known CX component weights (Takara Tomy)
   const W = { 'tt:lock:dran': 1.74, 'tt:lock:fox': 1.75, 'tt:lock:pegasus': 1.73, 'tt:lock:emperor': 4.69, 'tt:lock:sol': 1.7,
