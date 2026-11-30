@@ -41,7 +41,7 @@ window.CATALOG = (() => {
     T: ['Taper', 'Attack', 2.2], TK: ['Trans Kick', 'Balance', 2.1], TP: ['Trans Point', 'Balance', 2.17],
     UF: ['Under Flat', 'Attack', 2.1], UN: ['Under Needle', 'Defense', 2.1], U: ['Unite', 'Balance', 2.1],
     V: ['Vortex', 'Attack', 2.1], WB: ['Wall Ball', 'Stamina', 2.1], WW: ['Wall Wedge', 'Defense', 2.4],
-    W: ['Wedge', 'Defense', 2.1], Y: ['Yield', 'Stamina', 2.1], Z: ['Zap', 'Attack', 2.1],
+    W: ['Wedge', 'Defense', 2.1], Y: ['Yielding', 'Stamina', 2.1], Z: ['Zap', 'Attack', 2.1],
     MO: ['Metal Orb', 'Stamina', null], LP: ['Low Point', 'Balance', null], MT: ['Metal Taper', 'Balance', null],
     // Ratchet-integrated bits (no separate ratchet)
     Tr: ['Turbo', 'Balance', 13.5, 'rib'], Op: ['Operate', 'Defense', 14.1, 'rib'],
@@ -96,7 +96,7 @@ window.CATALOG = (() => {
     // Ratchet-integrated blades (Unique Line Expand): no separate ratchet
     'Bullet Griffon': ['UX', 'Balance', 38.5, 'R', 'Rocket Griffon', true], 'Glory Valkyrie': ['UX', 'Attack', 39.5, 'R', 'Glory Valkerion', true],
     'Hells Nether': ['UX', 'Balance', null, 'R', 'Nether Incendio', true], 'Vanish Lucifer': ['UX', '', null, 'R', '', true],
-    'Bison Burrow': ['UX', '', null, 'R', '', true],
+    'Bison Burrow': ['UX', 'Stamina', null, 'R', 'Valor Bison', true],
   };
 
   // CX lock chips, main blades (classic CX) and metal blades (CX Expand)
@@ -383,8 +383,8 @@ window.CATALOG = (() => {
     return id;
   };
 
-  const hasbroBladeInfo = {};
-  for (const [name, d] of Object.entries(TT_BLADES)) if (d[4]) hasbroBladeInfo[d[4]] = d;
+  const hasbroBladeInfo = {}, hasbroToTT = {};
+  for (const [name, d] of Object.entries(TT_BLADES)) if (d[4]) { hasbroBladeInfo[d[4]] = d; hasbroToTT[d[4]] = name; }
   for (const [name, d] of Object.entries(H_ONLY_BLADES)) hasbroBladeInfo[name] = d;
 
   function blade(brand, name) {
@@ -393,6 +393,8 @@ window.CATALOG = (() => {
     return add(brand, integrated ? 'rblade' : 'blade', name, {
       name, line: d ? d[0] : '', type: d ? d[1] : '', weight: brand === 'tt' && d ? d[2] : null,
       spin: d ? d[3] : 'R', alt: brand === 'tt' && d && d[4] ? `Hasbro: ${d[4]}` : '',
+      // Hasbro blades remember their Takara Tomy name so BEYWATCH stats (TT names) match them
+      tt: brand === 'hb' ? hasbroToTT[name] || '' : '',
     });
   }
   const ratchet = (brand, r) => add(brand, 'ratchet', r, { name: r, weight: brand === 'tt' ? RATCHETS[r] ?? null : null });
