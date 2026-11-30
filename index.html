@@ -1072,13 +1072,31 @@
   }
   function renderMeta() {
     const M = metaFor();
-    const views = [['combos', 'Top combos'], ['parts', 'Best parts'], ['gems', 'Off-meta gems'], ['creators', 'Creator picks']];
+    const views = [['combos', 'Top combos'], ['matchup', 'Matchup helper'], ['parts', 'Best parts'], ['gems', 'Off-meta gems'], ['creators', 'Creator picks']];
     let body = '';
     if (!META) body = '<div class="card empty">Loading live meta…</div>';
     else if (ui.metaView === 'combos') {
       const list = M.combos.filter(c => ui.comboFilter === 'all' || (ui.comboFilter === 'can' && c.known && !comboMissing(c).length) || (ui.comboFilter === 'near' && c.known && comboMissing(c).length === 1)).slice(0, 60);
       body = `<div class="chips">${[['all', 'All'], ['can', 'I can build'], ['near', '1 part away']].map(([k, n]) => `<button class="chip" data-cfilter="${k}" aria-pressed="${ui.comboFilter === k}">${n}</button>`).join('')}</div>
         ${list.length ? `<div class="list">${list.map((c, i) => comboRow(c, i)).join('')}</div>` : '<div class="card empty">No combos match.</div>'}`;
+    } else if (ui.metaView === 'matchup') {
+      const opps = M.combos.filter(c => c.known).slice(0, 40);
+      const sel = ui.muOpp || (opps[0] ? 'c:' + opps[0].slug : 't:Stamina');
+      const opp = sel.startsWith('c:') ? opps.find(c => c.slug === sel.slice(2)) : null;
+      const oppType = opp ? opp.type : sel.slice(2), oppSpin = opp ? comboSpin(opp) : 'R';
+      const rank = list => list.filter(c => !opp || c.slug !== opp.slug).map(c => ({ c, ...matchScore(c, oppType, oppSpin) })).sort((a, b) => b.s - a.s);
+      const mine = rank(M.combos.filter(c => c.known && !comboMissing(c).length)).slice(0, 5);
+      const near = rank(M.combos.filter(c => c.known && comboMissing(c).length === 1)).slice(0, 4);
+      const all = rank(M.combos.filter(c => c.known)).slice(0, 4);
+      body = `<label class="muted small">Their bey<select class="input" id="muOpp">
+          <optgroup label="Top combos (${esc(WIN_NAME[ui.win])})">${opps.map(c => `<option value="c:${esc(c.slug)}" ${sel === 'c:' + c.slug ? 'selected' : ''}>${esc(c.name)}${c.type ? ' · ' + esc(c.type) : ''}</option>`).join('')}</optgroup>
+          <optgroup label="Or just its type">${['Attack', 'Defense', 'Stamina', 'Balance'].map(t => `<option value="t:${t}" ${sel === 't:' + t ? 'selected' : ''}>Any ${t.toLowerCase()} bey</option>`).join('')}</optgroup></select></label>
+        <div class="infobox">${esc(MU_RULE[oppType] || 'Balance types have no clear counter. Pick the strongest combo you have.')}${oppSpin === 'L' ? ' It spins left, so right-spin stamina loses spin faster against it.' : ''}</div>
+        <div class="section-head"><h2>Your best answers</h2></div>
+        ${mine.length ? `<div class="list">${mine.map(x => comboRow(x.c, null, { src: x.why })).join('')}</div>` : '<div class="card empty">None of the top combos can be built from your parts yet.</div>'}
+        ${near.length ? `<div class="section-head"><h2>One part away</h2></div><div class="list">${near.map(x => comboRow(x.c, null, { src: x.why })).join('')}</div>` : ''}
+        <div class="section-head"><h2>Best answers overall</h2></div><div class="list">${all.map(x => comboRow(x.c, null, { src: x.why })).join('')}</div>
+        <div class="note">There is no public head-to-head data for Beyblade X. This ranks combos by tournament strength (top cuts and 1st-place rate) adjusted for the battle-type triangle (Attack beats Stamina, Stamina beats Defense, Defense beats Attack) and spin direction. Test before locals.</div>`;
     } else if (ui.metaView === 'parts') {
       const cat = ui.metaCat;
       const list = brandParts().filter(p => catOf(p.kind) === cat && pStat(p)).sort((a, b) => pStat(a).rank - pStat(b).rank).slice(0, 25);
@@ -1104,6 +1122,23 @@
       <div class="chips">${views.map(([k, n]) => `<button class="chip" data-mview="${k}" aria-pressed="${ui.metaView === k}">${n}</button>`).join('')}</div>
       ${body}
     </div>`;
+  }
+  // ---- Matchup helper: type triangle + spin + tournament strength (no head-to-head data exists)
+  const BEATS = { Attack: 'Stamina', Stamina: 'Defense', Defense: 'Attack' };
+  const MU_RULE = { Stamina: 'Stamina outspins most things. Hit it early and hard with an Attack bey.', Defense: 'Defense absorbs attackers. Outlast it with a Stamina bey.',
+    Attack: 'Attack is fast but loses balance on heavy contact. Stop it with a Defense bey.' };
+  const comboSpin = c => { const top = c.slots.find(s => !/^(ratchet|bit|lockchip|assist|overblade)-/.test(s.slug)); const p = top && part(owns(top.ids) || top.ids[0]); return p?.spin || 'R'; };
+  // Rank by matchup class first (good > even > weak), then tournament strength within the class
+  function matchScore(c, oppType, oppSpin) {
+    let cls = 1, m = 1; const why = [];
+    if (BEATS[c.type] === oppType) { cls = 2; why.push(`✓ ${c.type} beats ${oppType}`); }
+    else if (BEATS[oppType] === c.type) { cls = 0; why.push(`⚠ Weak: ${oppType} beats ${c.type}`); }
+    else if (c.type === 'Balance') { m = 1.1; why.push('Balance: no weak matchup'); }
+    else if (c.type && c.type === oppType) why.push('Same type: comes down to the launch');
+    const spin = comboSpin(c);
+    if (spin === 'L' && oppSpin === 'R' && oppType === 'Stamina') { if (cls === 1) cls = 2; m *= 1.25; why.push('Left spin drains right-spin stamina'); }
+    if (spin === 'R' && oppSpin === 'L' && c.type === 'Stamina') { m *= .85; why.push('Right-spin stamina vs left spin'); }
+    return { s: cls * 1e6 + comboScore(c) * m, why: why.join(' · ') + (c.cuts ? ` · ${c.cuts} cut${c.cuts === 1 ? '' : 's'}` : '') };
   }
   function offMeta() {
     const M = metaFor(), top = metaFor('all');
@@ -1993,6 +2028,7 @@
     if (t.dataset.movesel) { const to = t.value; t.value = ''; if (to) doMove(t.dataset.movesel, to); return; }
     if (t.dataset.ebbox != null && ui.eb) { ebBoxToggle(+t.dataset.ebbox, t.checked); return; }
     if (t.id === 'buyMonthSel') { ui.buyMonth = t.value; renderHome(); return; }
+    if (t.id === 'muOpp') { ui.muOpp = t.value; renderMeta(); return; }
     if (t.dataset.fgroup) { const g = t.dataset.fgroup; ui[g][t.dataset.fkey] = t.value; ui[g + 'Open'] = true;
       try { localStorage.setItem('beyvault-' + g, JSON.stringify(ui[g])); } catch (x) {}
       (g === 'pf' ? renderParts : renderSets)(); return; }
