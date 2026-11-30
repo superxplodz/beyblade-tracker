@@ -1251,7 +1251,7 @@
       <div class="row wrap" style="gap:8px">
         <input class="input" id="deckName" value="${esc(d.name)}" style="max-width:240px;min-height:40px">
         <label class="muted small row" style="gap:6px"><input type="checkbox" id="onlyOwned" ${d.onlyOwned ? 'checked' : ''}> Only parts I own</label>
-        <div style="flex:1"></div><button class="btn btn-sm" id="deckNew">Clear</button><button class="btn btn-sm btn-primary" id="deckSave">Save deck</button>
+        <div style="flex:1"></div><button class="btn btn-sm" id="deckNew">Clear</button><button class="btn btn-sm" id="deckShare">Share</button><button class="btn btn-sm btn-primary" id="deckSave">Save deck</button>
       </div>
       ${dupes.length ? `<div class="warnbox">Repeated part: ${esc([...new Set(dupes)].join(', '))}. 3on3 rules allow each part once.</div>` : ''}
       ${!dupes.length && Object.keys(used).length ? `<div class="okbox">Legal 3on3 deck.${notOwned.length ? ' Still need: ' + esc(notOwned.join(', ')) : ' You own every part.'}</div>` : ''}
@@ -1273,6 +1273,56 @@
     $('deckName').oninput = e => d.name = e.target.value;
     $('onlyOwned').onchange = e => { d.onlyOwned = e.target.checked; renderDecks(); };
   }
+
+  // ---------- Deck sharing: link (#deck=...), text, and a PNG card ----------
+  const b64u = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const unb64u = s => decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/'))));
+  const deckLink = d => location.origin + location.pathname + '#deck=' + b64u(JSON.stringify({ v: 1, n: d.name, b: d.brand,
+    s: d.slots.map(s => ({ m: s.mode, p: Object.fromEntries(Object.entries(s.p).filter(([f]) => !slotHidden(s, f))) })) }));
+  const deckText = d => `${d.name}\n${d.slots.map((s, i) => `${i + 1}. ${slotName(s) || '—'}`).join('\n')}`;
+  function shareDialog() {
+    const d = ui.deck, link = deckLink(d);
+    openDlg(`<div class="dlg-head"><h2>Share deck</h2><button class="btn icon-btn" data-close aria-label="Close">✕</button></div>
+      <div class="card stack" style="padding:12px"><b>${esc(d.name)}</b>${d.slots.map((s, i) => `<div class="small">${i + 1}. ${esc(slotName(s) || '—')}</div>`).join('')}</div>
+      <p class="muted small" style="margin:0">The link opens this deck in anyone's Bey Vault. It does not share your collection.</p>
+      <div class="grid grid-2">${navigator.share ? '<button class="btn btn-primary" id="shareNative">Share…</button>' : ''}
+        <button class="btn" id="shareCopy">Copy link</button><button class="btn" id="shareText">Copy as text</button><button class="btn" id="shareImg">Save image</button></div>
+      <input class="input" readonly value="${esc(link)}" aria-label="Deck link" onclick="this.select()">`);
+  }
+  // A 1080×1080 card with the deck, drawn as text (part photos come from other sites and cannot go on a canvas)
+  function deckImage(d) {
+    const c = document.createElement('canvas'); c.width = c.height = 1080; const g = c.getContext('2d');
+    const TYPE_C = { Attack: '#ff4655', Defense: '#3d7be0', Stamina: '#3bb662', Balance: '#f2b33c' };
+    g.fillStyle = '#0a0c12'; g.fillRect(0, 0, 1080, 1080);
+    g.fillStyle = '#ff4655'; g.fillRect(0, 0, 1080, 14);
+    g.fillStyle = '#fff'; g.font = '800 64px system-ui, sans-serif'; g.fillText(d.name.slice(0, 26), 72, 150);
+    g.fillStyle = '#9aa0a8'; g.font = '500 32px system-ui, sans-serif'; g.fillText(`${brandName(d.brand)} · 3on3 deck`, 72, 205);
+    d.slots.forEach((s, i) => {
+      const y = 300 + i * 230, ids = slotIds(s), first = part(ids[0]), t = first ? partType(first) : '';
+      g.fillStyle = '#161922'; g.beginPath(); g.roundRect(56, y, 968, 200, 28); g.fill();
+      g.fillStyle = TYPE_C[t] || '#5b6170'; g.beginPath(); g.roundRect(56, y, 16, 200, 8); g.fill();
+      g.fillStyle = '#ff4655'; g.font = '800 44px system-ui, sans-serif'; g.fillText(String(i + 1), 100, y + 80);
+      g.fillStyle = '#fff'; g.font = '800 52px system-ui, sans-serif'; g.fillText((slotName(s) || '—').slice(0, 30), 160, y + 82);
+      g.fillStyle = '#9aa0a8'; g.font = '500 30px system-ui, sans-serif'; g.fillText(ids.map(id => label(part(id))).join(' · ').slice(0, 58), 160, y + 135);
+      if (t) { g.fillStyle = TYPE_C[t]; g.font = '700 28px system-ui, sans-serif'; g.fillText(t.toUpperCase(), 160, y + 178); }
+    });
+    g.fillStyle = '#5b6170'; g.font = '600 28px system-ui, sans-serif'; g.fillText('Made with Bey Vault', 72, 1040);
+    return new Promise(res => c.toBlob(res, 'image/png'));
+  }
+  // Open a deck from a shared link
+  function openSharedDeck() {
+    const m = location.hash.match(/#deck=([\w-]+)/); if (!m) return;
+    history.replaceState(null, '', location.pathname + location.search);
+    try {
+      const j = JSON.parse(unb64u(m[1]));
+      const slots = (j.s || []).slice(0, 3).map(s => ({ mode: s.m === 'cx' ? 'cx' : 'bx', p: Object.fromEntries(Object.entries(s.p || {}).filter(([, id]) => C.parts[id])) }));
+      while (slots.length < 3) slots.push({ mode: 'bx', p: {} });
+      if (j.b === 'tt' || j.b === 'hb') brand = j.b;
+      ui.deck = { id: 'd' + Date.now().toString(36), name: String(j.n || 'Shared deck').slice(0, 60), brand, onlyOwned: false, slots };
+      tab = 'decks'; render(); toast('Shared deck opened. Tap Save deck to keep it.');
+    } catch (e) { toast('That deck link is broken'); }
+  }
+  addEventListener('hashchange', () => { if (!$('app').hidden) openSharedDeck(); });
 
   // ---------- Dialogs ----------
   const dlg = $('dlg');
@@ -1881,6 +1931,13 @@
     else if (d.unsale) removeSale(d.unsale);
     else if (d.buyplat !== undefined) { ui.buyPlat = d.buyplat; renderHome(); }
     else if (d.buymonth !== undefined) { ui.buyMonth = ui.buyMonth === d.buymonth ? 'all' : d.buymonth; renderHome(); }
+    else if (t.id === 'deckShare') { if (!ui.deck.slots.some(s => slotIds(s).length)) { toast('Add a bey first'); return; } shareDialog(); }
+    else if (t.id === 'shareCopy') { try { await navigator.clipboard.writeText(deckLink(ui.deck)); toast('Link copied'); } catch (x) { toast('Copy failed. Select the link below.'); } }
+    else if (t.id === 'shareText') { try { await navigator.clipboard.writeText(deckText(ui.deck) + '\n' + deckLink(ui.deck)); toast('Deck copied as text'); } catch (x) { toast('Copy failed'); } }
+    else if (t.id === 'shareNative') { try { await navigator.share({ title: ui.deck.name, text: deckText(ui.deck), url: deckLink(ui.deck) }); } catch (x) {} }
+    else if (t.id === 'shareImg') { const blob = await deckImage(ui.deck); const file = new File([blob], (ui.deck.name || 'deck').replace(/[^\w-]+/g, '-') + '.png', { type: 'image/png' });
+      if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title: ui.deck.name }); return; } catch (x) {} }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast('Image saved'); }
     else if (t.id === 'installBtn') { const p = window.__installPrompt; if (p) { p.prompt(); p.userChoice.finally(() => { window.__installPrompt = null; dlg.close(); }); } }
     else if (t.id === 'fillSave') { let n = 0;
       document.querySelectorAll('[data-fillprice]').forEach(i => { const v = parsePrice(i.value); const x = S.purchases.find(y => y.id === i.dataset.fillprice); if (v && x) { x.price = v; n++; } });
@@ -1966,6 +2023,7 @@
     $('lock').hidden = true; $('app').hidden = false;
     mergeCustom(); migrate(); idx = null; metaCache = {}; render();
     setSync(ghToken() ? 'Synced to GitHub' : 'Saved on this device');
+    openSharedDeck();
   }
   $('lockForm').addEventListener('submit', async e => {
     e.preventDefault();
