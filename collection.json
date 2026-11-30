@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updatedAt": 1796049915003,
+ "updatedAt": 1796050181001,
  "owned": {
   "tt:lock:emperor@tt:p:cx-11-emperor-might-deck-set#0": 1,
   "tt:main:might@tt:p:cx-11-emperor-might-deck-set#0": 1,
@@ -72,12 +72,24 @@
   "tt:ratchet:3-60@tt:p:ux-15-shark-scale-deck-set#2": 1,
   "tt:bit:gf@tt:p:ux-15-shark-scale-deck-set#2": 1,
   "tt:ratchet:8-80@tt:p:cx-20-customize-set-c#x": 1,
-  "tt:ratchet:m-65@tt:p:cx-20-customize-set-c#0": 1
+  "tt:ratchet:m-65@tt:p:cx-20-customize-set-c#0": 1,
+  "tt:gear:custom-grip@tt:p:bx-30-custom-grip-red-ver#x": 1
  },
  "wish": {},
  "want": {},
  "notes": {},
  "purchases": [
+  {
+   "id": "umx3dwl1l",
+   "pid": "tt:p:bx-30-custom-grip-red-ver",
+   "bey": "all",
+   "parts": [
+    "tt:gear:custom-grip@tt:p:bx-30-custom-grip-red-ver#x"
+   ],
+   "date": "2026-11-30",
+   "price": 184900,
+   "note": ""
+  },
   {
    "id": "umx3dqvsr",
    "lot": true,
