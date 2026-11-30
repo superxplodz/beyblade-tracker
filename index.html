@@ -253,6 +253,8 @@
   .monthrow .bar { display: block; }
   .fillrow { flex-wrap: wrap; }
   .sellbtn { min-height: 32px; margin-left: 4px; }
+  .filters { padding: 10px 12px; } .filters summary { cursor: pointer; list-style: none; min-height: 32px; }
+  .filter-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 8px; }
   .nudge-soft { border-color: var(--border); }
   .spare { flex-wrap: wrap; } .spare-r { display: flex; align-items: center; gap: 8px; margin-left: auto; } .spare-r .btn { min-height: 40px; } .fillrow .input { flex: 1 1 130px; max-width: 180px; }
   .stepper.big button { width: 44px; height: 44px; }
@@ -923,17 +925,61 @@
   }
 
   // ---------- Tab: parts ----------
+  // ---- Extra filters (Parts and Sets). Each: [key, label, [[value, label, test(x)]...]]; first option = no filter
+  const TIER_N = t => TIERV[t] || 0;
+  const midPrice = key => marketOf(key)?.mid ?? null;
+  const partLine = p => p.line || ({ lock: 'CX', main: 'CX', metal: 'CX', over: 'CX', assist: 'CX' })[p.kind] || '';
+  const PART_FILTERS = [
+    ['spin', 'Spin', [['any', 'Any spin'], ['R', 'Right spin', p => ['blade', 'rblade'].includes(p.kind) && p.spin !== 'L'], ['L', 'Left spin', p => p.spin === 'L']]],
+    ['line', 'Line', [['any', 'Any line'], ['BX', 'BX', p => partLine(p) === 'BX'], ['UX', 'UX', p => partLine(p) === 'UX'], ['CX', 'CX', p => partLine(p) === 'CX']]],
+    ['tier', 'Tier', [['any', 'Any tier'], ['s', 'S or better', p => TIER_N(pStat(p)?.tier || p.meta?.tier) >= 5], ['a', 'A or better', p => TIER_N(pStat(p)?.tier || p.meta?.tier) >= 4], ['b', 'B or better', p => TIER_N(pStat(p)?.tier || p.meta?.tier) >= 3], ['none', 'No tournament use', p => !pStat(p)?.cuts]]],
+    ['price', 'Price', [['any', 'Any price'], ['has', 'Has a price', p => midPrice(p.id) != null], ['50', 'Under Rp50k', p => midPrice(p.id) != null && midPrice(p.id) < 50000], ['100', 'Under Rp100k', p => midPrice(p.id) != null && midPrice(p.id) < 100000],
+      ['200', 'Under Rp200k', p => midPrice(p.id) != null && midPrice(p.id) < 200000], ['none', 'No price yet', p => midPrice(p.id) == null]]],
+    ['weight', 'Weight', [['any', 'Any weight'], ['heavy', 'Heavy blades (38 g+)', p => ['blade', 'rblade'].includes(p.kind) && p.weight >= 38], ['light', 'Light blades (under 34 g)', p => ['blade', 'rblade'].includes(p.kind) && p.weight && p.weight < 34]]],
+    ['release', 'Release', [['any', 'Out or upcoming'], ['out', 'Out now', p => !p.upcoming], ['soon', 'Upcoming', p => !!p.upcoming], ['limited', 'Only in limited sets', p => (p.products || []).length && (p.products || []).every(id => productById(id)?.limited)]]],
+    ['have', 'Copies', [['any', 'Any count'], ['spare', 'Spares (2+)', p => qty(p.id) >= 2], ['one', 'Exactly 1', p => qty(p.id) === 1]]],
+  ];
+  const PART_SORTS = [['meta', 'Meta rank'], ['name', 'Type & name'], ['price', 'Price: low to high'], ['pricehi', 'Price: high to low'], ['weight', 'Weight: heavy first'], ['owned', 'Most owned']];
+  const setOwnedShare = p => { const ids = [...new Set([...p.beys.flatMap(b => b.parts), ...p.extra])]; return ids.length ? ids.filter(id => qty(id)).length / ids.length : 0; };
+  const SET_FILTERS = [
+    ['kind', 'Kind', [['any', 'Any kind'], ...['Starter', 'Booster', 'Random booster', 'Deck set', 'Set', 'Accessory', 'Collab', 'Release'].map(k => [k, k, p => setKind(p) === k])]],
+    ['have', 'Your parts', [['any', 'Any'], ['all', 'Have every part', p => setOwnedShare(p) === 1], ['some', 'Have some', p => setOwnedShare(p) > 0 && setOwnedShare(p) < 1], ['none', 'Have none', p => setOwnedShare(p) === 0]]],
+    ['release', 'Release', [['any', 'Out or upcoming'], ['out', 'Out now', p => !p.upcoming], ['soon', 'Upcoming', p => !!p.upcoming]]],
+    ['price', 'Price', [['any', 'Any price'], ['has', 'Has a price', p => midPrice(p.brand + '|' + p.code) != null], ['300', 'Under Rp300k', p => (midPrice(p.brand + '|' + p.code) ?? Infinity) < 300000], ['500', 'Under Rp500k', p => (midPrice(p.brand + '|' + p.code) ?? Infinity) < 500000]]],
+  ];
+  const SET_SORTS = [['code', 'Catalogue order'], ['newest', 'Newest code first'], ['price', 'Price: low to high'], ['owned', 'Most of it owned']];
+  ui.pf = ui.pf || {}; ui.sf = ui.sf || {};
+  try { Object.assign(ui.pf, JSON.parse(localStorage.getItem('beyvault-pf') || '{}')); Object.assign(ui.sf, JSON.parse(localStorage.getItem('beyvault-sf') || '{}')); } catch (e) {}
+  const applyFilters = (list, defs, state) => defs.reduce((l, [k, , opts]) => { const o = opts.find(([v]) => v === state[k]); return o && o[2] ? l.filter(o[2]) : l; }, list);
+  const activeCount = (defs, state) => defs.filter(([k, , opts]) => state[k] && state[k] !== opts[0][0]).length;
+  // A compact panel of selects; data-fgroup says which state object ('pf' or 'sf') the select writes to
+  function filterPanel(group, defs, state, sorts, sortKey) {
+    const n = activeCount(defs, state);
+    return `<details class="card filters" ${ui[group + 'Open'] ? 'open' : ''} data-fpanel="${group}"><summary class="row between"><b>More filters${n ? ` <span class="tag tag-up">${n} on</span>` : ''}</b>${chev}</summary>
+      <div class="filter-grid">${defs.map(([k, lbl, opts]) => `<label class="muted small">${lbl}<select class="input" data-fgroup="${group}" data-fkey="${k}">${opts.map(([v, l]) => `<option value="${v}" ${(state[k] || opts[0][0]) === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`).join('')}
+        <label class="muted small">Sort<select class="input" data-fgroup="${group}" data-fkey="sort">${sorts.map(([v, l]) => `<option value="${v}" ${(state.sort || sortKey) === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label></div>
+      ${n ? `<button class="btn btn-sm" data-fclear="${group}" style="margin-top:8px">Clear filters</button>` : ''}</details>`;
+  }
+  function sortPartsBy(list, how) {
+    const price = p => midPrice(p.id);
+    if (how === 'price' || how === 'pricehi') { const dir = how === 'price' ? 1 : -1; list.sort((a, b) => (price(a) == null) - (price(b) == null) || dir * ((price(a) || 0) - (price(b) || 0))); }
+    else if (how === 'weight') list.sort((a, b) => (b.weight || 0) - (a.weight || 0));
+    else if (how === 'owned') list.sort((a, b) => qty(b.id) - qty(a.id));
+    else (how === 'name' ? sortParts : sortMeta)(list);
+    return list;
+  }
   function renderParts() {
     const q = ui.partsQ.trim().toLowerCase();
     const inCat = brandParts().filter(p => ui.partsCat === 'all' || catOf(p.kind) === ui.partsCat);
-    let list = inCat;
+    let list = applyFilters(inCat, PART_FILTERS, ui.pf);
     if (ui.partsShow === 'owned') list = list.filter(p => qty(p.id));
     if (ui.partsShow === 'missing') list = list.filter(p => !qty(p.id));
     if (ui.partsShow === 'wish') list = list.filter(p => S.wish[p.id]);
     if (ui.partsShow === 'meta') list = list.filter(p => { const st = pStat(p); return (st && (TIERV[st.tier] || 0) >= 4) || (p.meta && !st); });
     if (ui.partsType !== 'any') list = list.filter(p => partType(p) === ui.partsType);
     if (q) list = list.filter(p => [p.name, p.code, p.alt, partType(p), KIND[p.kind]].join(' ').toLowerCase().includes(q));
-    (ui.partsSort === 'meta' ? sortMeta : sortParts)(list);
+    sortPartsBy(list, ui.pf.sort || ui.partsSort);
+    const sortName = (PART_SORTS.find(([k]) => k === (ui.pf.sort || ui.partsSort)) || PART_SORTS[0])[1].toLowerCase();
     const cats = [['all', 'All'], ...CATS.filter(([c]) => brandParts().some(p => catOf(p.kind) === c))];
     $('tab-parts').innerHTML = `<div class="stack">
       <div class="search"><input class="input" id="partsQ" placeholder="Search: Wizard Rod, 1-60, Hexa…" value="${esc(ui.partsQ)}" autocomplete="off" enterkeyhint="search"></div>
@@ -942,9 +988,9 @@
         `<button class="chip" data-pshow="${k}" aria-pressed="${ui.partsShow === k}">${n}</button>`).join('')}</div>
       <div class="chips">${[['any', 'Any type'], ['Attack', 'Attack'], ['Defense', 'Defense'], ['Stamina', 'Stamina'], ['Balance', 'Balance']].map(([k, n]) =>
         `<button class="chip t-${k}" data-ptype="${k}" aria-pressed="${ui.partsType === k}">${k === 'any' ? n : `<span class="tdot"></span>${n}`}</button>`).join('')}</div>
-      <div class="row between wrap"><span class="muted small">${inCat.filter(p => qty(p.id)).length} of ${inCat.length} owned · sorted by ${ui.partsSort === 'meta' ? 'meta (' + esc(WIN_NAME[ui.win]) + ')' : 'type & name'}</span>
-        <div class="row" style="gap:6px"><button class="btn btn-sm" data-psort="${ui.partsSort === 'meta' ? 'name' : 'meta'}">${ui.partsSort === 'meta' ? 'Sort A–Z' : 'Sort by meta'}</button>
-        <button class="btn btn-sm" id="addCustom">+ Custom</button></div></div>
+      ${filterPanel('pf', PART_FILTERS, ui.pf, PART_SORTS, ui.partsSort)}
+      <div class="row between wrap"><span class="muted small">${list.length} shown · ${inCat.filter(p => qty(p.id)).length} of ${inCat.length} owned · ${esc(sortName)}${(ui.pf.sort || ui.partsSort) === 'meta' ? ' (' + esc(WIN_NAME[ui.win]) + ')' : ''}</span>
+        <div class="row" style="gap:6px"><button class="btn btn-sm" id="addCustom">+ Custom</button></div></div>
       ${list.length ? `<div class="list">${list.map(partRow).join('')}</div>` : '<div class="card empty">No parts match.</div>'}
     </div>`;
     const inp = $('partsQ'); inp.oninput = () => { ui.partsQ = inp.value; const pos = inp.selectionStart; renderParts(); const n = $('partsQ'); n.focus(); n.setSelectionRange(pos, pos); };
@@ -962,11 +1008,18 @@
     if (ui.setsShow === 'bought') list = list.filter(p => S.purchases.some(x => x.pid === p.id));
     if (ui.setsShow === 'want') list = list.filter(p => S.want[p.id]);
     if (q) list = list.filter(p => [p.code, p.name, ...p.beys.map(b => b.name)].join(' ').toLowerCase().includes(q));
+    list = applyFilters(list, SET_FILTERS, ui.sf);
+    const ss = ui.sf.sort || 'code', num = p => +(p.code.match(/\d+/) || [0])[0], sp = p => midPrice(p.brand + '|' + p.code);
+    if (ss === 'newest') list = [...list].sort((a, b) => (b.upcoming || '') .localeCompare(a.upcoming || '') || num(b) - num(a));
+    else if (ss === 'price') list = [...list].sort((a, b) => (sp(a) == null) - (sp(b) == null) || (sp(a) || 0) - (sp(b) || 0));
+    else if (ss === 'owned') list = [...list].sort((a, b) => setOwnedShare(b) - setOwnedShare(a));
     const lines = brand === 'tt' ? [['all', 'All'], ['BX', 'BX'], ['UX', 'UX'], ['CX', 'CX'], ['random', 'Random boosters'], ['limited', 'Limited & collab'], ['acc', 'Accessories']] : [['all', 'All'], ['limited', 'Collabs'], ['acc', 'Stadiums & launchers']];
     $('tab-sets').innerHTML = `<div class="stack">
       <div class="search"><input class="input" id="setsQ" placeholder="Search sets: CX-11, Shark Scale…" value="${esc(ui.setsQ)}" autocomplete="off" enterkeyhint="search"></div>
       <div class="chips">${lines.map(([k, n]) => `<button class="chip" data-sline="${k}" aria-pressed="${ui.setsLine === k}">${n}</button>`).join('')}
         <span style="width:8px;flex:none"></span>${[['all', 'Any'], ['bought', 'Bought'], ['want', '★ Want']].map(([k, n]) => `<button class="chip" data-sshow="${k}" aria-pressed="${ui.setsShow === k}">${n}</button>`).join('')}</div>
+      ${filterPanel('sf', SET_FILTERS, ui.sf, SET_SORTS, 'code')}
+      <div class="muted small">${list.length} set${list.length === 1 ? '' : 's'} shown</div>
       ${brand === 'hb' ? '<div class="note">Hasbro list covers the main releases only. Use “+ Custom” on Parts for anything missing.</div>' : ''}
       <div class="sets-grid">${list.map(setCard).join('') || '<div class="card empty">No sets match.</div>'}</div>
     </div>`;
@@ -1804,6 +1857,7 @@
     else if (t.id === 'addCustom') customDialog();
     else if (t.id === 'logSet') logSetDialog();
     else if (t.id === 'logLot') { if (!ui.lot || ui.lot.brand !== brand) ui.lot = { brand, name: '', date: today(), price: '', note: '', q: '', cat: 'all', items: {} }; lotDialog(); }
+    else if (d.fclear) { const g = d.fclear; ui[g] = ui[g].sort ? { sort: ui[g].sort } : {}; try { localStorage.setItem('beyvault-' + g, JSON.stringify(ui[g])); } catch (x) {} (g === 'pf' ? renderParts : renderSets)(); }
     else if (d.fillprices) fillPricesDialog();
     else if (d.spares) sparesDialog();
     else if (d.sellspare) sellDialog(spareSellRows(d.sellspare));
@@ -1851,6 +1905,8 @@
     else if (t.id === 'changePass') { dlg.close(); showLock('change'); }
   });
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+  // Remember whether a "More filters" panel is open across re-renders
+  document.addEventListener('toggle', e => { const g = e.target.dataset?.fpanel; if (g) ui[g + 'Open'] = e.target.open; }, true);
   // Closing the edit dialog without saving discards the draft, including colours made in it
   dlg.addEventListener('close', () => { if (dlg.open) return; const E = ui.eb; if (E && !E.saved) E.newCvars.forEach(dropCvar); ui.eb = null; });
   // Ask, move, then reopen whichever dialog was showing
@@ -1867,6 +1923,9 @@
     if (t.dataset.movesel) { const to = t.value; t.value = ''; if (to) doMove(t.dataset.movesel, to); return; }
     if (t.dataset.ebbox != null && ui.eb) { ebBoxToggle(+t.dataset.ebbox, t.checked); return; }
     if (t.id === 'buyMonthSel') { ui.buyMonth = t.value; renderHome(); return; }
+    if (t.dataset.fgroup) { const g = t.dataset.fgroup; ui[g][t.dataset.fkey] = t.value; ui[g + 'Open'] = true;
+      try { localStorage.setItem('beyvault-' + g, JSON.stringify(ui[g])); } catch (x) {}
+      (g === 'pf' ? renderParts : renderSets)(); return; }
     if (t.dataset.slot) { const [i, f] = t.dataset.slot.split(':'); const s = ui.deck.slots[i]; if (t.value) s.p[f] = t.value; else delete s.p[f]; delete s.src; renderDecks(); }
     if (t.id === 'importFile' && t.files[0]) {
       t.files[0].text().then(txt => { const j = JSON.parse(txt); if (!j.owned) throw new Error('bad file'); S = { ...blank(), ...j }; mergeCustom(); migrate(); dlg.close(); save('Collection imported'); })
