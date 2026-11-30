@@ -155,39 +155,47 @@
     WB: [15, 30, 45], WW: [5, 60, 25], W: [5, 55, 30], Y: [8, 25, 58], Z: [30, 20, 15] };
 
   // ---------- Meta ----------
-  // usage = share of top-cut decks, BEYWATCH.GG Nov 2026 (last 30 days). bbx = BBX Weekly 4-week score (May 2026).
-  // tier = Bey Vault consensus across BEYWATCH, BBX Weekly, Beyblade Kingdom and note.com tier lists.
+  // Refreshed 2026-11-30 from three kinds of source:
+  // usage = share of top-cut decks, BEYWATCH.GG last 30 days to Nov 30 2026 (132 WBO tournaments, 1,236 combos).
+  //   Blades: BEYWATCH win share. Ratchets/bits: share of top-cut beys × 3 (one deck = 3 beys), capped at 100.
+  // bbx = BBX Weekly score. Their rankings stopped at 2026-W18 (early May 2026), so treat as older context.
+  // tier = Bey Vault consensus: BEYWATCH tiers and usage, then November 2026 YouTube creator testing (MBBC, HobbyTalk Haru Ren,
+  //   LeftSpinBeys, Jacob Pomegranate, Anti Wizard Wizard Club, BeyMac, jaxtyy), then BBX Weekly.
   const META = {
     blade: {
-      'Shark Scale': { tier: 'S+', usage: 68.0, bbx: 92, notes: 'SS on Beyblade Kingdom, X rank on note.com' },
-      'Wizard Rod': { tier: 'S+', usage: 61.2, bbx: 90, notes: 'Most-played build: Wizard Rod 1-60 Hexa' },
-      'Aero Pegasus': { tier: 'S', usage: 24.6, bbx: 65 }, 'Glory Valkyrie': { tier: 'S', usage: 23.4 },
-      'Sieg Superion': { tier: 'S', usage: 18.6, notes: 'Rising in Nov 2026' }, 'Cobalt Dragoon': { tier: 'S', bbx: 53, notes: 'Left spin, counters Wizard Rod' },
-      'Meteor Dragoon': { tier: 'S', usage: 7.5, bbx: 52, notes: 'X rank on note.com' }, 'Bullet Griffon': { tier: 'S', notes: 'S on Beyblade Kingdom' },
-      'Wyvern Hover': { tier: 'A', usage: 6.5, bbx: 50 }, 'Knight Mail': { tier: 'A', bbx: 50 }, 'Silver Wolf': { tier: 'A', usage: 7.2, bbx: 44 },
-      'Knight Shield': { tier: 'A', usage: 7.0 }, 'Dran Strike': { tier: 'A', usage: 6.5 }, 'Phoenix Wing': { tier: 'A', bbx: 41 },
-      'Hells Nether': { tier: 'A', notes: 'Rising in Nov 2026' }, 'Tyranno Beat': { tier: 'B', bbx: 36 }, 'Clock Mirage': { tier: 'B', bbx: 34 },
-      'Mummy Curse': { tier: 'B', bbx: 34 }, 'Scorpio Spear': { tier: 'B', bbx: 33 }, 'Golem Rock': { tier: 'B', bbx: 31 },
-      'Luster Dragoon': { tier: 'B', usage: 2.9 }, 'Heavens Ring': { tier: 'B', notes: 'Provisional on Beyblade Kingdom' },
+      'Shark Scale': { tier: 'S+', usage: 73.4, bbx: 90, notes: 'X tier on BEYWATCH. 3-60 Narrow is the top build ("Shark Scale on Narrow is broken", HobbyTalk Haru Ren, Nov 2026)' },
+      'Wizard Rod': { tier: 'S+', usage: 62.5, bbx: 84, notes: 'Most-played build: 1-60 Hexa (111 top cuts in 30 days)' },
+      'Aero Pegasus': { tier: 'S', usage: 31.3, bbx: 66, notes: 'Top build 1-50 Rush' }, 'Glory Valkyrie': { tier: 'S', usage: 28.1, notes: 'Top build Kick, then Rush' },
+      'Sieg Superion': { tier: 'S', usage: 18.0, notes: 'Rising fast: "Superion is suppressing the meta" (Anti Wizard Wizard Club, Nov 2026). 9-60 Hexa (Jacob Pomegranate)' },
+      'Cobalt Dragoon': { tier: 'S', usage: 19.5, bbx: 47, notes: 'Left spin, counters Wizard Rod. Main build 9-60 Elevate (37.9% 1st place)' },
+      'Hells Nether': { tier: 'A', usage: 9.4 }, 'Knight Shield': { tier: 'A', usage: 7.8, notes: 'Knight Shield V2 combos tested by Dabz and HobbyTalk Haru Ren (Nov 2026)' },
+      'Wyvern Hover': { tier: 'A', usage: 7.0, bbx: 51, notes: '45% 1st-place rate in the last 30 days' }, 'Meteor Dragoon': { tier: 'A', usage: 6.3, bbx: 57 },
+      'Phoenix Wing': { tier: 'B', usage: 4.7, bbx: 44 }, 'Silver Wolf': { tier: 'B', usage: 3.9, bbx: 44, notes: 'Down from 8.1% over 90 days' },
+      'Dran Strike': { tier: 'B', usage: 3.1 }, 'Bullet Griffon': { tier: 'B', usage: 2.3, notes: 'Dropped: 15% 1st-place rate in the last 30 days' },
+      'Golem Rock': { tier: 'B', usage: 2.3, bbx: 35 }, 'Clock Mirage': { tier: 'B', usage: 2.3, bbx: 33 }, 'Knight Mail': { tier: 'B', notes: 'Little tournament use since May' },
+      'Tyranno Beat': { tier: 'B', bbx: 41, notes: '3-60 Level in an off-meta tournament deck (jaxtyy, Nov 2026)' },
+      'Luster Dragoon': { tier: 'B', usage: 1.6, notes: 'Balanced builds tested by LeftSpinBeys and CrazyAries (Nov 2026)' },
+      'Mummy Curse': { tier: 'B', usage: 1.6 }, 'Scorpio Spear': { tier: 'C', bbx: 34 }, 'Heavens Ring': { tier: 'C' }, 'Bison Burrow': { tier: 'C', usage: 0.8 },
     },
-    metal: { Rage: { tier: 'A', bbx: 49 }, Delta: { tier: 'A', usage: 4.8 }, Blitz: { tier: 'B', bbx: 36 }, Fortress: { tier: 'B', bbx: 29 } },
-    main: { Blast: { tier: 'A', usage: 4.1, bbx: 47 } },
+    metal: { Delta: { tier: 'A', usage: 2.3, notes: 'Unicorn Delta Flow-Heavy 1-60 Low Rush (MBBC, Nov 2026)' }, Rage: { tier: 'B', bbx: 50 }, Blitz: { tier: 'B', usage: 2.3, bbx: 50 },
+      Tread: { tier: 'B', usage: 2.3 }, Fortress: { tier: 'C' } },
+    main: { Blast: { tier: 'A', usage: 3.9, bbx: 43 }, Volt: { tier: 'B', notes: 'Sol Volt Heavy 7-60 Rush: 77% wins over several hundred test rounds (LeftSpinBeys, Nov 2026)' } },
     ratchet: {
-      '1-60': { tier: 'S+', usage: 81.4, bbx: 100 }, '9-60': { tier: 'S', usage: 58.3, bbx: 76 }, '3-60': { tier: 'A', usage: 38.8, bbx: 57 },
-      '1-50': { tier: 'A', usage: 21.2, bbx: 56 }, '7-60': { tier: 'A', usage: 20.0, bbx: 50 }, '1-70': { tier: 'A', bbx: 56 }, '3-70': { tier: 'A', bbx: 55 },
-      '7-70': { tier: 'B', bbx: 49 }, '4-50': { tier: 'B', bbx: 46 }, '5-60': { tier: 'B', bbx: 44 }, '6-60': { tier: 'B', bbx: 41 },
-      '1-80': { tier: 'B', bbx: 34 }, '4-55': { tier: 'B', bbx: 34 }, '9-70': { tier: 'B', bbx: 34 }, '7-55': { tier: 'B', bbx: 33 }, '8-70': { tier: 'B', bbx: 32 },
+      '1-60': { tier: 'S+', usage: 78 }, '9-60': { tier: 'S', usage: 54 }, '1-50': { tier: 'S', usage: 19, notes: '40.5% 1st-place rate, best of any ratchet' },
+      '3-60': { tier: 'A', usage: 40 }, '7-60': { tier: 'A', usage: 16 }, '1-70': { tier: 'A', usage: 10.5 }, '5-60': { tier: 'B', usage: 7.8 },
+      '7-70': { tier: 'B', usage: 6 }, '5-50': { tier: 'B', usage: 4.5 }, '3-70': { tier: 'B', usage: 1.2 }, '9-70': { tier: 'B', usage: 2.4 },
+      '6-60': { tier: 'B', usage: 2.1 }, '4-50': { tier: 'B' }, '1-80': { tier: 'C' }, '4-55': { tier: 'C' }, '7-55': { tier: 'C' }, '8-70': { tier: 'C' },
     },
     bit: {
-      H: { tier: 'S+', usage: 46.7, bbx: 78 }, Nr: { tier: 'S', usage: 41.9 }, FB: { tier: 'S', usage: 40.2, bbx: 58 }, R: { tier: 'S', usage: 40.0, bbx: 67 },
-      LR: { tier: 'S', bbx: 75 }, K: { tier: 'S', usage: 34.9, bbx: 51 }, E: { tier: 'A', bbx: 54 }, L: { tier: 'A', bbx: 52 }, J: { tier: 'A', bbx: 45 },
-      B: { tier: 'A', bbx: 43 }, W: { tier: 'A', bbx: 42 }, LO: { tier: 'A', bbx: 42 }, P: { tier: 'B', bbx: 41 }, U: { tier: 'B', bbx: 40 },
-      T: { tier: 'B', bbx: 40 }, UN: { tier: 'B', bbx: 29 },
+      R: { tier: 'S+', usage: 40, notes: 'X tier on BEYWATCH, 38% 1st-place rate' }, Nr: { tier: 'S+', usage: 47, notes: 'X tier on BEYWATCH' },
+      H: { tier: 'S', usage: 46 }, FB: { tier: 'S', usage: 37 }, LR: { tier: 'S', usage: 30 }, K: { tier: 'A', usage: 34 },
+      E: { tier: 'A', usage: 22 }, L: { tier: 'A', usage: 15 }, J: { tier: 'B', usage: 5.4 }, B: { tier: 'B', usage: 4.5 }, W: { tier: 'B', usage: 3.3 },
+      RA: { tier: 'B', usage: 3 }, LO: { tier: 'B', usage: 2.7 }, P: { tier: 'B' }, U: { tier: 'B' }, T: { tier: 'C' }, UN: { tier: 'C' },
     },
-    assist: { H: { tier: 'S', bbx: 48 }, W: { tier: 'A', bbx: 32 } },
-    over: { F: { tier: 'A', bbx: 48 }, B: { tier: 'B', bbx: 32 } },
+    assist: { H: { tier: 'A', notes: 'In Emperor Might, Sol Volt Heavy and Unicorn Delta Flow-Heavy' }, K: { tier: 'B' }, W: { tier: 'B' } },
+    over: { B: { tier: 'A', notes: '66.7% 1st-place rate, small sample' }, F: { tier: 'A' }, T: { tier: 'B' } },
   };
-  const TOP_BUILDS = [['Wizard Rod 1-60H', 136], ['Glory Valkyrie K', 44], ['Shark Scale 3-60Nr', 43], ['Wizard Rod 1-60FB', 41], ['Cobalt Dragoon 9-60E', 39]];
+  const TOP_BUILDS = [['Wizard Rod 1-60H', 111], ['Shark Scale 3-60Nr', 60], ['Glory Valkyrie K', 52], ['Wizard Rod 1-60FB', 40], ['Aero Pegasus 1-50R', 37]];
 
   // ---------- Apply to parts ----------
   for (const p of Object.values(C.parts)) {
@@ -231,28 +239,28 @@
   C.partVariants = {};
   for (const v of Object.values(C.variants)) (C.partVariants[v.part] = C.partVariants[v.part] || []).push(v);
   C.topBuilds = TOP_BUILDS;
-  C.metaUpdated = 'Nov 2026';
+  C.metaUpdated = 'Nov 30, 2026';
 
-  // Creator picks from YouTube testers, compiled by Beyblade X Combo Finder (albertocabasvidani.github.io), videos up to Mar 2026
+  // Creator picks: combos named in YouTube videos from Nov 2026 (video descriptions and chapter titles), plus older picks that still hold up
+  C.picksUpdated = 'November 2026';
   C.creatorPicks = [
-    { name: 'Cobalt Dragoon 1-60 Elevate', src: 'JacobPomegranate · California deck' },
-    { name: 'Aero Pegasus 9-60 Rush', src: 'JacobPomegranate' },
-    { name: 'Impact Drake 3-60 Cyclone', src: 'JacobPomegranate' },
-    { name: 'Clock Mirage 4-55 Low Orb', src: 'JacobPomegranate · beats Wizard Rod' },
-    { name: 'Clock Mirage 7-55 Low Orb', src: 'JacobPomegranate · Jan 2026' },
-    { name: 'Phoenix Wing 3-60 Rush', src: 'JacobPomegranate · main attacker' },
-    { name: 'Shark Scale 4-50 Low Rush', src: 'Anti Wizard Wizard Club' },
-    { name: 'Phoenix Wing 1-60 Low Rush', src: 'MBBC theory videos' },
-    { name: 'Hover Wyvern 1-60 Kick', src: 'MBBC benchmark' },
-    { name: 'Hover Wyvern 9-60 Rush', src: 'MBBC / HaruRen Hobbies' },
-    { name: 'Meteor Dragoon 1-60 Level', src: 'HaruRen Hobbies' },
-    { name: 'Meteor Dragoon 9-60 Kick', src: 'HaruRen Hobbies' },
-    { name: 'Wizard Rod 1-60 Rush', src: 'HaruRen Hobbies' },
-    { name: 'Tricera Press 7-60 Hexa', src: 'HaruRen Hobbies' },
-    { name: 'Mummy Curse 7-60 Hexa', src: 'HaruRen Hobbies' },
-    { name: 'Dran Sword 9-60 Kick', src: 'HaruRen Hobbies' },
-    { name: 'Ghost Circle 9-70 Kick', src: 'HaruRen Hobbies' },
-    { name: 'Silver Wolf 9-60 Under Needle', src: 'Community pick' },
+    { name: 'Shark Scale 3-60 Narrow', src: 'HobbyTalk Haru Ren · "Shark Scale on Narrow is broken" · Nov 23' },
+    { name: 'Shark Scale 3-60 Rush', src: 'MBBC · launch-power theory · Nov 26' },
+    { name: 'Wizard Rod 1-60 Hexa', src: 'MBBC · Nov 26' },
+    { name: 'Unicorn Delta Flow Heavy 1-60 Low Rush', src: 'MBBC · Nov 26' },
+    { name: 'Hover Wyvern 1-60 Kick', src: 'MBBC · Nov 26' },
+    { name: 'Cobalt Dragoon 9-60 Elevate', src: 'MBBC · Nov 26' },
+    { name: 'Sieg Superion 9-60 Hexa', src: 'Jacob Pomegranate · "Awakened" combo · Nov 25' },
+    { name: 'Sol Volt Heavy 7-60 Rush', src: 'LeftSpinBeys · 77% win rate in testing · Nov 8' },
+    { name: 'Knight Shield 1-60 Free Ball', src: 'HobbyTalk Haru Ren · Nov 2' },
+    { name: 'Knight Shield 6-70 Hexa', src: 'HobbyTalk Haru Ren · Nov 2' },
+    { name: 'Knight Shield 5-50 Narrow', src: 'HobbyTalk Haru Ren · Nov 2' },
+    { name: 'Knight Shield 9-60 Wall Wedge', src: 'HobbyTalk Haru Ren · Nov 2' },
+    { name: 'Phoenix Wing 1-60 Rush', src: 'jaxtyy · off-meta tournament deck · Nov 24' },
+    { name: 'Hover Wyvern 7-60 Kick', src: 'jaxtyy · off-meta tournament deck · Nov 24' },
+    { name: 'Tyranno Beat 3-60 Level', src: 'jaxtyy · off-meta tournament deck · Nov 24' },
+    { name: 'Clock Mirage 7-55 Low Orb', src: 'Jacob Pomegranate · anti-Wizard Rod (earlier pick)' },
+    { name: 'Meteor Dragoon 9-60 Kick', src: 'HobbyTalk Haru Ren (earlier pick)' },
   ];
 
   // Battle types for CX main/metal blades and a few blades, from BEYWATCH's type column

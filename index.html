@@ -1092,7 +1092,7 @@
         ${gems.length ? `<div class="list">${gems.map(g => comboRow(g.c, null, { src: g.why })).join('')}</div>` : '<div class="card empty">No off-meta combos found for this window.</div>'}`;
     } else {
       const picks = (C.creatorPicks || []).map(x => ({ ...x, c: comboFromName(x.name) }));
-      body = `<div class="infobox">Favourite combos from YouTube creators who test with data. Compiled by Beyblade X Combo Finder from videos up to March 2026, so check them against the live combos tab.</div>
+      body = `<div class="infobox">Combos from YouTube creators who test with data or take them to tournaments, from videos in ${esc(C.picksUpdated || 'recent months')}. Check them against the live combos tab.</div>
         <div class="list">${picks.map(x => x.c ? comboRow(x.c, null, { src: x.src }) : `<div class="combo"><div style="flex:1"><b>${esc(x.name)}</b><div class="small muted">${esc(x.src)}</div></div></div>`).join('')}</div>`;
     }
     $('tab-meta').innerHTML = `<div class="stack">
@@ -1121,11 +1121,17 @@
   function comboFromName(name) {
     const m = name.match(/^(.*?)\s+(\d+-\d+|M-\d+)\s+(.+)$/);
     const slugify = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-    const parts = m ? [slugify(m[1]), 'ratchet-' + m[2].toLowerCase(), 'bit-' + slugify(m[3])] : null;
-    if (!parts) return null;
+    if (!m) return null;
+    // BX/UX: one blade name. CX: "Lock Main [Over] Assist", e.g. "Sol Volt Heavy" or "Unicorn Delta Flow Heavy"
+    let top = [slugify(m[1])], cx = false;
+    const w = m[1].trim().split(/\s+/);
+    if (!resolve(top[0]).length && w.length >= 3 && w.length <= 4) {
+      cx = true; top = ['lockchip-' + slugify(w[0]), slugify(w[1]), ...(w.length === 4 ? ['overblade-' + slugify(w[2])] : []), 'assist-' + slugify(w[w.length - 1])];
+    }
+    const parts = [...top, 'ratchet-' + m[2].toLowerCase(), 'bit-' + slugify(m[3])];
     const slots = parts.map(s => ({ slug: s, ids: resolve(s) }));
-    const bp = part(slots[0].ids[0]);
-    return { slug: 'pick-' + slugify(name), name, cuts: 0, first: null, slots, cx: false, type: bp?.type || '', known: slots.every(s => s.ids.length) };
+    const bp = part(slots[cx ? 1 : 0].ids[0]);
+    return { slug: 'pick-' + slugify(name), name, cuts: 0, first: null, slots, cx, type: bp?.type || '', known: slots.every(s => s.ids.length) };
   }
 
   // ---------- Tab: deck builder ----------
