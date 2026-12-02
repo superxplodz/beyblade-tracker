@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updatedAt": 1796050181001,
+ "updatedAt": 1796224976264,
  "owned": {
   "tt:lock:emperor@tt:p:cx-11-emperor-might-deck-set#0": 1,
   "tt:main:might@tt:p:cx-11-emperor-might-deck-set#0": 1,
@@ -73,12 +73,30 @@
   "tt:bit:gf@tt:p:ux-15-shark-scale-deck-set#2": 1,
   "tt:ratchet:8-80@tt:p:cx-20-customize-set-c#x": 1,
   "tt:ratchet:m-65@tt:p:cx-20-customize-set-c#0": 1,
-  "tt:gear:custom-grip@tt:p:bx-30-custom-grip-red-ver#x": 1
+  "tt:gear:custom-grip@tt:p:bx-30-custom-grip-red-ver#x": 1,
+  "tt:blade:phoenix-wing@tt:p:bx-23-starter-phoenix-wing-9-60gf#0": 1,
+  "tt:ratchet:9-60@tt:p:bx-23-starter-phoenix-wing-9-60gf#0": 1,
+  "tt:bit:gf@tt:p:bx-23-starter-phoenix-wing-9-60gf#0": 1,
+  "tt:launcher:winder-launcher@tt:p:bx-23-starter-phoenix-wing-9-60gf#x": 1
  },
  "wish": {},
  "want": {},
  "notes": {},
  "purchases": [
+  {
+   "id": "umx69z1xk",
+   "pid": "tt:p:bx-23-starter-phoenix-wing-9-60gf",
+   "bey": "all",
+   "parts": [
+    "tt:blade:phoenix-wing@tt:p:bx-23-starter-phoenix-wing-9-60gf#0",
+    "tt:ratchet:9-60@tt:p:bx-23-starter-phoenix-wing-9-60gf#0",
+    "tt:bit:gf@tt:p:bx-23-starter-phoenix-wing-9-60gf#0",
+    "tt:launcher:winder-launcher@tt:p:bx-23-starter-phoenix-wing-9-60gf#x"
+   ],
+   "date": "2026-12-02",
+   "price": 283000,
+   "note": ""
+  },
   {
    "id": "umx3dwl1l",
    "pid": "tt:p:bx-30-custom-grip-red-ver",
@@ -338,5 +356,6 @@
  "target": {},
  "vcolor": {},
  "cvars": [],
- "sales": []
+ "sales": [],
+ "results": []
 }
