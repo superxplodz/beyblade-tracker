@@ -20,6 +20,7 @@ Read this first. It is the compacted history of the project so a new session can
 | `extras.js` | Part photos, stats, battle types (`TYPE_FILL`), release dates (`C.releases`), creator picks, colourways (`BEY_COLOR`). |
 | `collection.json` | His collection. Written by the app via GitHub sync. **Never edit or overwrite it from code changes.** |
 | `meta.json` | BEYWATCH.GG meta, rebuilt Mondays by `.github/workflows/meta.yml` → `scripts/fetch-meta.mjs`. |
+| `meta-beycrate.json` | BeyCrate Meta podium rankings, rebuilt Saturdays by `.github/workflows/beycrate.yml` → `scripts/fetch-beycrate.mjs`. Regions wbo/de/uk, windows 2w/1m/3m/12m, all-time WBO only. Top 20 blades per page (all-time 126) with share, decks, % 1st, move, top 5 combos. |
 | `prices.json` | Indonesian price snapshot: Tokopedia, Shopee, 3 FB buy/sell groups. Refreshed weekly by the "Bey Vault weekly price scan" scheduled task (Sundays, commits locally, owner pushes). |
 | `sw.js`, `manifest.webmanifest`, `icon.svg` | Offline mode / installable app. Network first for app files and data, cache first for photos. |
 
@@ -30,6 +31,15 @@ Read this first. It is the compacted history of the project so a new session can
 - Deck sharing: `#deck=<base64url JSON>` links, text, 1080px PNG.
 - Filters: "More filters" on Parts and Sets, saved in localStorage.
 - No Node/Python on this PC: test by serving with a PowerShell HttpListener and the built-in browser. The built-in browser cannot register service workers.
+
+## Meta sources (added 2026-12-03)
+- `ui.metaSrc` bw / bc / mix (default mix, localStorage `beyvault-metasrc`), `ui.bcRegion` wbo / de / uk.
+- `srcWindow(win)` feeds `metaFor()`. `bcAsW()` turns BeyCrate into the BEYWATCH window shape. `mixW()` averages share and 1st rate, takes max counts (both lean on WBO, never add).
+- Window map: 30d→1m, 90d→3m, 6mo→12m, all→all (non-WBO falls back to 12m).
+- BeyCrate tiers are ours, from podium share: X 40%+, S 20%+, A 10%+, B 5%+, under 12 decks untiered.
+- Switches: Meta tab and Settings → Meta source. Part dialog has a "BeyCrate podiums" block for blades.
+- BeyCrate HTML: rows are `<li data-rank data-rate>` → `details.row[data-slug]`; Astro adds `data-astro-cid-*` attributes, stripped before parsing. Under 12 decks shows "1st in X of Y". Debug: dispatch the workflow with `debug=true`.
+- Unmatched in TT (2026-12-03): Hasbro-only collabs and blades, plus `knight-shield-2`, `dran-sword-2`, `wizard-arrow-2` (BeyCrate gives no product info; Knight Shield 2 first podium 22 Oct 2026, Hasbro name Helm Knight). Check with `?debug` and `__bv.resolve(slug)`.
 
 ## Catalog notation (data.js)
 - Bey strings: `"Blade|ratchet|bit"`, `"Blade||bit"` (ratchet-integrated), `"@Lock/Main/Assist|r|b"`, `"@Lock/Metal/Over+Assist|r|b"`.
