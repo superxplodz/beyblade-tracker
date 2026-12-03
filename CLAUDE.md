@@ -26,7 +26,7 @@ Read this first. It is the compacted history of the project so a new session can
 
 ## Features added 2026-11-30 (index.html)
 - Purchases: full editor (draft + diff save + undo), seller/platform/shipping, filters, spend per month, missing-price list.
-- Sales: `S.sales` (Sell or trade from a copy or a purchase). Tournament log: `S.results` (Decks tab). Spares and price alerts (`S.target`) on Home.
+- Sales: `S.sales` (Sell or trade from a copy or a purchase). Tournament log UI removed 2026-12-03 on request; `S.results` data is kept in collection.json but unused. Spares and price alerts (`S.target`) on Home.
 - Meta: matchup helper (type triangle + spin + strength, no head-to-head data exists), creator picks parse CX names.
 - Deck sharing: `#deck=<base64url JSON>` links, text, 1080px PNG.
 - Filters: "More filters" on Parts and Sets, saved in localStorage.

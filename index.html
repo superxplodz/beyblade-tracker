@@ -1471,72 +1471,12 @@
       <div class="section-head"><h2>Meta combos you can build</h2><button class="btn btn-sm" data-tab="meta">All combos</button></div>
       ${buildable.length ? `<div class="list">${buildable.map(c => comboRow(c)).join('')}</div>` : '<div class="card empty">None of the top combos fully match your parts yet.</div>'}
       ${near.length ? `<div class="section-head"><h2>One part away</h2></div><div class="list">${near.map(c => comboRow(c)).join('')}</div>` : ''}
-      ${resultsHtml()}
       ${saved.length ? `<div class="section-head"><h2>Saved decks</h2></div><div class="list">${saved.map(x => `<div class="item">
         <div class="main" data-loaddeck="${esc(x.id)}"><div class="name">${esc(x.name)}</div><div class="sub">${x.slots.map(s => esc(slotName(s) || '—')).join(' · ')}</div></div>
         <button class="btn btn-sm btn-danger" data-deldeck="${esc(x.id)}">Delete</button></div>`).join('')}</div>` : ''}
     </div>`;
     $('deckName').oninput = e => d.name = e.target.value;
     $('onlyOwned').onchange = e => { d.onlyOwned = e.target.checked; renderDecks(); };
-  }
-
-  // ---------- Locals tracker: your tournament results and win rate per combo ----------
-  const PLACES = ['1st', '2nd', '3rd', 'Top 4', 'Top 8', 'Top cut', 'No top cut'];
-  const pct = (w, l) => w + l ? Math.round(w / (w + l) * 100) : null;
-  function comboRecords(list) {
-    const by = {};
-    for (const r of list) for (const c of r.combos) { const k = c.name.trim(); if (!k) continue; const x = by[k.toLowerCase()] = by[k.toLowerCase()] || { name: k, w: 0, l: 0, events: 0 }; x.w += c.w; x.l += c.l; x.events++; }
-    return Object.values(by).sort((a, b) => (b.w + b.l) - (a.w + a.l) || b.w - a.w);
-  }
-  function resultsHtml() {
-    const list = (S.results || []).filter(r => r.brand === brand);
-    const W = list.reduce((t, r) => t + r.combos.reduce((s, c) => s + c.w, 0), 0), L = list.reduce((t, r) => t + r.combos.reduce((s, c) => s + c.l, 0), 0);
-    const best = list.map(r => PLACES.indexOf(r.place)).filter(i => i >= 0).sort((a, b) => a - b)[0];
-    const recs = comboRecords(list);
-    return `<div class="section-head" id="results"><h2>My tournament results</h2><button class="btn btn-sm btn-primary" id="resultAdd">+ Log a result</button></div>
-      ${list.length ? `<div class="tiles" style="margin-top:0"><div class="tile"><div class="k">Events</div><div class="v">${list.length}</div></div>
-          <div class="tile"><div class="k">Best finish</div><div class="v" style="font-size:1.3rem">${best != null ? PLACES[best] : '—'}</div></div>
-          <div class="tile"><div class="k">Battles won</div><div class="v" style="font-size:1.3rem">${W}–${L}</div><div class="small muted">${pct(W, L) ?? '—'}% win rate</div></div></div>
-        <h3>Win rate per combo</h3>
-        <div class="list">${recs.map(x => { const p = pct(x.w, x.l); return `<div class="item" style="min-height:52px"><div class="main" style="cursor:default"><div class="name">${esc(x.name)}</div>
-          <div class="sub"><span>${x.w}–${x.l}</span><span>${x.events} event${x.events === 1 ? '' : 's'}</span></div></div>
-          <div class="metric"><b class="num" style="color:${p == null ? 'inherit' : p >= 60 ? 'var(--pos)' : p < 40 ? 'var(--neg)' : 'inherit'}">${p ?? '—'}${p == null ? '' : '%'}</b>wins</div></div>`; }).join('')}</div>
-        <h3>Events</h3>
-        <div class="list">${list.map(r => `<div class="item"><div class="main" data-editresult="${esc(r.id)}"><div class="name">${esc(r.event || 'Tournament')}</div>
-          <div class="sub"><span class="tag">${esc(r.place)}</span><span>${esc(r.date)}</span><span>${r.combos.map(c => `${esc(c.name)} ${c.w}–${c.l}`).join(' · ')}</span></div></div>
-          <button class="btn btn-sm" data-editresult="${esc(r.id)}">Edit</button></div>`).join('')}</div>`
-      : '<div class="card empty">Log your locals here to see which of your combos actually win.</div>'}`;
-  }
-  // Log or edit one event. Combos start from the deck in the builder.
-  function resultDialog(id) {
-    const old = id && S.results.find(r => r.id === id);
-    const combos = old ? old.combos.map(c => ({ ...c })) : (ui.deck?.slots || []).map(s => ({ name: slotName(s), w: 0, l: 0 })).filter(c => c.name);
-    while (combos.length < 3) combos.push({ name: '', w: 0, l: 0 });
-    ui.res = { id: old?.id || null, combos, seen: old?.seen };
-    openDlg(`<div class="dlg-head"><h2>${old ? 'Edit result' : 'Log a result'}</h2><button class="btn icon-btn" data-close aria-label="Close">✕</button></div>
-      <label class="muted small">Event<input class="input" id="resEvent" value="${esc(old?.event || '')}" placeholder="e.g. Cimahi Locals #4"></label>
-      <div class="grid grid-2"><label class="muted small">Date<input class="input" id="resDate" type="date" value="${esc(old?.date || today())}"></label>
-        <label class="muted small">Placing<select class="input" id="resPlace">${PLACES.map(p => `<option ${(old?.place || 'No top cut') === p ? 'selected' : ''}>${p}</option>`).join('')}</select></label></div>
-      <h3>Battles per combo</h3><p class="muted small" style="margin:0">Count each battle (not points) the combo won or lost.</p>
-      <div class="list" id="resCombos"></div>
-      <button class="btn btn-sm" id="resAddCombo">+ Another combo</button>
-      <label class="muted small">Note · optional<input class="input" id="resNote" value="${esc(old?.note || '')}"></label>
-      <div class="row between"><div>${old ? `<button class="btn btn-danger" data-delresult="${esc(old.id)}">Delete</button>` : ''}</div><div class="row" style="gap:8px"><button class="btn" data-close>Cancel</button><button class="btn btn-primary" id="resSave">Save</button></div></div>`);
-    resRefresh();
-  }
-  function resRefresh() {
-    $('resCombos').innerHTML = ui.res.combos.map((c, i) => `<div class="item" style="flex-wrap:wrap;gap:8px"><input class="input" data-resname="${i}" value="${esc(c.name)}" placeholder="Combo, e.g. Wizard Rod 1-60 Hexa" style="flex:1 1 180px">
-      <div class="row" style="gap:6px"><span class="small muted">W</span><div class="stepper big"><button data-resstep="${i}:w:-1" aria-label="One win less">−</button><span>${c.w}</span><button data-resstep="${i}:w:1" aria-label="One win more">+</button></div>
-      <span class="small muted">L</span><div class="stepper big"><button data-resstep="${i}:l:-1" aria-label="One loss less">−</button><span>${c.l}</span><button data-resstep="${i}:l:1" aria-label="One loss more">+</button></div></div></div>`).join('');
-    document.querySelectorAll('[data-resname]').forEach(inp => inp.oninput = () => ui.res.combos[+inp.dataset.resname].name = inp.value);
-  }
-  function resSave() {
-    const combos = ui.res.combos.map(c => ({ name: c.name.trim(), w: c.w, l: c.l })).filter(c => c.name);
-    if (!combos.length) { toast('Name at least one combo'); return; }
-    const r = { id: ui.res.id || 'r' + Date.now().toString(36), brand, event: $('resEvent').value.trim(), date: $('resDate').value || today(), place: $('resPlace').value, combos, ...(ui.res.seen ? { seen: ui.res.seen } : {}), note: $('resNote').value.trim() };
-    const i = S.results.findIndex(x => x.id === r.id); if (i >= 0) S.results[i] = r; else S.results.unshift(r);
-    S.results.sort((a, b) => b.date.localeCompare(a.date));
-    ui.res = null; dlg.close(); save(i >= 0 ? 'Result updated' : 'Result logged');
   }
 
   // ---------- Deck sharing: link (#deck=...), text, and a PNG card ----------
@@ -2270,13 +2210,6 @@
     else if (d.unsale) removeSale(d.unsale);
     else if (d.buyplat !== undefined) { ui.buyPlat = d.buyplat; renderHome(); }
     else if (d.buymonth !== undefined) { ui.buyMonth = ui.buyMonth === d.buymonth ? 'all' : d.buymonth; renderHome(); }
-    else if (t.id === 'resultAdd') resultDialog();
-    else if (d.editresult) resultDialog(d.editresult);
-    else if (d.resstep) { const [i, k, n] = d.resstep.split(':'); const c = ui.res?.combos[+i]; if (c) { c[k] = Math.max(0, c[k] + +n); resRefresh(); } }
-    else if (t.id === 'resAddCombo') { ui.res.combos.push({ name: '', w: 0, l: 0 }); resRefresh(); }
-    else if (t.id === 'resSave') resSave();
-    else if (d.delresult) { const i = S.results.findIndex(r => r.id === d.delresult); if (i < 0) return; const r = S.results[i]; S.results.splice(i, 1); dlg.close(); save('');
-      toast('Result deleted', () => { S.results.splice(i, 0, r); save('Result restored'); }); }
     else if (t.id === 'deckShare') { if (!ui.deck.slots.some(s => slotIds(s).length)) { toast('Add a bey first'); return; } shareDialog(); }
     else if (t.id === 'shareCopy') { try { await navigator.clipboard.writeText(deckLink(ui.deck)); toast('Link copied'); } catch (x) { toast('Copy failed. Select the link below.'); } }
     else if (t.id === 'shareText') { try { await navigator.clipboard.writeText(deckText(ui.deck) + '\n' + deckLink(ui.deck)); toast('Deck copied as text'); } catch (x) { toast('Copy failed'); } }
