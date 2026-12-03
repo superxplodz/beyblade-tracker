@@ -33,15 +33,16 @@ Read this first. It is the compacted history of the project so a new session can
 - No Node/Python on this PC: test by serving with a PowerShell HttpListener and the built-in browser. The built-in browser cannot register service workers.
 
 ## Meta sources (added 2026-12-03)
-- `ui.metaSrc` bw / bc / mix (default mix, localStorage `beyvault-metasrc`), `ui.bcRegion` wbo / de / uk.
+- **Unified since 2026-12-03 evening:** no source or region switches. `ui.metaSrc` is fixed `mix`, `ui.bcRegion` fixed `all`. `bcBlend()` merges the WBO, Germany and UK BeyCrate pages (decks added, share and 1st weighted by decks). `mixW()` then averages that with BEYWATCH. The bw/bc code paths stay for debugging only.
 - `srcWindow(win)` feeds `metaFor()`. `bcAsW()` turns BeyCrate into the BEYWATCH window shape. `mixW()` averages share and 1st rate, takes max counts (both lean on WBO, never add).
 - Window map: 30d→1m, 90d→3m, 6mo→12m, all→all (non-WBO falls back to 12m).
 - BeyCrate tiers are ours, from podium share: X 40%+, S 20%+, A 10%+, B 5%+, under 12 decks untiered.
-- Switches: Meta tab and Settings → Meta source. Part dialog has a "BeyCrate podiums" block for blades.
+- Part dialog has a "BeyCrate podiums" block for blades.
 - Site-wide: everything reads `metaFor()` (tiers, Parts sort/filters, Best deck, deck builder, matchup, gems, part dialog). Counts say "podium decks" in BeyCrate mode (`CUT()`, `CUTS_LONG()`). Loading checks use `metaReady()`, not `META`. Home has "Rising this week" (`moversHtml()`) from BeyCrate's week-on-week move, hidden in BEYWATCH-only mode.
 - Added 2026-12-03 (Home): "Best next buy" (`nextBuys()`: gain in best owned 3-combo deck strength per rupiah, singles and 2-part bundles from the top 40 meta combos), "Meta alerts" (`alertsHtml()`: owned blades whose 30d tier is below their 90d A+ tier, BeyCrate drops of 3+, heating blades you lack that have a price), "Rising now" (`moversHtml()` with `bcHeat()`: BeyCrate 2w share minus 1m share, +3 pts and 5%+). Parts list rows get a "Heating up" tag.
 - `buyPrice(pid)`: cheapest of the loose part and any non-random set containing it.
-- Meta source "My locals" (`local`): `localAsW()` from `S.results` (own combos with W-L, plus `r.seen` = combos seen at top tables, typed in the result dialog). Tiers only after 3 events and 3 sightings. Not part of Combined.
+- "My locals" source was built and then removed on request (he won't log events). `r.seen` is kept on old results but unused. Indonesian locals publish winners, not combos, and Instagram needs a login, so there is no local data source.
+- Other meta sources checked 2026-12-03: the WBO-thread analysis sheet (Ryan Woodman) is CC BY-NC-ND, so no derivative use. albertocabasvidani combo-finder is opinion-weighted. BEYWATCH and BeyCrate both come from the WBO Winners Thread, so adding more WBO-derived sites adds no new data.
 - Price scan priority: Settings or Home → "Scan list", or open `/#scanlist`. `scanList()` = next buys, heating blades, top meta parts you lack, wishlist. **The weekly price scan must open https://beyvault.superxplodz.biz.id/#scanlist first and scan that list before anything else.**
 - BeyCrate HTML: rows are `<li data-rank data-rate>` → `details.row[data-slug]`; Astro adds `data-astro-cid-*` attributes, stripped before parsing. Under 12 decks shows "1st in X of Y". Debug: dispatch the workflow with `debug=true`.
 - Unmatched in TT (2026-12-03): Hasbro-only collabs and blades, plus `knight-shield-2`, `dran-sword-2`, `wizard-arrow-2` (BeyCrate gives no product info; Knight Shield 2 first podium 22 Oct 2026, Hasbro name Helm Knight). Check with `?debug` and `__bv.resolve(slug)`.
