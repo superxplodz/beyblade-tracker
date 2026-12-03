@@ -508,8 +508,8 @@
   const CONS_TIER = { 'S+': 'X', S: 'S', A: 'A', B: 'B' };
   let META = null, BC = null, metaCache = {};
   // ---------- BeyCrate Meta (meta-beycrate.json, refreshed Saturdays by a GitHub Action) ----------
-  const SRC = [['bw', 'BEYWATCH'], ['bc', 'BeyCrate'], ['mix', 'Combined']];
-  const SRC_NAME = { bw: 'BEYWATCH', bc: 'BeyCrate', mix: 'BEYWATCH + BeyCrate' };
+  const SRC = [['bw', 'BEYWATCH'], ['bc', 'BeyCrate'], ['mix', 'Combined'], ['local', 'My locals']];
+  const SRC_NAME = { bw: 'BEYWATCH', bc: 'BeyCrate', mix: 'BEYWATCH + BeyCrate', local: 'your logged locals' };
   const BC_REGIONS = [['wbo', 'WBO'], ['de', 'Germany'], ['uk', 'UK']];
   const BC_WIN = { '30d': '1m', '90d': '3m', '6mo': '12m', all: 'all' };
   const BC_WIN_NAME = { '2w': '2 weeks', '1m': '1 month', '3m': '3 months', '12m': '12 months', all: 'all time' };
@@ -548,10 +548,31 @@
       o.pct = [avg(o.pct?.[0], x.pct[0]), avg(o.pct?.[1], x.pct[1])]; o.cuts = Math.max(o.cuts || 0, x.cuts || 0); }
     return { blades: [...bl.values()], combos: [...co.values()], parts: a.parts, tournaments: a.tournaments, updated: a.updated, src: 'mix', bc: b };
   }
-  const srcWindow = win => ui.metaSrc === 'bc' ? bcAsW(win) : ui.metaSrc === 'mix' ? mixW(win) : META?.windows?.[win];
-  const CUT = () => ui.metaSrc === 'bc' ? 'podium decks' : 'cuts';
-  const CUTS_LONG = () => ui.metaSrc === 'bc' ? 'podium decks' : ui.metaSrc === 'mix' ? 'top cuts / podiums' : 'top cuts';
-  const metaReady = () => ui.metaSrc === 'bw' ? !!META : ui.metaSrc === 'bc' ? !!BC : !!(META || BC);
+  // Your own logged events as a meta source: your combos (with W-L) plus combos you saw at the top tables
+  const WIN_DAYS = { '30d': 30, '90d': 90, '6mo': 183, all: 1e5 };
+  const localSig = () => (S.results || []).map(r => r.id + r.date + r.combos.length + (r.seen || []).length).join();
+  function localAsW(win) {
+    const from = new Date(Date.now() - WIN_DAYS[win] * 864e5).toISOString().slice(0, 10);
+    const evs = (S.results || []).filter(r => r.brand === brand && r.date >= from);
+    const co = new Map(); let total = 0;
+    for (const r of evs) for (const x of [...r.combos.map(c => ({ ...c, mine: 1 })), ...(r.seen || []).map(n => ({ name: n, w: 0, l: 0 }))]) {
+      const c = comboFromName(x.name); if (!c) continue;
+      const slug = c.slug.replace(/^pick-/, 'local-');
+      const o = co.get(slug) || co.set(slug, { slug, name: x.name, parts: c.slots.map(t => t.slug), cuts: 0, w: 0, l: 0, cx: c.cx }).get(slug);
+      o.cuts++; o.w += x.w || 0; o.l += x.l || 0; total++;
+    }
+    const combos = [...co.values()].map(o => ({ ...o, pct: [Math.round(o.cuts / Math.max(total, 1) * 1000) / 10, o.w + o.l ? Math.round(o.w / (o.w + o.l) * 100) : null] }));
+    const bl = new Map();
+    for (const c of combos) { const top = c.parts[c.cx ? 1 : 0]; const b = bl.get(top) || bl.set(top, { blade: top, cuts: 0, w: 0, l: 0, combo: c }).get(top); b.cuts += c.cuts; b.w += c.w; b.l += c.l; }
+    const blades = [...bl.values()].map(b => { const share = Math.round(b.cuts / Math.max(total, 1) * 1000) / 10;
+      return { blade: b.blade, type: '', cuts: b.cuts, winShare: share, firstRate: b.w + b.l ? Math.round(b.w / (b.w + b.l) * 100) : null, combo: b.combo,
+        tier: evs.length < 3 || b.cuts < 3 ? '?' : share >= 30 ? 'S' : share >= 15 ? 'A' : share >= 7 ? 'B' : 'C' }; });
+    return { blades, combos, parts: {}, events: evs.length, tournaments: evs.length, updated: evs[0]?.date || '', src: 'local' };
+  }
+  const srcWindow = win => ui.metaSrc === 'bc' ? bcAsW(win) : ui.metaSrc === 'mix' ? mixW(win) : ui.metaSrc === 'local' ? localAsW(win) : META?.windows?.[win];
+  const CUT = () => ui.metaSrc === 'bc' ? 'podium decks' : ui.metaSrc === 'local' ? 'seen' : 'cuts';
+  const CUTS_LONG = () => ui.metaSrc === 'bc' ? 'podium decks' : ui.metaSrc === 'mix' ? 'top cuts / podiums' : ui.metaSrc === 'local' ? 'sightings at your locals' : 'top cuts';
+  const metaReady = () => ui.metaSrc === 'bw' ? !!META : ui.metaSrc === 'bc' ? !!BC : ui.metaSrc === 'local' ? true : !!(META || BC);
   const normKey = s => String(s).toLowerCase().replace(/\(metal\)/g, '').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').sort().join(' ');
   let idx = null;
   function buildIndex() {
@@ -580,7 +601,7 @@
   }
   const SLOT_OF = { blade: 'blade', rblade: 'blade', main: 'main', metal: 'main', lock: 'lock', over: 'over', assist: 'assist', ratchet: 'ratchet', bit: 'bit', rbit: 'bit' };
   function metaFor(win = ui.win) {
-    const key = brand + win + ui.metaSrc + ui.bcRegion;
+    const key = brand + win + ui.metaSrc + ui.bcRegion + (ui.metaSrc === 'local' ? localSig() : '');
     if (metaCache[key]) return metaCache[key];
     const W = srcWindow(win);
     const out = { stat: {}, combos: [], info: W };
@@ -635,6 +656,14 @@
     const all = [...snap.map(x => x.price), ...mine.map(x => x.price)].filter(Boolean);
     if (!all.length) return null;
     return { low: Math.min(...all), mid: median(all), n: all.length, snap, mine };
+  }
+  // Cheapest known way to get a part: the loose part, or the cheapest set that contains it
+  function buyPrice(pid) {
+    const m = marketOf(pid); let best = m ? { price: m.low, how: 'loose' } : null;
+    const prods = new Set((C.partVariants[pid] || []).filter(v => !v.custom && v.product).map(v => v.product));
+    for (const id of prods) { const pr = productById(id); if (pr?.random) continue; // a random booster does not guarantee the part
+      const pm = pr && marketOf(pr.brand + '|' + pr.code); if (pm && (!best || pm.low < best.price)) best = { price: pm.low, how: pr.code }; }
+    return best;
   }
   const searchName = p => p.kind ? `beyblade x ${p.acc ? '' : (KIND[p.kind] || '').replace(/ \(.*\)/, '').toLowerCase()} ${p.code && ['bit', 'rbit', 'assist', 'over'].includes(p.kind) ? p.name + ' ' + p.code : p.name}`.replace(/\s+/g, ' ') : `beyblade x ${p.code} ${p.name}`;
   const FB_GROUPS = [['BI Marketplace', '948108697372517'], ['BX Indo Community', 'beybladeindonesia'], ['FJBBI', 'Jualbeybladedanbarter']];
@@ -858,7 +887,8 @@
   function useLine(p) {
     const st = pStat(p); if (!st) return '';
     const cuts = st.cuts || st.comboCuts;
-    return `<span>#${st.rank} ${esc((CAT_NAME[catOf(p.kind)] || '').toLowerCase().replace(/s$/, ''))}${cuts ? ` · ${cuts.toLocaleString()} ${CUT()}` : ''}</span>`;
+    const ht = BC && ui.metaSrc !== 'bw' && ui.metaSrc !== 'local' ? bcHeat().get(p.id) : null;
+    return `${ht ? `<span class="tag tag-up">Heating up</span>` : ''}<span>#${st.rank} ${esc((CAT_NAME[catOf(p.kind)] || '').toLowerCase().replace(/s$/, ''))}${cuts ? ` · ${cuts.toLocaleString()} ${CUT()}` : ''}</span>`;
   }
   function partRow(p) {
     const q = qty(p.id);
@@ -879,25 +909,93 @@
     const A = META?.windows?.[ui.win], k = bcKey(ui.win), B = k ? BC.data[ui.bcRegion][k] : null;
     const bw = A ? `BEYWATCH · ${esc(WIN_NAME[ui.win])} · ${A.tournaments?.toLocaleString() || '?'} tournaments · data to ${esc(A.updated || '')}` : '';
     const bc = B ? `<a href="https://meta.beycrate.com" target="_blank" rel="noopener">BeyCrate Meta</a> · ${esc(BC_REGIONS.find(r => r[0] === ui.bcRegion)[1])} · ${esc(BC_WIN_NAME[k])}${B.range ? ' (' + esc(B.range) + ')' : ''} · ${(B.tournaments || 0).toLocaleString()} tournaments, ${(B.decks || 0).toLocaleString()} podium decks` : '';
+    if (ui.metaSrc === 'local') { const L = localAsW(ui.win); return L.events ? `Your logged locals · ${esc(WIN_NAME[ui.win])} · ${L.events} event${L.events === 1 ? '' : 's'}, ${L.combos.length} combos seen. Tiers start after 3 events` : 'No events logged in this window yet. Log your locals in the Decks tab, with the combos you saw at the top tables'; }
     const out = ui.metaSrc === 'bw' ? bw : ui.metaSrc === 'bc' ? bc : [bw, bc].filter(Boolean).join('<br>');
     return out || 'Live meta not loaded yet';
   }
   const srcChips = () => `<div class="row wrap" style="gap:8px"><div class="seg" role="group" aria-label="Meta source">${SRC.map(([k, n]) => `<button data-metasrc="${k}" aria-pressed="${ui.metaSrc === k}">${n}</button>`).join('')}</div>
-    ${ui.metaSrc !== 'bw' ? `<div class="seg" role="group" aria-label="BeyCrate region">${BC_REGIONS.map(([k, n]) => `<button data-bcregion="${k}" aria-pressed="${ui.bcRegion === k}">${n}</button>`).join('')}</div>` : ''}</div>`;
+    ${['bc', 'mix'].includes(ui.metaSrc) ? `<div class="seg" role="group" aria-label="BeyCrate region">${BC_REGIONS.map(([k, n]) => `<button data-bcregion="${k}" aria-pressed="${ui.bcRegion === k}">${n}</button>`).join('')}</div>` : ''}</div>`;
   const chev = '<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 6l6 6-6 6"/></svg>';
 
   // ---------- Tab: collection ----------
+  // #1 Best next buy: parts that raise your best owned deck the most, per rupiah
+  function nextBuys() {
+    const M = metaFor(); if (!M.combos.length) return [];
+    const cands = M.combos.filter(c => c.known).slice(0, 40);
+    const has = (ids, extra) => ids.some(id => qty(id) || extra.has(id));
+    const strength = extra => pickThree(cands.filter(c => c.slots.every(s => has(s.ids, extra)))).reduce((t, c) => t + comboScore(c), 0);
+    const base = strength(new Set());
+    const pickId = ids => ids.map(id => ({ id, b: buyPrice(id) })).sort((a, b) => (a.b?.price ?? 1e12) - (b.b?.price ?? 1e12))[0].id;
+    const bundles = new Map();
+    for (const c of cands) {
+      const miss = c.slots.filter(s => !has(s.ids, new Set())); if (!miss.length || miss.length > 2) continue;
+      const ids = miss.map(s => pickId(s.ids));
+      bundles.set(ids.slice().sort().join(','), ids); ids.forEach(id => bundles.set(id, [id]));
+    }
+    const out = [];
+    for (const ids of bundles.values()) {
+      const extra = new Set(ids), gain = strength(extra) - base; if (gain <= base * .02) continue;
+      const prices = ids.map(buyPrice), price = prices.every(Boolean) ? prices.reduce((t, x) => t + x.price, 0) : null;
+      const unlock = pickThree(cands.filter(c => c.slots.every(s => has(s.ids, extra)))).find(c => c.slots.some(s => s.ids.some(id => extra.has(id))));
+      out.push({ ids, gain, pct: base ? Math.round(gain / base * 100) : 100, price, prices, unlock, value: price ? gain / price : 0 });
+    }
+    // Drop bundles that are only a worse version of a single part already listed
+    const singles = new Map(out.filter(o => o.ids.length === 1).map(o => [o.ids[0], o.gain]));
+    return out.filter(o => o.ids.length === 1 || !o.ids.some(id => (singles.get(id) || 0) >= o.gain))
+      .sort((a, b) => (b.price != null) - (a.price != null) || b.value - a.value || b.gain - a.gain);
+  }
+  function nextBuyHtml() {
+    if (!metaReady()) return '';
+    const list = nextBuys().slice(0, 5); if (!list.length) return '';
+    return `<div class="section-head"><h2>Best next buy</h2><button class="btn btn-sm" id="scanListBtn">Scan list</button></div><div class="list">${list.map(o => {
+      const ps = o.ids.map(part);
+      return `<div class="item">${img(ps[0].img)}<div class="main" data-open="${esc(o.ids[0])}"><div class="name">${ps.map(x => esc(label(x))).join(' + ')}</div>
+        <div class="sub"><span class="tag tag-up">+${o.pct}% deck</span>${o.price != null ? `<span>${rp(o.price)}${o.prices.some(x => x.how !== 'loose') ? ' · via ' + esc(o.prices.map(x => x.how === 'loose' ? 'loose part' : x.how).join(' + ')) : ''}</span>` : '<span>No price yet</span>'}${o.unlock ? `<span>Unlocks ${esc(o.unlock.name)}</span>` : ''}</div></div></div>`; }).join('')}</div>
+      <div class="note">Ranked by how much each buy strengthens the best 3-combo deck you can build, per rupiah. Prices: cheapest listing for the part or a set with it. Meta: ${esc(SRC_NAME[ui.metaSrc])}.</div>`;
+  }
+  // #3 Heating up: BeyCrate 2-week podium share vs the 1-month share
+  function bcHeat(r = ui.bcRegion) {
+    const out = new Map(); const A = BC?.data?.[r]?.['2w'], B = BC?.data?.[r]?.['1m']; if (!A || !B) return out;
+    const floor = Math.min(...B.blades.map(b => b.share ?? 0));
+    for (const b of A.blades) { if (b.share == null || b.share < 5) continue;
+      const o = B.blades.find(x => x.slug === b.slug), d = Math.round((b.share - (o?.share ?? floor)) * 10) / 10;
+      if (d >= 3) resolve(b.slug).forEach(id => out.set(id, { d, s2: b.share, s1: o?.share ?? null, b })); }
+    return out;
+  }
+  // #4 Meta alerts: owned blades losing tier, and climbing blades you lack that have a price
+  function alertsHtml() {
+    if (!metaReady() || ui.metaSrc === 'local') return '';
+    const out = [];
+    const tops = brandParts().filter(p => ['blade', 'rblade', 'main', 'metal'].includes(p.kind));
+    for (const p of tops.filter(p => qty(p.id))) {
+      const a = pStat(p, '30d')?.tier, b = pStat(p, '90d')?.tier;
+      if ((TIERV[b] || 0) >= 4 && (TIERV[a] || 0) < (TIERV[b] || 0)) out.push({ p, s: 2, msg: `Dropping: ${a && a !== '?' ? a : 'untiered'} this month, ${b} over 3 months` });
+    }
+    if (BC && ui.metaSrc !== 'bw') {
+      const k = bcKey('30d'), X = k ? BC.data[ui.bcRegion][k] : null, heat = bcHeat();
+      for (const b of X?.blades || []) { const p = resolve(b.slug).map(part).find(Boolean); if (!p || !qty(p.id)) continue;
+        const n = /^down (\d+)/.exec(b.move || '')?.[1]; if (n >= 3) out.push({ p, s: 1, msg: `Down ${n} on BeyCrate this week, now #${b.rank}` }); }
+      const seen = new Set();
+      for (const [id, h] of heat) { const p = part(id); if (!p || qty(id) || seen.has(id)) continue; seen.add(id); const bp = buyPrice(id);
+        if (bp) out.push({ p, s: 3, msg: `Heating up (+${h.d} pts podium share) and you lack it. From ${rp(bp.price)}${bp.how !== 'loose' ? ' in ' + bp.how : ''}` }); }
+    }
+    if (!out.length) return '';
+    const uniq = []; const ids = new Set(); for (const x of out.sort((a, b) => b.s - a.s)) if (!ids.has(x.p.id)) { ids.add(x.p.id); uniq.push(x); }
+    return `<div class="section-head"><h2>Meta alerts</h2></div><div class="list">${uniq.slice(0, 5).map(x => `<div class="item ${qty(x.p.id) ? 'owned' : ''}">${img(x.p.img)}
+      <div class="main" data-open="${esc(x.p.id)}"><div class="name">${esc(label(x.p))}</div><div class="sub"><span class="tag ${x.s === 3 ? 'tag-up' : ''}">${x.s === 3 ? 'Buy chance' : 'Watch'}</span><span>${esc(x.msg)}</span></div></div></div>`).join('')}</div>`;
+  }
   // Blades climbing BeyCrate's podium ranking this week (its own week-on-week move)
   function moversHtml() {
     if (!BC || ui.metaSrc === 'bw') return '';
     const k = bcKey('30d'), X = k ? BC.data[ui.bcRegion][k] : null; if (!X) return '';
-    const up = X.blades.map(b => ({ b, n: /^up (\d+)/.exec(b.move || '')?.[1], isNew: /^into/.test(b.move || ''), p: resolve(b.slug).map(part).find(Boolean) }))
-      .filter(x => x.p && (x.n || x.isNew)).sort((a, b) => (b.isNew - a.isNew) || (b.n - a.n) || (a.b.rank - b.b.rank)).slice(0, 5);
+    const heat = bcHeat();
+    const up = X.blades.map(b => { const p = resolve(b.slug).map(part).find(Boolean); return { b, n: /^up (\d+)/.exec(b.move || '')?.[1], isNew: /^into/.test(b.move || ''), p, h: p && heat.get(p.id) }; })
+      .filter(x => x.p && (x.n || x.isNew || x.h)).sort((a, b) => (b.h?.d || 0) - (a.h?.d || 0) || (b.isNew - a.isNew) || (b.n - a.n) || (a.b.rank - b.b.rank)).slice(0, 6);
     if (!up.length) return '';
     const region = BC_REGIONS.find(r => r[0] === ui.bcRegion)[1];
-    return `<div class="section-head"><h2>Rising this week</h2></div><div class="list">${up.map(({ b, n, isNew, p }) => `<div class="item ${qty(p.id) ? 'owned' : ''}">${img(p.img)}
-      <div class="main" data-open="${esc(p.id)}"><div class="name">${esc(label(p))}</div><div class="sub"><span class="tag tag-up">${isNew ? 'New in top 20' : '▲ ' + n}</span>${qty(p.id) ? '<span class="tag tag-own">Owned</span>' : ''}<span>#${b.rank} · ${b.share}% of podiums</span></div></div></div>`).join('')}</div>
-      <div class="note">BeyCrate Meta, ${esc(region)}, ${esc(BC_WIN_NAME[k])}. Week-on-week rank change.</div>`;
+    return `<div class="section-head"><h2>Rising now</h2></div><div class="list">${up.map(({ b, n, isNew, p, h }) => `<div class="item ${qty(p.id) ? 'owned' : ''}">${img(p.img)}
+      <div class="main" data-open="${esc(p.id)}"><div class="name">${esc(label(p))}</div><div class="sub">${h ? `<span class="tag tag-up">Heating up +${h.d}</span>` : ''}${isNew ? '<span class="tag tag-up">New in top 20</span>' : n ? `<span class="tag tag-up">▲ ${n}</span>` : ''}${qty(p.id) ? '<span class="tag tag-own">Owned</span>' : '<span class="tag">Missing</span>'}<span>#${b.rank} · ${b.share}% of podiums</span></div></div></div>`).join('')}</div>
+      <div class="note">BeyCrate Meta, ${esc(region)}, ${esc(BC_WIN_NAME[k])}. ▲ = week-on-week rank change. Heating up = 2-week podium share minus 1-month share.</div>`;
   }
   function renderHome() {
     const all = brandParts();
@@ -941,6 +1039,8 @@
           <div class="row" style="gap:0">${slotIds(s).map(id => img(part(id).img, '', 'thumb-sm')).join('')}</div><b style="flex:1;min-width:0">${esc(slotName(s) || '—')}</b>
           ${s.src ? `<span class="tag">${esc(s.src)}</span>` : ''}</div>`).join('') : '<span class="muted">Not enough parts yet.</span>'}
           <div class="note">${deck.note}</div></div>`;
+      h += nextBuyHtml();
+      h += alertsHtml();
       h += moversHtml();
       h += `<div class="section-head"><h2>Completion</h2></div><div class="card stack">${CATS.map(([c, n]) => {
         const t = all.filter(p => catOf(p.kind) === c); if (!t.length) return '';
@@ -1423,6 +1523,8 @@
       <h3>Battles per combo</h3><p class="muted small" style="margin:0">Count each battle (not points) the combo won or lost.</p>
       <div class="list" id="resCombos"></div>
       <button class="btn btn-sm" id="resAddCombo">+ Another combo</button>
+      <label class="muted small">Combos you saw at the top tables · optional, one per line<textarea class="input" id="resSeen" rows="3" placeholder="Shark Scale 3-60 Free Ball&#10;Wizard Rod 1-60 Hexa">${esc((old?.seen || []).join('\n'))}</textarea></label>
+      <p class="muted small" style="margin:0">These feed the "My locals" meta source. Write them like "Blade 3-60 Bit".</p>
       <label class="muted small">Note · optional<input class="input" id="resNote" value="${esc(old?.note || '')}"></label>
       <div class="row between"><div>${old ? `<button class="btn btn-danger" data-delresult="${esc(old.id)}">Delete</button>` : ''}</div><div class="row" style="gap:8px"><button class="btn" data-close>Cancel</button><button class="btn btn-primary" id="resSave">Save</button></div></div>`);
     resRefresh();
@@ -1436,7 +1538,7 @@
   function resSave() {
     const combos = ui.res.combos.map(c => ({ name: c.name.trim(), w: c.w, l: c.l })).filter(c => c.name);
     if (!combos.length) { toast('Name at least one combo'); return; }
-    const r = { id: ui.res.id || 'r' + Date.now().toString(36), brand, event: $('resEvent').value.trim(), date: $('resDate').value || today(), place: $('resPlace').value, combos, note: $('resNote').value.trim() };
+    const r = { id: ui.res.id || 'r' + Date.now().toString(36), brand, event: $('resEvent').value.trim(), date: $('resDate').value || today(), place: $('resPlace').value, combos, seen: ($('resSeen')?.value || '').split('\n').map(x => x.trim()).filter(Boolean), note: $('resNote').value.trim() };
     const i = S.results.findIndex(x => x.id === r.id); if (i >= 0) S.results[i] = r; else S.results.unshift(r);
     S.results.sort((a, b) => b.date.localeCompare(a.date));
     ui.res = null; dlg.close(); save(i >= 0 ? 'Result updated' : 'Result logged');
@@ -1490,7 +1592,7 @@
       tab = 'decks'; render(); toast('Shared deck opened. Tap Save deck to keep it.');
     } catch (e) { toast('That deck link is broken'); }
   }
-  addEventListener('hashchange', () => { if (!$('app').hidden) openSharedDeck(); });
+  addEventListener('hashchange', () => { if (!$('app').hidden) { openSharedDeck(); if (location.hash === '#scanlist') { ui.scanPending = true; render(); } } });
 
   // ---------- Dialogs ----------
   const dlg = $('dlg');
@@ -2009,6 +2111,29 @@
         <input class="input" data-fillprice="${esc(x.id)}" inputmode="numeric" placeholder="e.g. 150k" aria-label="Price for ${esc(buyTitle(x))}"></div>`).join('')}</div>
       <div class="row" style="justify-content:flex-end"><button class="btn btn-primary" id="fillSave">Save prices</button></div>` : '<div class="okbox">Every purchase has a price.</div>'}`);
   }
+  // #5 Price scan priority: missing parts that matter for your deck, best first. Also opened by #scanlist.
+  function scanList() {
+    const out = [], seen = new Set();
+    const add = (id, why) => { const p = part(id); if (!p || qty(id) || seen.has(id)) return; seen.add(id); const bp = buyPrice(id);
+      const sets = [...new Set((C.partVariants[id] || []).filter(v => !v.custom && v.product).map(v => productById(v.product)?.code).filter(Boolean))].slice(0, 4);
+      out.push({ p, why, q: searchName(p), have: bp ? rp(bp.price) : 'no price', sets }); };
+    for (const o of nextBuys()) o.ids.forEach(id => add(id, `Next buy, +${o.pct}% deck`));
+    for (const [id, h] of BC ? bcHeat() : []) add(id, `Heating up +${h.d}`);
+    const M = metaFor();
+    Object.entries(M.stat).filter(([id]) => part(id)?.brand === brand).sort((a, b) => statScore(b[1]) - statScore(a[1])).slice(0, 60)
+      .forEach(([id, st]) => add(id, `Meta #${st.rank}${st.tier && st.tier !== '?' ? ' · tier ' + st.tier : ''}`));
+    brandParts().filter(p => S.wish[p.id]).forEach(p => add(p.id, 'On your wishlist'));
+    return out.slice(0, 40);
+  }
+  function scanListDialog() {
+    const L = scanList();
+    const txt = L.map((x, i) => `${i + 1}. ${label(x.p)} | ${x.why} | now ${x.have} | search: ${x.q}${x.sets.length ? ' | sets: ' + x.sets.join(', ') : ''}`).join('\n');
+    openDlg(`<div class="dlg-head"><h2>Price scan list</h2><button class="btn icon-btn" data-close aria-label="Close">✕</button></div>
+      <p class="muted small" style="margin:0">Missing parts that matter most, best first. The weekly price scan checks these before anything else. Open <b>/#scanlist</b> to get here directly.</p>
+      <button class="btn btn-sm btn-primary" id="scanCopy">Copy list</button>
+      <pre id="scanText" style="white-space:pre-wrap;font-size:13px;margin:0">${esc(txt || 'Nothing missing. Nice.')}</pre>`, 'wide');
+    $('scanCopy').onclick = () => { navigator.clipboard?.writeText(txt).then(() => toast('Scan list copied'), () => toast('Copy failed')); };
+  }
   function settingsDialog() {
     const tok = ghToken();
     const theme = document.documentElement.dataset.theme || 'auto';
@@ -2031,8 +2156,9 @@
           <div class="sub">You own ${S.owned[c.id] || 0}${moveRow(c)}</div></div></div>`).join('')}</div>
         ${sugs.length > 1 ? `<div><button class="btn" data-moveall="1">Move all ${sugs.length} to their best match</button></div>` : ''}`; })()}
       <h3>Meta source</h3>
-      <p class="muted" style="margin:0;font-size:14px">Used for tiers, Best deck, the deck builder and the Meta tab. Combined averages both sites.</p>
+      <p class="muted" style="margin:0;font-size:14px">Used for tiers, Best deck, the deck builder and the Meta tab. Combined averages both sites. My locals uses only events you logged.</p>
       ${srcChips()}
+      <button class="btn btn-sm" id="scanListBtn">Price scan list</button>
       <h3>Phone app &amp; offline</h3>
       <p class="muted" style="margin:0;font-size:14px">Bey Vault works without signal once opened online. Changes are saved on this phone and sync when you are back online.</p>
       <div>${window.__installPrompt ? '<button class="btn" id="installBtn">Install Bey Vault on this phone</button>' : '<span class="muted small">To install: browser menu → “Add to Home screen” / “Install app”.</span>'}</div>
@@ -2051,6 +2177,7 @@
     document.querySelectorAll('nav [data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab));
     for (const t of TABS) $('tab-' + t).hidden = t !== tab;
     ({ home: renderHome, parts: renderParts, sets: renderSets, meta: renderMeta, decks: renderDecks })[tab]();
+    if (ui.scanPending && metaReady() && PRICES) { ui.scanPending = false; scanListDialog(); }
   }
   const go = t => { tab = t; render(); window.scrollTo(0, 0); };
 
@@ -2059,6 +2186,7 @@
     const t = e.target.closest('button, [data-open], [data-loaddeck], [data-gotoset], [data-pickset], [data-editbuy], [data-setprice], [data-lotset], [data-buybey], [data-ebset], [data-ebbey], [data-ebprod], [data-editresult]');
     if (!t) return;
     const d = t.dataset;
+    if (t.id === 'scanListBtn') { scanListDialog(); return; }
     if (ui.eb && dlg.open && ebClick(d)) return;
     if (d.brand) { brand = d.brand; try { localStorage.setItem('beyvault-brand', brand); } catch (x) {} render(); }
     else if (d.tab) { if (dlg.open) dlg.close(); go(d.tab); }
@@ -2251,6 +2379,7 @@
     mergeCustom(); migrate(); idx = null; metaCache = {}; render();
     setSync(ghToken() ? 'Synced to GitHub' : 'Saved on this device');
     openSharedDeck();
+    if (location.hash === '#scanlist') { ui.scanPending = true; render(); }
   }
   $('lockForm').addEventListener('submit', async e => {
     e.preventDefault();
@@ -2322,7 +2451,7 @@
   const netState = () => { const off = !navigator.onLine; document.documentElement.classList.toggle('offline', off); if (off) setSync('Offline · changes saved on this device'); else scheduleSync(); };
   addEventListener('online', netState); addEventListener('offline', netState); if (!navigator.onLine) netState();
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.__installPrompt = e; });
-  if (location.search.includes('debug')) window.__bv = { metaFor, resolve, part, get META() { return META; } };
+  if (location.search.includes('debug')) window.__bv = { metaFor, resolve, nextBuys, bcHeat, localAsW, scanList, part, get META() { return META; } };
 })();
 </script>
 </body>
