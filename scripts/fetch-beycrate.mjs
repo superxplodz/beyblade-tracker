@@ -37,9 +37,9 @@ function parse(html, tag = '') {
   const out = { blades: [] };
   out.updated = (html.match(/Updated\s+([0-9]{1,2}\s+[A-Z][a-z]{2,8}(?:\s+\d{4})?)/) || [])[1] || null;
   const body = text(html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, ''));
-  out.tournaments = num((body.match(/([\d,]+)\s+tournaments/) || [])[1]);
-  out.decks = num((body.match(/([\d,]+)\s+podium decks/) || [])[1]);
-  out.range = (body.match(/(\d{1,2}\s+[A-Z][a-z]{2}(?:\s+\d{4})?\s*[–-]\s*\d{1,2}\s+[A-Z][a-z]{2}(?:\s+\d{4})?)/) || [])[1] || null;
+  // Summary line under the period menu: "<range> · 84 tournaments · 244 podium decks" (all-time has no range)
+  const sum = body.match(/(?:(\d{1,2} [A-Z][a-z]{2}(?: \d{4})? [–-] \d{1,2} [A-Z][a-z]{2}(?: \d{4})?) · )?([\d,]+) tournaments · ([\d,]+) podium decks/);
+  out.range = sum?.[1] || null; out.tournaments = num(sum?.[2]); out.decks = num(sum?.[3]);
   if (process.env.DEBUG) console.log('DEBUG', tag, '\n', body.slice(0, 2500), '\nROW', (html.split('<li data-rank="')[1] || '').slice(0, 3000));
   const rows = html.split('<li data-rank="').slice(1);
   for (const raw of rows) {
@@ -51,6 +51,8 @@ function parse(html, tag = '') {
     const shareTxt = text((row.match(/data-num="share-[^"]*"[^>]*>([\s\S]*?)<\/b>/) || [])[1] || '');
     const decks = num(text((row.match(/class="dk"[^>]*>([\s\S]*?)<\/span>\s*<\/span>|class="dk"[^>]*>([^<]*)/) || [])[1] || (row.match(/class="dk"[^>]*>([^<]*)/) || [])[1] || ''));
     const frM = row.match(/class="fr ([a-z]+)"[^>]*>\s*<span>([\d.]+)%/);
+    const frN = text((row.match(/class="fr[^"]*"[^>]*>([\s\S]*?)<\/span>\s*<\/span>/) || [])[1] || '').match(/1st in (\d+) of (\d+)/);
+    const rate = Number((raw.match(/data-rate="([\d.]+)"/) || [])[1]);
     const move = (row.match(/class="mv [a-z]+" aria-label="([^"]+)"/) || [])[1] || null;
     const combos = [];
     for (const li of (row.match(/<ul class="builds">([\s\S]*?)<\/ul>/) || ['', ''])[1].split('<li').slice(1)) {
@@ -65,7 +67,8 @@ function parse(html, tag = '') {
       slug: s, name, hasbro,
       share: /%/.test(shareTxt) ? num(shareTxt) : null,
       decks: decks || (/%/.test(shareTxt) ? null : num(shareTxt)),
-      first: frM ? Number(frM[2]) : null,
+      first: frM ? Math.round((rate || Number(frM[2])) * 10) / 10 : frN ? Math.round(frN[1] / frN[2] * 1000) / 10 : null,
+      firstOf: frN ? [Number(frN[1]), Number(frN[2])] : null,
       firstVsTypical: frM ? frM[1] : null,
       move, combos,
     });
@@ -79,6 +82,7 @@ let ok = 0, failed = 0;
 for (const region of Object.keys(REGIONS)) {
   data.data[region] = {};
   for (const win of WINDOWS) {
+    if (win === 'all' && region !== 'wbo') continue; // all-time is WBO only
     const u = url(region, win);
     const html = await get(u);
     const p = html ? parse(html, region + ' ' + win) : null;
