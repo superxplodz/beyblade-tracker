@@ -549,6 +549,8 @@
     return { blades: [...bl.values()], combos: [...co.values()], parts: a.parts, tournaments: a.tournaments, updated: a.updated, src: 'mix', bc: b };
   }
   const srcWindow = win => ui.metaSrc === 'bc' ? bcAsW(win) : ui.metaSrc === 'mix' ? mixW(win) : META?.windows?.[win];
+  const CUT = () => ui.metaSrc === 'bc' ? 'podium decks' : 'cuts';
+  const CUTS_LONG = () => ui.metaSrc === 'bc' ? 'podium decks' : ui.metaSrc === 'mix' ? 'top cuts / podiums' : 'top cuts';
   const metaReady = () => ui.metaSrc === 'bw' ? !!META : ui.metaSrc === 'bc' ? !!BC : !!(META || BC);
   const normKey = s => String(s).toLowerCase().replace(/\(metal\)/g, '').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').sort().join(' ');
   let idx = null;
@@ -856,7 +858,7 @@
   function useLine(p) {
     const st = pStat(p); if (!st) return '';
     const cuts = st.cuts || st.comboCuts;
-    return `<span>#${st.rank} ${esc((CAT_NAME[catOf(p.kind)] || '').toLowerCase().replace(/s$/, ''))}${cuts ? ` · ${cuts.toLocaleString()} cuts` : ''}</span>`;
+    return `<span>#${st.rank} ${esc((CAT_NAME[catOf(p.kind)] || '').toLowerCase().replace(/s$/, ''))}${cuts ? ` · ${cuts.toLocaleString()} ${CUT()}` : ''}</span>`;
   }
   function partRow(p) {
     const q = qty(p.id);
@@ -885,6 +887,18 @@
   const chev = '<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 6l6 6-6 6"/></svg>';
 
   // ---------- Tab: collection ----------
+  // Blades climbing BeyCrate's podium ranking this week (its own week-on-week move)
+  function moversHtml() {
+    if (!BC || ui.metaSrc === 'bw') return '';
+    const k = bcKey('30d'), X = k ? BC.data[ui.bcRegion][k] : null; if (!X) return '';
+    const up = X.blades.map(b => ({ b, n: /^up (\d+)/.exec(b.move || '')?.[1], isNew: /^into/.test(b.move || ''), p: resolve(b.slug).map(part).find(Boolean) }))
+      .filter(x => x.p && (x.n || x.isNew)).sort((a, b) => (b.isNew - a.isNew) || (b.n - a.n) || (a.b.rank - b.b.rank)).slice(0, 5);
+    if (!up.length) return '';
+    const region = BC_REGIONS.find(r => r[0] === ui.bcRegion)[1];
+    return `<div class="section-head"><h2>Rising this week</h2></div><div class="list">${up.map(({ b, n, isNew, p }) => `<div class="item ${qty(p.id) ? 'owned' : ''}">${img(p.img)}
+      <div class="main" data-open="${esc(p.id)}"><div class="name">${esc(label(p))}</div><div class="sub"><span class="tag tag-up">${isNew ? 'New in top 20' : '▲ ' + n}</span>${qty(p.id) ? '<span class="tag tag-own">Owned</span>' : ''}<span>#${b.rank} · ${b.share}% of podiums</span></div></div></div>`).join('')}</div>
+      <div class="note">BeyCrate Meta, ${esc(region)}, ${esc(BC_WIN_NAME[k])}. Week-on-week rank change.</div>`;
+  }
   function renderHome() {
     const all = brandParts();
     const owned = sortParts(all.filter(p => qty(p.id)));
@@ -927,6 +941,7 @@
           <div class="row" style="gap:0">${slotIds(s).map(id => img(part(id).img, '', 'thumb-sm')).join('')}</div><b style="flex:1;min-width:0">${esc(slotName(s) || '—')}</b>
           ${s.src ? `<span class="tag">${esc(s.src)}</span>` : ''}</div>`).join('') : '<span class="muted">Not enough parts yet.</span>'}
           <div class="note">${deck.note}</div></div>`;
+      h += moversHtml();
       h += `<div class="section-head"><h2>Completion</h2></div><div class="card stack">${CATS.map(([c, n]) => {
         const t = all.filter(p => catOf(p.kind) === c); if (!t.length) return '';
         const hv = t.filter(p => qty(p.id)).length; const pct = Math.round(hv / t.length * 100);
@@ -1117,7 +1132,7 @@
   function comboRow(c, i, opts = {}) {
     const miss = comboMissing(c);
     const status = !c.known ? '<span class="tag">part not in catalog</span>' : miss.length ? `<span class="tag tag-miss">Need ${miss.length}</span>` : '<span class="tag tag-own">✓ Can build</span>';
-    const stats = [c.cuts ? `<b class="num" style="color:var(--text)">${c.cuts.toLocaleString()}</b> cuts` : '', c.first != null ? `<b class="num" style="color:var(--text)">${c.first}%</b> 1st` : ''].filter(Boolean).join(' · ');
+    const stats = [c.cuts ? `<b class="num" style="color:var(--text)">${c.cuts.toLocaleString()}</b> ${CUT()}` : '', c.first != null ? `<b class="num" style="color:var(--text)">${c.first}%</b> 1st` : ''].filter(Boolean).join(' · ');
     return `<div class="combo">
       ${i != null ? `<span class="rank">${i + 1}</span>` : ''}
       <div style="flex:1;min-width:0">
@@ -1161,9 +1176,9 @@
         ${list.length ? `<div class="list">${list.map(p => { const st = pStat(p); const cuts = st.cuts || st.comboCuts;
           return `<div class="item ${qty(p.id) ? 'owned' : ''}"><span class="rank">${st.rank}</span>${img(p.img)}
             <div class="main" data-open="${esc(p.id)}"><div class="name">${esc(label(p))}</div><div class="sub">${tierBadge(st.tier && st.tier !== '?' ? st.tier : '')}${typeTag(p.type || st.type)}${qty(p.id) ? '<span class="tag tag-own">Owned</span>' : ''}</div></div>
-            ${cuts ? `<div class="metric"><b class="num">${cuts.toLocaleString()}</b>cuts</div>` : ''}${st.first != null ? `<div class="metric"><b class="num">${st.first}%</b>1st</div>` : ''}</div>`; }).join('')}</div>`
+            ${cuts ? `<div class="metric"><b class="num">${cuts.toLocaleString()}</b>${ui.metaSrc === 'bc' ? 'decks' : 'cuts'}</div>` : ''}${st.first != null ? `<div class="metric"><b class="num">${st.first}%</b>1st</div>` : ''}</div>`; }).join('')}</div>`
           : '<div class="card empty">No tournament data for this part type in this window.</div>'}
-        <div class="note">Cuts = times the part appeared in a reported top-cut deck. 1st = how often those decks won. ${ui.metaSrc === 'bw' ? 'Tiers need 60+ cuts on BEYWATCH.' : ui.metaSrc === 'bc' ? 'BeyCrate counts podium (top 3) decks. Its tiers here come from podium share: X 40%+, S 20%+, A 10%+, B 5%+. Under 12 decks is not tiered.' : 'Combined averages BEYWATCH and BeyCrate share and 1st rate. Counts show the bigger of the two, since both draw on WBO events.'}</div>`;
+        <div class="note">${ui.metaSrc === 'bc' ? 'Decks = podium (top 3) decks that used the part.' : 'Cuts = times the part appeared in a reported top-cut deck.'} 1st = how often those decks won. ${ui.metaSrc === 'bw' ? 'Tiers need 60+ cuts on BEYWATCH.' : ui.metaSrc === 'bc' ? 'BeyCrate counts podium (top 3) decks. Its tiers here come from podium share: X 40%+, S 20%+, A 10%+, B 5%+. Under 12 decks is not tiered.' : 'Combined averages BEYWATCH and BeyCrate share and 1st rate. Counts show the bigger of the two, since both draw on WBO events.'}</div>`;
     } else if (ui.metaView === 'gems') {
       const gems = offMeta();
       body = `<div class="infobox">Combos that win a lot but few people play. Built from ${esc(SRC_NAME[ui.metaSrc])} results: at least 5 top cuts, a 1st place rate of 38% or more, and a blade outside the top tiers. Creator picks that rarely show up in tournaments are added too. Small samples, so test them before locals.</div>
@@ -1196,7 +1211,7 @@
     const spin = comboSpin(c);
     if (spin === 'L' && oppSpin === 'R' && oppType === 'Stamina') { if (cls === 1) cls = 2; m *= 1.25; why.push('Left spin drains right-spin stamina'); }
     if (spin === 'R' && oppSpin === 'L' && c.type === 'Stamina') { m *= .85; why.push('Right-spin stamina vs left spin'); }
-    return { s: cls * 1e6 + comboScore(c) * m, why: why.join(' · ') + (c.cuts ? ` · ${c.cuts} cut${c.cuts === 1 ? '' : 's'}` : '') };
+    return { s: cls * 1e6 + comboScore(c) * m, why: why.join(' · ') + (c.cuts ? ` · ${c.cuts} ${ui.metaSrc === 'bc' ? 'podium deck' + (c.cuts === 1 ? '' : 's') : 'cut' + (c.cuts === 1 ? '' : 's')}` : '') };
   }
   function offMeta() {
     const M = metaFor(), top = metaFor('all');
@@ -1254,7 +1269,7 @@
   }
   // Combo -> deck slot. preferOwned picks the owned copy when a name maps to several parts.
   function comboToSlot(c) {
-    const slot = { mode: c.cx ? 'cx' : 'bx', p: {}, src: c.cuts ? `${c.cuts} cuts` : '' };
+    const slot = { mode: c.cx ? 'cx' : 'bx', p: {}, src: c.cuts ? `${c.cuts} ${CUT()}` : '' };
     for (const s of c.slots) { const id = owns(s.ids) || s.ids[0]; if (!id) continue; const f = SLOT_OF[part(id).kind]; if (f) slot.p[f] = id; }
     return slot;
   }
@@ -1309,7 +1324,7 @@
     const used = new Set();
     three.forEach((c, i) => { d.slots[i] = comboToSlot(c); slotIds(d.slots[i]).forEach(id => used.add(id)); });
     if (fromOwned && three.length < 3) greedyFill(d, used);
-    d.note = !META ? 'Live meta still loading. Using consensus tiers.' : three.length === 3 ? `All three are proven top-cut combos (${esc(WIN_NAME[ui.win])}).`
+    d.note = !metaReady() ? 'Live meta still loading. Using consensus tiers.' : three.length === 3 ? `All three are proven ${ui.metaSrc === 'bc' ? 'podium' : 'top-cut'} combos (${esc(WIN_NAME[ui.win])}, ${esc(SRC_NAME[ui.metaSrc])}).`
       : `${three.length} proven combo${three.length === 1 ? '' : 's'} from your parts. The rest is built from your highest-rated parts.`;
     if (!fromOwned) { const need = [...new Set(d.slots.flatMap(s => slotIds(s)).filter(id => !qty(id)))]; d.need = need; }
     return d;
@@ -1507,7 +1522,7 @@
     const t = partType(p), cat = (CAT_NAME[catOf(p.kind)] || 'parts').toLowerCase();
     const out = [];
     out.push(`${esc(p.name)} is ${t ? `${/^[AEIOU]/.test(t) ? 'an' : 'a'} <b>${esc(t.toLowerCase())}</b>` : 'a'} ${esc(KIND[p.kind].toLowerCase())}${p.weight ? ` weighing ${p.weight} g` : ''}${p.spin === 'L' ? ' that spins left' : ''}.`);
-    if (st) out.push(`Over the last ${esc(WIN_NAME[win].toLowerCase())} it ranks <b>#${st.rank}</b> among ${esc(cat)} with ${(st.cuts || st.comboCuts || 0).toLocaleString()} top cuts${st.first != null ? ` and a ${st.first}% first-place rate` : ''}.`);
+    if (st) out.push(`Over the last ${esc(WIN_NAME[win].toLowerCase())} it ranks <b>#${st.rank}</b> among ${esc(cat)} with ${(st.cuts || st.comboCuts || 0).toLocaleString()} ${CUTS_LONG()}${st.first != null ? ` and a ${st.first}% first-place rate` : ''}.`);
     else out.push(`It has no reported top cuts in the last ${esc(WIN_NAME[win].toLowerCase())}, so it is a casual or niche pick right now.`);
     if (combos[0]) out.push(`Most played as <b>${esc(combos[0].name)}</b>.`);
     if (trend) out.push(trend);
@@ -1555,7 +1570,7 @@
     const keyOf = (c, k) => c.slots.find(s => s.slug.startsWith(k))?.slug;
     const diff = most && combos.find(c => c !== most && c !== high && keyOf(c, 'ratchet-') !== keyOf(most, 'ratchet-') && keyOf(c, 'bit-') !== keyOf(most, 'bit-'));
     const card = (lbl, c, why) => c ? `<div class="tile"><div class="k">${lbl}</div><div style="font-weight:800;margin:2px 0">${esc(c.name)}</div>
-      <div class="small muted">${c.first != null ? `${c.first}% 1st · ` : ''}${c.cuts.toLocaleString()} cuts${why ? ' · ' + why : ''}</div>
+      <div class="small muted">${c.first != null ? `${c.first}% 1st · ` : ''}${c.cuts.toLocaleString()} ${CUT()}${why ? ' · ' + why : ''}</div>
       ${c.known ? `<button class="btn btn-sm" data-usecombo="${esc(c.slug)}" style="margin-top:6px">Use in deck</button>` : ''}</div>` : '';
     // Trend across windows
     const trendRows = WINS.map(([w, n]) => [w, n, metaFor(w).stat[id]]);
@@ -1584,12 +1599,12 @@
       <div class="tiles" style="margin-top:0">
         <div class="tile"><div class="k">1st place rate</div><div class="v">${st?.first != null ? st.first + '%' : '—'}</div></div>
         <div class="tile"><div class="k">${isTop ? 'Win share' : 'Rank'}</div><div class="v">${isTop ? (st?.share != null ? st.share + '%' : '—') : (st ? '#' + st.rank : '—')}</div></div>
-        <div class="tile"><div class="k">Top cuts</div><div class="v">${st ? (st.cuts || st.comboCuts || 0).toLocaleString() : '0'}</div></div>
+        <div class="tile"><div class="k">${ui.metaSrc === 'bc' ? 'Podium decks' : 'Top cuts'}</div><div class="v">${st ? (st.cuts || st.comboCuts || 0).toLocaleString() : '0'}</div></div>
         <div class="tile"><div class="k">Tier</div><div class="v">${st?.tier && st.tier !== '?' ? tierBadge(st.tier) : '<span class="muted" style="font-size:1rem">not tiered</span>'}</div></div>
       </div>
-      ${META ? `<div class="card stack" style="padding:12px;gap:6px">${trendRows.map(([w, n, s]) => { const c = s ? (s.cuts || s.comboCuts || 0) : 0;
+      ${metaReady() ? `<div class="card stack" style="padding:12px;gap:6px">${trendRows.map(([w, n, s]) => { const c = s ? (s.cuts || s.comboCuts || 0) : 0;
         return `<div class="trend"><span>${n}</span><div class="bar"><i style="width:${c / maxTrendCuts * 100}%"></i></div><span class="num">${s ? `#${s.rank}` : '—'}</span><span class="num muted">${c.toLocaleString()}</span></div>`; }).join('')}
-        <div class="note">Bar = top cuts. # = rank among ${esc((CAT_NAME[cat] || 'parts').toLowerCase())}.</div></div>` : ''}
+        <div class="note">Bar = ${CUTS_LONG()}. # = rank among ${esc((CAT_NAME[cat] || 'parts').toLowerCase())}.</div></div>` : ''}
       ${most ? `<h3>Recommended builds</h3><div class="grid grid-3">${card('Most played', most, '')}${card('Highest 1st rate', high, '')}${card('Different parts', diff, 'if you lack the usual ratchet / bit')}</div>` : ''}
       ${combos.length ? `<h3>Best combos</h3><div class="list">${combos.slice(0, 8).map(c => comboRow(c)).join('')}</div>` : ''}
       ${combos.length ? `<div class="grid grid-2">${pairCats.map(([ttl, cs]) => pairTable(ttl, pairStats(combos, cs, id))).join('')}</div>` : ''}

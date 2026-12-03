@@ -38,6 +38,7 @@ Read this first. It is the compacted history of the project so a new session can
 - Window map: 30d→1m, 90d→3m, 6mo→12m, all→all (non-WBO falls back to 12m).
 - BeyCrate tiers are ours, from podium share: X 40%+, S 20%+, A 10%+, B 5%+, under 12 decks untiered.
 - Switches: Meta tab and Settings → Meta source. Part dialog has a "BeyCrate podiums" block for blades.
+- Site-wide: everything reads `metaFor()` (tiers, Parts sort/filters, Best deck, deck builder, matchup, gems, part dialog). Counts say "podium decks" in BeyCrate mode (`CUT()`, `CUTS_LONG()`). Loading checks use `metaReady()`, not `META`. Home has "Rising this week" (`moversHtml()`) from BeyCrate's week-on-week move, hidden in BEYWATCH-only mode.
 - BeyCrate HTML: rows are `<li data-rank data-rate>` → `details.row[data-slug]`; Astro adds `data-astro-cid-*` attributes, stripped before parsing. Under 12 decks shows "1st in X of Y". Debug: dispatch the workflow with `debug=true`.
 - Unmatched in TT (2026-12-03): Hasbro-only collabs and blades, plus `knight-shield-2`, `dran-sword-2`, `wizard-arrow-2` (BeyCrate gives no product info; Knight Shield 2 first podium 22 Oct 2026, Hasbro name Helm Knight). Check with `?debug` and `__bv.resolve(slug)`.
 
