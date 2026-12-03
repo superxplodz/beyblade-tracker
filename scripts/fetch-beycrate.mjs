@@ -51,7 +51,7 @@ function parse(html, tag = '') {
     const shareTxt = text((row.match(/data-num="share-[^"]*"[^>]*>([\s\S]*?)<\/b>/) || [])[1] || '');
     const decks = num(text((row.match(/class="dk"[^>]*>([\s\S]*?)<\/span>\s*<\/span>|class="dk"[^>]*>([^<]*)/) || [])[1] || (row.match(/class="dk"[^>]*>([^<]*)/) || [])[1] || ''));
     const frM = row.match(/class="fr ([a-z]+)"[^>]*>\s*<span>([\d.]+)%/);
-    const frN = text((row.match(/class="fr[^"]*"[^>]*>([\s\S]*?)<\/span>\s*<\/span>/) || [])[1] || '').match(/1st in (\d+) of (\d+)/);
+    const frN = text((row.match(/class="fr [a-z]+"[^>]*>([\s\S]*?)<\/span>\s*<\/span>/) || [])[1] || '').match(/1st in (\d+) of (\d+)/);
     const rate = Number((raw.match(/data-rate="([\d.]+)"/) || [])[1]);
     const move = (row.match(/class="mv [a-z]+" aria-label="([^"]+)"/) || [])[1] || null;
     const combos = [];
