@@ -47,6 +47,14 @@ Read this first. It is the compacted history of the project so a new session can
 - BeyCrate HTML: rows are `<li data-rank data-rate>` → `details.row[data-slug]`; Astro adds `data-astro-cid-*` attributes, stripped before parsing. Under 12 decks shows "1st in X of Y". Debug: dispatch the workflow with `debug=true`.
 - Unmatched in TT (2026-12-03): Hasbro-only collabs and blades, plus `knight-shield-2`, `dran-sword-2`, `wizard-arrow-2` (BeyCrate gives no product info; Knight Shield 2 first podium 22 Oct 2026, Hasbro name Helm Knight). Check with `?debug` and `__bv.resolve(slug)`.
 
+## UI cleanup (2026-12-03 evening)
+- Parts: search, category chips, then a toolbar of 3 selects (Show, Type, Sort) stored in `ui.pf.show/type/sort` (localStorage `beyvault-pf`), then a "Filters" panel. `toolSelect()` builds toolbar selects; toolbar changes don't pop the panel open; "Clear filters" keeps show/type/sort.
+- `PART_SORTS` (16): meta, heat, cuts, first (10+ cuts only), value (cuts per Rp), price lo/hi, A–Z, kind+name, newest (latest set position via `partNewness`), weight heavy/light, atk/def/sta stats, most owned.
+- `PART_FILTERS` adds Trend (heating up / used in tournaments). Spin and weight filters only show for All or Blades (`BLADE_ONLY`).
+- Sets: same toolbar (Show: all/bought/want, Sort). `SET_SORTS` adds price high-low, "most new parts for you", "most meta parts". 2-column cards under 560px.
+- Home hero: 3 count tiles in one row, money tiles full width on mobile (`.hero-tiles`). Item and combo names wrap to 2 lines; combo codes use non-breaking hyphens (`nb()`).
+- Removed dead code: `seal`, `pendingEnc`, `ACC_CATS`, `SRC`. Old `ui.partsShow/partsType` chip handlers remain but are unused.
+
 ## Catalog notation (data.js)
 - Bey strings: `"Blade|ratchet|bit"`, `"Blade||bit"` (ratchet-integrated), `"@Lock/Main/Assist|r|b"`, `"@Lock/Metal/Over+Assist|r|b"`.
 - Extras: `'lock:X','main:X','metal:X','over:X','assist:X','blade:X','ratchet:1-70','bit:K','acc:Name'`.

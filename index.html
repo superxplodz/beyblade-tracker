@@ -123,7 +123,7 @@
   .grid { display: grid; gap: var(--s-3); }
   @media (min-width: 640px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
   @media (min-width: 900px) { .grid-3 { grid-template-columns: repeat(3, 1fr); } .grid-4 { grid-template-columns: repeat(4, 1fr); } }
-  .sets-grid { display: grid; gap: var(--s-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
+  .sets-grid { display: grid; gap: var(--s-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); }
   h2 { font-size: var(--fs-lg); margin: 0; letter-spacing: -.01em; }
   h3 { font-size: var(--fs-xs); margin: 0; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; font-weight: 800; }
   .section-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); margin: var(--s-5) 0 var(--s-2); }
@@ -141,14 +141,17 @@
   @media (min-width: 720px) { .tiles { grid-template-columns: repeat(4, 1fr); } }
   .tile { background: var(--surface-2); border-radius: var(--r-md); padding: var(--s-3); }
   .tile .k { font-size: var(--fs-xs); color: var(--muted); font-weight: 600; }
-  .tile .v { font-size: var(--fs-xl); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.15; }
+  .tile .v { font-size: clamp(1rem, 4.4vw, var(--fs-xl)); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tile { min-width: 0; }
+  .hero-tiles { grid-template-columns: repeat(6, 1fr); } .hero-tiles .tile { grid-column: span 2; } .hero-tiles .money { grid-column: span 3; }
+  @media (max-width: 560px) { .hero-tiles .money { grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; column-gap: 8px; } .hero-tiles .money .small { width: 100%; } }
 
   /* Part rows */
   .list { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden; }
   .item { display: flex; align-items: center; gap: var(--s-3); padding: 10px var(--s-3); border-top: 1px solid var(--border); min-height: 64px; }
   .item:first-child { border-top: 0; }
   .item .main { flex: 1; min-width: 0; cursor: pointer; }
-  .item .name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .item .name { font-weight: 700; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.25; }
   .item .sub { font-size: var(--fs-xs); color: var(--muted); display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 2px; }
   .item.owned .thumb { box-shadow: 0 0 0 2px var(--pos); }
   .tag { font-size: 11px; padding: 1px 8px; border-radius: var(--r-pill); background: var(--surface-2); color: var(--muted); font-weight: 700; white-space: nowrap; }
@@ -218,7 +221,8 @@
   .combo .parts > * { margin-left: -8px; border: 2px solid var(--surface); }
   .combo .parts > *:first-child { margin-left: 0; }
   .combo .parts .miss { opacity: .35; filter: grayscale(1); }
-  .cname { font-weight: 800; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cname { font-weight: 800; min-width: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.25; }
+  @media (max-width: 480px) { .combo .parts .thumb-sm { width: 26px; height: 26px; } .combo .parts > * { margin-left: -10px; } .combo { gap: var(--s-2); } }
   img.thumb, img.thumb-sm, img.bigimg { color: transparent; font-size: 0; }
   .rank { width: 26px; flex: none; text-align: center; font-weight: 900; font-style: italic; color: var(--subtle); }
   .num { font-variant-numeric: tabular-nums; }
@@ -257,6 +261,11 @@
   .fillrow { flex-wrap: wrap; }
   .sellbtn { min-height: 32px; margin-left: 4px; }
   .filters { padding: 10px 12px; } .filters summary { cursor: pointer; list-style: none; min-height: 32px; }
+  .toolbar { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 8px; }
+  @media (max-width: 420px) { .toolbar { grid-template-columns: 1fr 1fr; } .toolbar .tool:last-child { grid-column: 1 / -1; } }
+  .toolbar-2 { grid-template-columns: 1fr 1fr !important; } .toolbar-2 .tool:last-child { grid-column: auto !important; }
+  .tool { display: flex; flex-direction: column; gap: 2px; min-width: 0; } .tool > span { font-size: var(--fs-xs); font-weight: 700; color: var(--muted); }
+  .tool select { min-height: 40px; padding-top: 6px; padding-bottom: 6px; }
   .filter-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 8px; }
   .nudge-soft { border-color: var(--border); }
   .spare { flex-wrap: wrap; } .spare-r { display: flex; align-items: center; gap: 8px; margin-left: auto; } .spare-r .btn { min-height: 40px; } .fillrow .input { flex: 1 1 130px; max-width: 180px; }
@@ -295,6 +304,9 @@
   footer { color: var(--subtle); font-size: var(--fs-xs); padding: var(--s-5) 0 calc(var(--nav-h) + 24px); border-top: 1px solid var(--border); }
   @media (min-width: 900px) { footer { padding-bottom: var(--s-5); } }
   footer a { color: var(--muted); }
+  @media (max-width: 560px) { .sets-grid { grid-template-columns: 1fr 1fr; gap: var(--s-2); } .box-body { padding: 8px 10px 10px; gap: 6px; } .box-body .beys { font-size: 12px; } .box-body .muted.small.buylbl { display: none; } .box-band .kind { font-size: 9px; } .box-title { font-size: 12px; } .box-x { font-size: 28px; } .box-owned { top: 40px; right: 12px; } }
+  /* set price button wraps on 2-col cards */
+  @media (max-width: 560px) { .box-body .btn-sm { font-size: 12px; padding: 4px 8px; } .box-body .stepper button { width: 30px; } }
 </style>
 </head>
 <body>
@@ -392,7 +404,6 @@
   const KIND_ORDER = ['blade', 'rblade', 'lock', 'main', 'metal', 'over', 'assist', 'ratchet', 'rbit', 'bit', 'launcher', 'stadium', 'gear'];
   // Same split as BEYWATCH: each CX piece is its own category
   const CATS = [['blade', 'Blades'], ['lock', 'Lock chips'], ['main', 'Main blades'], ['metal', 'Metal blades'], ['over', 'Over blades'], ['assist', 'Assist blades'], ['ratchet', 'Ratchets'], ['bit', 'Bits'], ['launcher', 'Launchers'], ['stadium', 'Stadiums'], ['gear', 'Other gear']];
-  const ACC_CATS = ['launcher', 'stadium', 'gear'];
   const CAT_NAME = Object.fromEntries(CATS);
   const catOf = k => k === 'rblade' ? 'blade' : k === 'rbit' ? 'bit' : k;
   const TABS = ['home', 'parts', 'sets', 'meta', 'decks'];
@@ -403,7 +414,7 @@
   let brand = 'tt', tab = 'home';
   const ui = { partsQ: '', partsCat: 'all', partsShow: 'all', partsSort: 'meta', partsType: 'any', ovWin: null, setsQ: '', setsLine: 'all', setsShow: 'all',
     metaCat: 'blade', metaView: 'combos', comboFilter: 'all', deck: null, win: '30d' };
-  try { brand = localStorage.getItem('beyvault-brand') || 'tt'; ui.win = localStorage.getItem('beyvault-win') || '30d'; ui.metaSrcOld = localStorage.getItem('beyvault-metasrc') || 'mix'; ui.bcRegion = localStorage.getItem('beyvault-bcregion') || 'wbo'; } catch (e) {}
+  try { brand = localStorage.getItem('beyvault-brand') || 'tt'; ui.win = localStorage.getItem('beyvault-win') || '30d'; ui.bcRegion = localStorage.getItem('beyvault-bcregion') || 'wbo'; } catch (e) {}
   ui.metaSrc = 'mix'; ui.bcRegion = 'all'; // one unified meta: BEYWATCH + BeyCrate (all regions)
 
   function mergeCustom() {
@@ -508,7 +519,6 @@
   const CONS_TIER = { 'S+': 'X', S: 'S', A: 'A', B: 'B' };
   let META = null, BC = null, metaCache = {};
   // ---------- BeyCrate Meta (meta-beycrate.json, refreshed Saturdays by a GitHub Action) ----------
-  const SRC = [['bw', 'BEYWATCH'], ['bc', 'BeyCrate'], ['mix', 'Combined']];
   const SRC_NAME = { bw: 'BEYWATCH', bc: 'BeyCrate', mix: 'BEYWATCH + BeyCrate' };
   const BC_REGIONS = [['wbo', 'WBO'], ['de', 'Germany'], ['uk', 'UK']];
   const BC_WIN = { '30d': '1m', '90d': '3m', '6mo': '12m', all: 'all' };
@@ -711,11 +721,6 @@
     const fullSalt = new Uint8Array([...te.encode(user.trim().toLowerCase() + '|'), ...salt]);
     return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: fullSalt, iterations: ITER, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']);
   }
-  async function seal(data) {
-    const iv = crypto.getRandomValues(new Uint8Array(12));
-    const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, cryptoKey, te.encode(JSON.stringify(data)));
-    return { v: 1, kdf: 'PBKDF2-SHA256', iter: ITER, salt: toB64(envSalt), iv: toB64(iv), ct: toB64(ct), updatedAt: data.updatedAt || 0 };
-  }
   async function open(env, key) {
     const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(env.iv) }, key, fromB64(env.ct));
     return JSON.parse(td.decode(pt));
@@ -732,7 +737,6 @@
     if (!rec || rec.salt !== env.salt) return null;
     return crypto.subtle.importKey('raw', fromB64(rec.key), 'AES-GCM', true, ['encrypt', 'decrypt']);
   }
-  let pendingEnc = Promise.resolve();
   // No sign-in for now: the collection is stored as plain JSON on this device
   function persistLocal() {
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
@@ -899,12 +903,12 @@
   const sortMeta = list => list.sort((a, b) => partScore(b) - partScore(a) || byName(a, b));
   const sortParts = list => list.sort((a, b) => KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind) || byName(a, b));
   const winChips = () => `<div class="seg" role="group" aria-label="Time window">${WINS.map(([k, n]) => `<button data-win="${k}" aria-pressed="${ui.win === k}">${k === 'all' ? 'All' : k}</button>`).join('')}</div>`;
-  const win12 = k => ui.win === 'all' ? ' (Germany and UK: 12 months)' : '';
+  const win12 = k => ui.win === 'all' ? '; Germany and UK 12 months' : '';
   function metaStamp() {
     const A = META?.windows?.[ui.win], k = bcKey(ui.win), B = k ? bcWin(ui.win) : null;
-    const bw = A ? `BEYWATCH · ${esc(WIN_NAME[ui.win])} · ${A.tournaments?.toLocaleString() || '?'} tournaments · data to ${esc(A.updated || '')}` : '';
-    const bc = B ? `<a href="https://meta.beycrate.com" target="_blank" rel="noopener">BeyCrate Meta</a> · USA/Canada, Germany, UK · ${esc(BC_WIN_NAME[k])}${win12(k)} · ${(B.tournaments || 0).toLocaleString()} tournaments, ${(B.decks || 0).toLocaleString()} podium decks` : '';
-    const out = ui.metaSrc === 'bw' ? bw : ui.metaSrc === 'bc' ? bc : [bw, bc].filter(Boolean).join('<br>');
+    const bw = A ? `<b>${esc(WIN_NAME[ui.win])}</b> · BEYWATCH ${A.tournaments?.toLocaleString() || '?'} events, to ${esc(A.updated || '')}` : '';
+    const bc = B ? `<a href="https://meta.beycrate.com" target="_blank" rel="noopener">BeyCrate</a> ${(B.tournaments || 0).toLocaleString()} events, ${(B.decks || 0).toLocaleString()} podiums (USA/Canada, Germany, UK${win12(k)})` : '';
+    const out = ui.metaSrc === 'bw' ? bw : ui.metaSrc === 'bc' ? bc : [bw, bc].filter(Boolean).join(' · ');
     return out || 'Live meta not loaded yet';
   }
 
@@ -1015,15 +1019,15 @@
     let h = `<div class="hero">
       <h2>${owned.length ? 'Your vault' : 'Start your vault'}</h2>
       <div class="muted small">${brandName(brand)} · ${owned.length ? `${pieces} pieces from ${purchases.length} purchase${purchases.length === 1 ? '' : 's'}` : 'Add a set from Sets, or single parts from Parts'}</div>
-      <div class="tiles">
+      <div class="tiles hero-tiles">
         <div class="tile"><div class="k">Unique parts</div><div class="v">${battleOwned.length}</div></div>
-        <div class="tile"><div class="k">Total pieces</div><div class="v">${pieces}</div></div>
-        <div class="tile"><div class="k">Total spent</div><div class="v" style="font-size:${spentAll > 99999999 ? '1.2rem' : '1.45rem'}">${spentAll ? rp(spentAll) : '—'}</div>
-          ${noPrice.length ? `<div class="small muted">(${noPrice.length} without price)</div>` : ''}</div>
-        <div class="tile"><div class="k">Market value</div><div class="v" style="font-size:${worth > 99999999 ? '1.2rem' : '1.45rem'}">${worth ? '~' + rp(worth) : '—'}</div>
+        <div class="tile"><div class="k">Pieces</div><div class="v">${pieces}</div></div>
+        <div class="tile"><div class="k">A-tier+</div><div class="v">${metaOwned}</div></div>
+        <div class="tile money"><div class="k">Total spent</div><div class="v">${spentAll ? rp(spentAll) : '—'}</div>
+          ${noPrice.length ? `<div class="small muted">${noPrice.length} without price</div>` : ''}</div>
+        <div class="tile money"><div class="k">Market value</div><div class="v">${worth ? '~' + rp(worth) : '—'}</div>
           <div class="small muted">${owned.length ? `${priced} of ${owned.length} parts priced` : 'Nothing owned yet'}</div></div>
-        ${sales.length ? `<div class="tile"><div class="k">Net spent</div><div class="v" style="font-size:1.45rem">${rp(spentAll - soldAll)}</div><div class="small muted">Sold ${rp(soldAll)}</div></div>` : ''}
-        <div class="tile"><div class="k">A-tier or better</div><div class="v">${metaOwned}</div></div>
+        ${sales.length ? `<div class="tile money"><div class="k">Net spent</div><div class="v">${rp(spentAll - soldAll)}</div><div class="small muted">Sold ${rp(soldAll)}</div></div>` : ''}
       </div></div>`;
     const alerts = priceAlerts(), dealN = alerts.filter(r => r.hit).length, wishN = all.filter(p => S.wish[p.id] && !S.target?.[p.id]).length;
     if (alerts.length || wishN) h += `<button class="card nudge ${dealN ? '' : 'nudge-soft'}" data-alerts="1"><span><b>${dealN ? `🔔 ${dealN} price alert${dealN === 1 ? '' : 's'}` : 'Price alerts'}</b><br><span class="muted small">${dealN ? 'At or under your target price' : `Watching ${alerts.length}${wishN ? ` · ${wishN} wishlist part${wishN === 1 ? '' : 's'} without a target` : ''}`}</span></span><span aria-hidden="true">›</span></button>`;
@@ -1034,7 +1038,7 @@
     if (owned.length) {
       h += `<div class="section-head"><h2>Best deck you can build</h2><button class="btn btn-sm" data-tab="decks">Open in Decks</button></div>
         <div class="card stack">${deck.slots.some(s => Object.keys(s.p).length) ? deck.slots.map((s, i) => `<div class="row"><span class="rank">${i + 1}</span>
-          <div class="row" style="gap:0">${slotIds(s).map(id => img(part(id).img, '', 'thumb-sm')).join('')}</div><b style="flex:1;min-width:0">${esc(slotName(s) || '—')}</b>
+          <div class="row" style="gap:0">${slotIds(s).map(id => img(part(id).img, '', 'thumb-sm')).join('')}</div><b style="flex:1;min-width:0">${nb(esc(slotName(s) || '—'))}</b>
           ${s.src ? `<span class="tag">${esc(s.src)}</span>` : ''}</div>`).join('') : '<span class="muted">Not enough parts yet.</span>'}
           <div class="note">${deck.note}</div></div>`;
       h += nextBuyHtml();
@@ -1111,8 +1115,17 @@
     ['weight', 'Weight', [['any', 'Any weight'], ['heavy', 'Heavy blades (38 g+)', p => ['blade', 'rblade'].includes(p.kind) && p.weight >= 38], ['light', 'Light blades (under 34 g)', p => ['blade', 'rblade'].includes(p.kind) && p.weight && p.weight < 34]]],
     ['release', 'Release', [['any', 'Out or upcoming'], ['out', 'Out now', p => !p.upcoming], ['soon', 'Upcoming', p => !!p.upcoming], ['limited', 'Only in limited sets', p => (p.products || []).length && (p.products || []).every(id => productById(id)?.limited)]]],
     ['have', 'Copies', [['any', 'Any count'], ['spare', 'Spares (2+)', p => qty(p.id) >= 2], ['one', 'Exactly 1', p => qty(p.id) === 1]]],
+    ['trend', 'Trend', [['any', 'Any trend'], ['heat', 'Heating up on BeyCrate', p => !!bcHeat().get(p.id)], ['used', 'Used in tournaments', p => !!pStat(p)?.cuts || !!pStat(p)?.comboCuts]]],
   ];
-  const PART_SORTS = [['meta', 'Meta rank'], ['name', 'Type & name'], ['price', 'Price: low to high'], ['pricehi', 'Price: high to low'], ['weight', 'Weight: heavy first'], ['owned', 'Most owned']];
+  const BLADE_ONLY = new Set(['spin', 'weight']);
+  const PART_SORTS = [['meta', 'Meta rank'], ['heat', 'Heating up'], ['cuts', 'Most top cuts'], ['first', 'Best 1st-place rate (10+ cuts)'], ['value', 'Best value (meta per Rp)'],
+    ['price', 'Price: low to high'], ['pricehi', 'Price: high to low'], ['az', 'Name A–Z'], ['name', 'Kind, then name'], ['newest', 'Newest release'],
+    ['weight', 'Weight: heavy first'], ['weightlo', 'Weight: light first'], ['atk', 'Attack stat'], ['def', 'Defense stat'], ['sta', 'Stamina stat'], ['owned', 'Most owned']];
+  const PART_SHOWS = [['all', 'Everything'], ['owned', 'Owned'], ['missing', 'Missing'], ['meta', 'Meta (A or better)'], ['wish', 'Wishlist'], ['spares', 'Spares (2+)']];
+  const PART_TYPES = [['any', 'Any type'], ['Attack', 'Attack'], ['Defense', 'Defense'], ['Stamina', 'Stamina'], ['Balance', 'Balance']];
+  // Newest = latest catalogue position of any set that contains the part
+  let prodPos = null;
+  const partNewness = p => { prodPos ??= new Map(C.products.map((x, i) => [x.id, i])); return Math.max(-1, ...(C.partVariants[p.id] || []).map(v => prodPos.get(v.product) ?? -1)); };
   const setOwnedShare = p => { const ids = [...new Set([...p.beys.flatMap(b => b.parts), ...p.extra])]; return ids.length ? ids.filter(id => qty(id)).length / ids.length : 0; };
   const SET_FILTERS = [
     ['kind', 'Kind', [['any', 'Any kind'], ...['Starter', 'Booster', 'Random booster', 'Deck set', 'Set', 'Accessory', 'Collab', 'Release'].map(k => [k, k, p => setKind(p) === k])]],
@@ -1120,21 +1133,32 @@
     ['release', 'Release', [['any', 'Out or upcoming'], ['out', 'Out now', p => !p.upcoming], ['soon', 'Upcoming', p => !!p.upcoming]]],
     ['price', 'Price', [['any', 'Any price'], ['has', 'Has a price', p => midPrice(p.brand + '|' + p.code) != null], ['300', 'Under Rp300k', p => (midPrice(p.brand + '|' + p.code) ?? Infinity) < 300000], ['500', 'Under Rp500k', p => (midPrice(p.brand + '|' + p.code) ?? Infinity) < 500000]]],
   ];
-  const SET_SORTS = [['code', 'Catalogue order'], ['newest', 'Newest code first'], ['price', 'Price: low to high'], ['owned', 'Most of it owned']];
+  const SET_SORTS = [['code', 'Catalogue order'], ['newest', 'Newest first'], ['price', 'Price: low to high'], ['pricehi', 'Price: high to low'], ['owned', 'Most of it owned'], ['need', 'Most new parts for you'], ['meta', 'Most meta parts']];
   ui.pf = ui.pf || {}; ui.sf = ui.sf || {};
   try { Object.assign(ui.pf, JSON.parse(localStorage.getItem('beyvault-pf') || '{}')); Object.assign(ui.sf, JSON.parse(localStorage.getItem('beyvault-sf') || '{}')); } catch (e) {}
   const applyFilters = (list, defs, state) => defs.reduce((l, [k, , opts]) => { const o = opts.find(([v]) => v === state[k]); return o && o[2] ? l.filter(o[2]) : l; }, list);
   const activeCount = (defs, state) => defs.filter(([k, , opts]) => state[k] && state[k] !== opts[0][0]).length;
   // A compact panel of selects; data-fgroup says which state object ('pf' or 'sf') the select writes to
+  // Compact labelled select for a toolbar (writes ui[group][key] through the shared data-fgroup handler)
+  const toolSelect = (group, key, lbl, opts, val) => `<label class="tool"><span>${lbl}</span><select class="input" data-fgroup="${group}" data-fkey="${key}" aria-label="${lbl}">${opts.map(([v, l]) => `<option value="${v}" ${val === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`;
   function filterPanel(group, defs, state, sorts, sortKey) {
     const n = activeCount(defs, state);
-    return `<details class="card filters" ${ui[group + 'Open'] ? 'open' : ''} data-fpanel="${group}"><summary class="row between"><b>More filters${n ? ` <span class="tag tag-up">${n} on</span>` : ''}</b>${chev}</summary>
+    return `<details class="card filters" ${ui[group + 'Open'] ? 'open' : ''} data-fpanel="${group}"><summary class="row between"><b>Filters${n ? ` <span class="tag tag-up">${n} on</span>` : ''}</b>${chev}</summary>
       <div class="filter-grid">${defs.map(([k, lbl, opts]) => `<label class="muted small">${lbl}<select class="input" data-fgroup="${group}" data-fkey="${k}">${opts.map(([v, l]) => `<option value="${v}" ${(state[k] || opts[0][0]) === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`).join('')}
-        <label class="muted small">Sort<select class="input" data-fgroup="${group}" data-fkey="sort">${sorts.map(([v, l]) => `<option value="${v}" ${(state.sort || sortKey) === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label></div>
+        ${sorts ? `<label class="muted small">Sort<select class="input" data-fgroup="${group}" data-fkey="sort">${sorts.map(([v, l]) => `<option value="${v}" ${(state.sort || sortKey) === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>` : ''}</div>
       ${n ? `<button class="btn btn-sm" data-fclear="${group}" style="margin-top:8px">Clear filters</button>` : ''}</details>`;
   }
   function sortPartsBy(list, how) {
-    const price = p => midPrice(p.id);
+    const price = p => midPrice(p.id), st = p => pStat(p) || {}, cuts = p => st(p).cuts || st(p).comboCuts || 0;
+    const nullLast = (f, dir = -1) => list.sort((a, b) => (f(a) == null) - (f(b) == null) || dir * ((f(a) ?? 0) - (f(b) ?? 0)) || byName(a, b));
+    if (how === 'heat') return nullLast(p => bcHeat().get(p.id)?.d ?? (cuts(p) ? -100 + cuts(p) / 1e5 : null));
+    if (how === 'cuts') return nullLast(p => cuts(p) || null);
+    if (how === 'first') return nullLast(p => cuts(p) >= 10 ? st(p).first ?? null : null); // ignore tiny samples
+    if (how === 'value') return nullLast(p => cuts(p) && price(p) ? cuts(p) / price(p) : null);
+    if (how === 'az') return list.sort(byName);
+    if (how === 'newest') return nullLast(p => partNewness(p));
+    if (how === 'weightlo') return nullLast(p => p.weight || null, 1);
+    if (['atk', 'def', 'sta'].includes(how)) return nullLast(p => p.stats?.[how] ?? null);
     if (how === 'price' || how === 'pricehi') { const dir = how === 'price' ? 1 : -1; list.sort((a, b) => (price(a) == null) - (price(b) == null) || dir * ((price(a) || 0) - (price(b) || 0))); }
     else if (how === 'weight') list.sort((a, b) => (b.weight || 0) - (a.weight || 0));
     else if (how === 'owned') list.sort((a, b) => qty(b.id) - qty(a.id));
@@ -1144,26 +1168,28 @@
   function renderParts() {
     const q = ui.partsQ.trim().toLowerCase();
     const inCat = brandParts().filter(p => ui.partsCat === 'all' || catOf(p.kind) === ui.partsCat);
-    let list = applyFilters(inCat, PART_FILTERS, ui.pf);
-    if (ui.partsShow === 'owned') list = list.filter(p => qty(p.id));
-    if (ui.partsShow === 'missing') list = list.filter(p => !qty(p.id));
-    if (ui.partsShow === 'wish') list = list.filter(p => S.wish[p.id]);
-    if (ui.partsShow === 'meta') list = list.filter(p => { const st = pStat(p); return (st && (TIERV[st.tier] || 0) >= 4) || (p.meta && !st); });
-    if (ui.partsType !== 'any') list = list.filter(p => partType(p) === ui.partsType);
+    const bladeCat = ['all', 'blade'].includes(ui.partsCat);
+    const defs = PART_FILTERS.filter(([k]) => bladeCat || !BLADE_ONLY.has(k));
+    let list = applyFilters(inCat, defs, ui.pf);
+    const show = ui.pf.show || 'all', type = ui.pf.type || 'any';
+    if (show === 'owned') list = list.filter(p => qty(p.id));
+    if (show === 'missing') list = list.filter(p => !qty(p.id));
+    if (show === 'wish') list = list.filter(p => S.wish[p.id]);
+    if (show === 'spares') list = list.filter(p => qty(p.id) >= 2);
+    if (show === 'meta') list = list.filter(p => { const st = pStat(p); return (st && (TIERV[st.tier] || 0) >= 4) || (p.meta && !st); });
+    if (type !== 'any') list = list.filter(p => partType(p) === type);
     if (q) list = list.filter(p => [p.name, p.code, p.alt, partType(p), KIND[p.kind]].join(' ').toLowerCase().includes(q));
     sortPartsBy(list, ui.pf.sort || ui.partsSort);
-    const sortName = (PART_SORTS.find(([k]) => k === (ui.pf.sort || ui.partsSort)) || PART_SORTS[0])[1].toLowerCase();
     const cats = [['all', 'All'], ...CATS.filter(([c]) => brandParts().some(p => catOf(p.kind) === c))];
     $('tab-parts').innerHTML = `<div class="stack">
       <div class="search"><input class="input" id="partsQ" placeholder="Search: Wizard Rod, 1-60, Hexa…" value="${esc(ui.partsQ)}" autocomplete="off" enterkeyhint="search"></div>
       <div class="chips">${cats.map(([k, n]) => `<button class="chip" data-pcat="${k}" aria-pressed="${ui.partsCat === k}">${n}</button>`).join('')}</div>
-      <div class="chips">${[['all', 'Everything'], ['owned', 'Owned'], ['missing', 'Missing'], ['meta', 'Meta (A+)'], ['wish', '★ Wishlist']].map(([k, n]) =>
-        `<button class="chip" data-pshow="${k}" aria-pressed="${ui.partsShow === k}">${n}</button>`).join('')}</div>
-      <div class="chips">${[['any', 'Any type'], ['Attack', 'Attack'], ['Defense', 'Defense'], ['Stamina', 'Stamina'], ['Balance', 'Balance']].map(([k, n]) =>
-        `<button class="chip t-${k}" data-ptype="${k}" aria-pressed="${ui.partsType === k}">${k === 'any' ? n : `<span class="tdot"></span>${n}`}</button>`).join('')}</div>
-      ${filterPanel('pf', PART_FILTERS, ui.pf, PART_SORTS, ui.partsSort)}
-      <div class="row between wrap"><span class="muted small">${list.length} shown · ${inCat.filter(p => qty(p.id)).length} of ${inCat.length} owned · ${esc(sortName)}${(ui.pf.sort || ui.partsSort) === 'meta' ? ' (' + esc(WIN_NAME[ui.win]) + ')' : ''}</span>
-        <div class="row" style="gap:6px"><button class="btn btn-sm" id="addCustom">+ Custom</button></div></div>
+      <div class="toolbar">
+        ${toolSelect('pf', 'show', 'Show', PART_SHOWS, show)}${toolSelect('pf', 'type', 'Type', PART_TYPES, type)}${toolSelect('pf', 'sort', 'Sort', PART_SORTS, ui.pf.sort || ui.partsSort)}
+      </div>
+      ${filterPanel('pf', defs, ui.pf)}
+      <div class="row between"><span class="muted small">${list.length} shown · ${inCat.filter(p => qty(p.id)).length} of ${inCat.length} owned${(ui.pf.sort || ui.partsSort) === 'meta' ? ' · meta over ' + esc(WIN_NAME[ui.win].toLowerCase()) : ''}</span>
+        <button class="btn btn-sm btn-ghost" id="addCustom">+ Custom</button></div>
       ${list.length ? `<div class="list">${list.map(partRow).join('')}</div>` : '<div class="card empty">No parts match.</div>'}
     </div>`;
     const inp = $('partsQ'); inp.oninput = () => { ui.partsQ = inp.value; const pos = inp.selectionStart; renderParts(); const n = $('partsQ'); n.focus(); n.setSelectionRange(pos, pos); };
@@ -1178,20 +1204,28 @@
     const q = ui.setsQ.trim().toLowerCase();
     let list = brandProducts();
     if (ui.setsLine === 'random') list = list.filter(p => p.random); else if (ui.setsLine === 'acc') list = list.filter(p => p.acc); else if (ui.setsLine === 'limited') list = list.filter(p => p.limited || p.collab); else if (ui.setsLine !== 'all') list = list.filter(p => lineOf(p) === ui.setsLine && !p.acc);
-    if (ui.setsShow === 'bought') list = list.filter(p => S.purchases.some(x => x.pid === p.id));
-    if (ui.setsShow === 'want') list = list.filter(p => S.want[p.id]);
+    const sshow = ui.sf.show || 'all';
+    if (sshow === 'bought') list = list.filter(p => S.purchases.some(x => x.pid === p.id));
+    if (sshow === 'want') list = list.filter(p => S.want[p.id]);
     if (q) list = list.filter(p => [p.code, p.name, ...p.beys.map(b => b.name)].join(' ').toLowerCase().includes(q));
     list = applyFilters(list, SET_FILTERS, ui.sf);
     const ss = ui.sf.sort || 'code', num = p => +(p.code.match(/\d+/) || [0])[0], sp = p => midPrice(p.brand + '|' + p.code);
     if (ss === 'newest') list = [...list].sort((a, b) => (b.upcoming || '') .localeCompare(a.upcoming || '') || num(b) - num(a));
     else if (ss === 'price') list = [...list].sort((a, b) => (sp(a) == null) - (sp(b) == null) || (sp(a) || 0) - (sp(b) || 0));
     else if (ss === 'owned') list = [...list].sort((a, b) => setOwnedShare(b) - setOwnedShare(a));
+    else if (ss === 'pricehi') list = [...list].sort((a, b) => (sp(a) == null) - (sp(b) == null) || (sp(b) || 0) - (sp(a) || 0));
+    else if (ss === 'need' || ss === 'meta') {
+      const ids = p => [...new Set([...p.beys.flatMap(b => b.parts), ...p.extra])];
+      const score = ss === 'need' ? p => ids(p).filter(id => !qty(id)).length : p => ids(p).reduce((t, id) => { const st = pStat(part(id) || {}); return t + (TIERV[st?.tier] || 0); }, 0);
+      list = [...list].sort((a, b) => score(b) - score(a) || num(a) - num(b));
+    }
     const lines = brand === 'tt' ? [['all', 'All'], ['BX', 'BX'], ['UX', 'UX'], ['CX', 'CX'], ['random', 'Random boosters'], ['limited', 'Limited & collab'], ['acc', 'Accessories']] : [['all', 'All'], ['limited', 'Collabs'], ['acc', 'Stadiums & launchers']];
     $('tab-sets').innerHTML = `<div class="stack">
       <div class="search"><input class="input" id="setsQ" placeholder="Search sets: CX-11, Shark Scale…" value="${esc(ui.setsQ)}" autocomplete="off" enterkeyhint="search"></div>
       <div class="chips">${lines.map(([k, n]) => `<button class="chip" data-sline="${k}" aria-pressed="${ui.setsLine === k}">${n}</button>`).join('')}
-        <span style="width:8px;flex:none"></span>${[['all', 'Any'], ['bought', 'Bought'], ['want', '★ Want']].map(([k, n]) => `<button class="chip" data-sshow="${k}" aria-pressed="${ui.setsShow === k}">${n}</button>`).join('')}</div>
-      ${filterPanel('sf', SET_FILTERS, ui.sf, SET_SORTS, 'code')}
+</div>
+      <div class="toolbar toolbar-2">${toolSelect('sf', 'show', 'Show', [['all', 'All sets'], ['bought', 'Bought'], ['want', 'Want to buy']], sshow)}${toolSelect('sf', 'sort', 'Sort', SET_SORTS, ui.sf.sort || 'code')}</div>
+      ${filterPanel('sf', SET_FILTERS, ui.sf)}
       <div class="muted small">${list.length} set${list.length === 1 ? '' : 's'} shown</div>
       ${brand === 'hb' ? '<div class="note">Hasbro list from the Fandom product list (Nov 2026). A few packs with unclear contents are left out. Use “+ Custom” on Parts for anything missing.</div>' : ''}
       <div class="sets-grid">${list.map(setCard).join('') || '<div class="card empty">No sets match.</div>'}</div>
@@ -1214,11 +1248,11 @@
       <div class="box-body">
         <ul class="beys">${p.beys.map(b => `<li>${esc(b.name)}</li>`).join('')}${p.extra.length ? `<li>+ ${[...new Set(p.extra)].map(id => { const n = p.extra.filter(x => x === id).length; return esc(part(id).name) + (n > 1 ? ' ×' + n : ''); }).join(', ')}</li>` : ''}</ul>
         ${p.partial ? '<div class="note">Some contents not confirmed yet.</div>' : ''}
-        ${(() => { const m = marketOf(p.brand + '|' + p.code); return m ? `<div class="small muted" data-setprice="${esc(p.id)}" style="cursor:pointer">Market ≈ <b style="color:var(--text)">${rp(m.mid)}</b> · from ${rp(m.low)}</div>` : `<button class="btn btn-sm btn-ghost" data-setprice="${esc(p.id)}" style="align-self:flex-start;padding-left:0">Check price in Indonesia →</button>`; })()}
+        ${(() => { const m = marketOf(p.brand + '|' + p.code); return m ? `<div class="small muted" data-setprice="${esc(p.id)}" style="cursor:pointer">Market ≈ <b style="color:var(--text)">${rp(m.mid)}</b> · from ${rp(m.low)}</div>` : `<button class="btn btn-sm btn-ghost" data-setprice="${esc(p.id)}" style="align-self:flex-start;padding-left:0">Check price →</button>`; })()}
         <div style="margin-top:auto"><div class="row between small muted"><span>You own ${have}/${ids.length} parts</span></div><div class="bar"><i style="width:${ids.length ? Math.round(have / ids.length * 100) : 0}%"></i></div></div>
         <div class="row between">
           <button class="star" data-want="${esc(p.id)}" aria-pressed="${!!S.want[p.id]}" aria-label="Want to buy" title="Want to buy">★</button>
-          <div class="row" style="gap:8px"><span class="muted small">Bought</span>
+          <div class="row" style="gap:8px"><span class="muted small buylbl">Bought</span>
           <div class="stepper ${bought ? '' : 'zero'}"><button data-sdec="${esc(p.id)}" aria-label="Remove a purchase">−</button><span>${bought}</span><button data-sinc="${esc(p.id)}" aria-label="Add a purchase">+</button></div></div>
         </div>
       </div>
@@ -1226,6 +1260,7 @@
   }
 
   // ---------- Tab: meta ----------
+  const nb = s => s.replace(/(\d)-(\d)/g, '$1\u2011$2');
   const titleCase = s => s.replace(/\b[a-z]/g, m => m.toUpperCase());
   function comboRow(c, i, opts = {}) {
     const miss = comboMissing(c);
@@ -1235,7 +1270,7 @@
       ${i != null ? `<span class="rank">${i + 1}</span>` : ''}
       <div style="flex:1;min-width:0">
         <div class="row" style="gap:8px"><div class="parts">${c.slots.map(s => { const p = part(owns(s.ids) || s.ids[0]); return p ? `<span class="${owns(s.ids) ? '' : 'miss'}" style="border-radius:50%;display:inline-flex">${img(p.img, '', 'thumb-sm')}</span>` : '<span class="thumb-sm noimg"></span>'; }).join('')}</div>
-          <div class="cname">${esc(/[A-Z]/.test(c.name) ? c.name : titleCase(c.name))}</div></div>
+          <div class="cname">${nb(esc(/[A-Z]/.test(c.name) ? c.name : titleCase(c.name)))}</div></div>
         <div class="sub small muted row wrap" style="gap:6px;margin-top:4px">${typeTag(c.type)}${status}${stats ? `<span>${stats}</span>` : ''}${opts.src ? `<span>${esc(opts.src)}</span>` : ''}</div></div>
       ${opts.add !== false && c.known ? `<button class="btn btn-sm" data-usecombo="${esc(c.slug)}" title="Put into your deck">Use</button>` : ''}
     </div>`;
@@ -1288,7 +1323,7 @@
     }
     $('tab-meta').innerHTML = `<div class="stack">
       <div class="row between wrap"><h2>Meta</h2>${winChips()}</div>
-      <div class="muted small">${metaStamp()}.<br>One meta for the whole app: BEYWATCH top cuts and BeyCrate podiums, averaged. Updated Mondays and Saturdays.</div>
+      <div class="muted small">${metaStamp()}.</div>
       <div class="chips">${views.map(([k, n]) => `<button class="chip" data-mview="${k}" aria-pressed="${ui.metaView === k}">${n}</button>`).join('')}</div>
       ${body}
     </div>`;
@@ -1626,9 +1661,9 @@
         <div style="min-width:0">
           <div class="muted small">${esc(CAT_NAME[cat] || KIND[p.kind])} · ${brandName(p.brand)}</div>
           <h2 style="font-size:var(--fs-xl)">${esc(label(p))}</h2>
-          ${p.alt ? `<div class="muted small">${p.brand === 'tt' ? 'Hasbro' : 'Takara Tomy'} name: ${esc(p.alt)}</div>` : ''}
+          ${p.alt ? `<div class="muted small">${p.brand === 'tt' ? 'Hasbro' : 'Takara Tomy'} name: ${esc(p.alt.replace(/^(Hasbro|Takara Tomy):\s*/, ''))}</div>` : ''}
           <div class="row wrap" style="gap:6px;margin-top:8px">${upTag(p)}${t ? `<span class="typebig t-${esc(t)}">${TYPE_ICON[t] || ''} ${esc(t)}</span>` : '<span class="tag">No battle type</span>'}${tierTag(p)}
-            ${p.weight ? `<span class="tag">${p.weight} g</span>` : ''}${p.spin === 'L' ? '<span class="tag">Left spin</span>' : ''}${st ? `<span class="tag">#${st.rank} ${esc((CAT_NAME[cat] || '').toLowerCase())}</span>` : ''}
+            ${p.weight ? `<span class="tag">${p.weight} g</span>` : ''}${p.spin === 'L' ? '<span class="tag">Left spin</span>' : ''}${st ? `<span class="tag">#${st.rank} ${esc((CAT_NAME[cat] || '').toLowerCase().replace(/s$/, ''))}</span>` : ''}
             ${qty(id) ? `<span class="tag tag-own">You own ${qty(id)}</span>` : ''}</div>
         </div>
       </div>
@@ -2194,7 +2229,7 @@
     else if (t.id === 'addCustom') customDialog();
     else if (t.id === 'logSet') logSetDialog();
     else if (t.id === 'logLot') { if (!ui.lot || ui.lot.brand !== brand) ui.lot = { brand, name: '', date: today(), price: '', note: '', q: '', cat: 'all', items: {} }; lotDialog(); }
-    else if (d.fclear) { const g = d.fclear; ui[g] = ui[g].sort ? { sort: ui[g].sort } : {}; try { localStorage.setItem('beyvault-' + g, JSON.stringify(ui[g])); } catch (x) {} (g === 'pf' ? renderParts : renderSets)(); }
+    else if (d.fclear) { const g = d.fclear; ui[g] = Object.fromEntries(Object.entries(ui[g]).filter(([k]) => ['show', 'type', 'sort'].includes(k))); try { localStorage.setItem('beyvault-' + g, JSON.stringify(ui[g])); } catch (x) {} (g === 'pf' ? renderParts : renderSets)(); }
     else if (d.fillprices) fillPricesDialog();
     else if (d.alerts) alertsDialog();
     else if (d.untarget) { const k = d.untarget, v = S.target[k]; delete S.target[k]; save(''); alertsDialog(); toast('Stopped watching', () => { S.target[k] = v; save('Watching again'); }); }
@@ -2273,7 +2308,7 @@
     if (t.dataset.ebbox != null && ui.eb) { ebBoxToggle(+t.dataset.ebbox, t.checked); return; }
     if (t.id === 'buyMonthSel') { ui.buyMonth = t.value; renderHome(); return; }
     if (t.id === 'muOpp') { ui.muOpp = t.value; renderMeta(); return; }
-    if (t.dataset.fgroup) { const g = t.dataset.fgroup; ui[g][t.dataset.fkey] = t.value; ui[g + 'Open'] = true;
+    if (t.dataset.fgroup) { const g = t.dataset.fgroup; ui[g][t.dataset.fkey] = t.value; if (!['show', 'type', 'sort'].includes(t.dataset.fkey)) ui[g + 'Open'] = true;
       try { localStorage.setItem('beyvault-' + g, JSON.stringify(ui[g])); } catch (x) {}
       (g === 'pf' ? renderParts : renderSets)(); return; }
     if (t.dataset.slot) { const [i, f] = t.dataset.slot.split(':'); const s = ui.deck.slots[i]; if (t.value) s.p[f] = t.value; else delete s.p[f]; delete s.src; renderDecks(); }
