@@ -32,13 +32,15 @@ async function get(u) {
 }
 
 // One ranking page -> { updated, range, tournaments, decks, blades: [...] }
-function parse(html) {
+function parse(html, tag = '') {
+  html = html.replace(/ data-astro-cid-[a-z0-9]+(="[^"]*")?/g, '');
   const out = { blades: [] };
   out.updated = (html.match(/Updated\s+([0-9]{1,2}\s+[A-Z][a-z]{2,8}(?:\s+\d{4})?)/) || [])[1] || null;
   const body = text(html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, ''));
   out.tournaments = num((body.match(/([\d,]+)\s+tournaments/) || [])[1]);
   out.decks = num((body.match(/([\d,]+)\s+podium decks/) || [])[1]);
   out.range = (body.match(/(\d{1,2}\s+[A-Z][a-z]{2}(?:\s+\d{4})?\s*[–-]\s*\d{1,2}\s+[A-Z][a-z]{2}(?:\s+\d{4})?)/) || [])[1] || null;
+  if (process.env.DEBUG) console.log('DEBUG', tag, '\n', body.slice(0, 2500), '\nROW', (html.split('<li data-rank="')[1] || '').slice(0, 3000));
   const rows = html.split('<li data-rank="').slice(1);
   for (const raw of rows) {
     const row = raw.slice(0, raw.indexOf('</details>') + 10);
@@ -79,7 +81,7 @@ for (const region of Object.keys(REGIONS)) {
   for (const win of WINDOWS) {
     const u = url(region, win);
     const html = await get(u);
-    const p = html ? parse(html) : null;
+    const p = html ? parse(html, region + ' ' + win) : null;
     if (p && p.blades.length >= 5) { data.data[region][win] = p; ok++; console.log(`${region} ${win}: ${p.blades.length} blades, ${p.tournaments} tournaments, ${p.decks} decks, updated ${p.updated}`); }
     else { failed++; console.log(`${region} ${win}: no rows from ${u}`); if (prev?.data?.[region]?.[win]) data.data[region][win] = prev.data[region][win]; }
     await sleep(1500);

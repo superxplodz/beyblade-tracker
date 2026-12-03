@@ -3,6 +3,8 @@ on:
   schedule:
     - cron: '41 4 * * 6'   # Saturdays 04:41 UTC (11:41 WIB). BeyCrate recounts on Fridays.
   workflow_dispatch:
+    inputs:
+      debug: { description: 'Print page text', type: boolean, default: false }
 permissions:
   contents: write
 jobs:
@@ -14,6 +16,8 @@ jobs:
         with: { node-version: 20 }
       - name: Fetch BeyCrate rankings
         run: node scripts/fetch-beycrate.mjs
+        env:
+          DEBUG: ${{ inputs.debug && '1' || '' }}
       - name: Commit if changed
         run: |
           git config user.name "beyvault-bot"
