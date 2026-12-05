@@ -268,6 +268,11 @@
   .tool select { min-height: 40px; padding-top: 6px; padding-bottom: 6px; }
   .filter-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 8px; }
   .nudge-soft { border-color: var(--border); }
+  .shortcuts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: var(--s-3); }
+  .shortcut { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 56px; padding: 10px 12px; text-align: left; cursor: pointer;
+    border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); color: var(--text); font: inherit; }
+  .shortcut b { font-size: var(--fs-sm); } .shortcut span { font-size: var(--fs-xs); color: var(--muted); }
+  .shortcut.hot { border-color: var(--accent); }
   .spare { flex-wrap: wrap; } .spare-r { display: flex; align-items: center; gap: 8px; margin-left: auto; } .spare-r .btn { min-height: 40px; } .fillrow .input { flex: 1 1 130px; max-width: 180px; }
   .stepper.big button { width: 44px; height: 44px; }
   .ebrow { flex-wrap: wrap; min-height: 60px; }
@@ -943,12 +948,11 @@
   }
   function nextBuyHtml() {
     if (!metaReady()) return '';
-    const list = nextBuys().slice(0, 5); if (!list.length) return '';
-    return `<div class="section-head"><h2>Best next buy</h2><button class="btn btn-sm" id="scanListBtn">Scan list</button></div><div class="list">${list.map(o => {
+    const list = nextBuys().slice(0, 3); if (!list.length) return '';
+    return `<div class="section-head"><h2>Best next buy</h2><span class="muted small">Biggest deck boost per rupiah</span></div><div class="list">${list.map(o => {
       const ps = o.ids.map(part);
       return `<div class="item">${img(ps[0].img)}<div class="main" data-open="${esc(o.ids[0])}"><div class="name">${ps.map(x => esc(label(x))).join(' + ')}</div>
-        <div class="sub"><span class="tag tag-up">+${o.pct}% deck</span>${o.price != null ? `<span>${rp(o.price)}${o.prices.some(x => x.how !== 'loose') ? ' · via ' + esc(o.prices.map(x => x.how === 'loose' ? 'loose part' : x.how).join(' + ')) : ''}</span>` : '<span>No price yet</span>'}${o.unlock ? `<span>Unlocks ${esc(o.unlock.name)}</span>` : ''}</div></div></div>`; }).join('')}</div>
-      <div class="note">Ranked by how much each buy strengthens the best 3-combo deck you can build, per rupiah. Prices: cheapest listing for the part or a set with it. Meta: ${esc(SRC_NAME[ui.metaSrc])}.</div>`;
+        <div class="sub"><span class="tag tag-up">+${o.pct}% deck</span>${o.price != null ? `<span>${rp(o.price)}${o.prices.some(x => x.how !== 'loose') ? ' · via ' + esc(o.prices.map(x => x.how === 'loose' ? 'loose part' : x.how).join(' + ')) : ''}</span>` : '<span>No price yet</span>'}${o.unlock ? `<span>Unlocks ${esc(o.unlock.name)}</span>` : ''}</div></div></div>`; }).join('')}</div>`;
   }
   // #3 Heating up: BeyCrate 2-week podium share vs the 1-month share
   let heatMemo = { bc: null };
@@ -966,8 +970,8 @@
     return out;
   }
   // #4 Meta alerts: owned blades losing tier, and climbing blades you lack that have a price
-  function alertsHtml() {
-    if (!metaReady() || false) return '';
+  function alertsHtml(asRows) {
+    if (!metaReady()) return asRows ? [] : '';
     const out = [];
     const tops = brandParts().filter(p => ['blade', 'rblade', 'main', 'metal'].includes(p.kind));
     for (const p of tops.filter(p => qty(p.id))) {
@@ -982,18 +986,30 @@
       for (const [id, h] of heat) { const p = part(id); if (!p || qty(id) || seen.has(id)) continue; seen.add(id); const bp = buyPrice(id);
         if (bp) out.push({ p, s: 3, msg: `Heating up (+${h.d} pts podium share) and you lack it. From ${rp(bp.price)}${bp.how !== 'loose' ? ' in ' + bp.how : ''}` }); }
     }
-    if (!out.length) return '';
     const uniq = []; const ids = new Set(); for (const x of out.sort((a, b) => b.s - a.s)) if (!ids.has(x.p.id)) { ids.add(x.p.id); uniq.push(x); }
+    if (asRows) return uniq;
+    if (!out.length) return '';
     return `<div class="section-head"><h2>Meta alerts</h2></div><div class="list">${uniq.slice(0, 5).map(x => `<div class="item ${qty(x.p.id) ? 'owned' : ''}">${img(x.p.img)}
       <div class="main" data-open="${esc(x.p.id)}"><div class="name">${esc(label(x.p))}</div><div class="sub"><span class="tag ${x.s === 3 ? 'tag-up' : ''}">${x.s === 3 ? 'Buy chance' : 'Watch'}</span><span>${esc(x.msg)}</span></div></div></div>`).join('')}</div>`;
   }
   // Blades climbing BeyCrate's podium ranking this week (its own week-on-week move)
-  function moversHtml() {
-    if (!BC || ui.metaSrc === 'bw') return '';
-    const k = bcKey('30d'), X = k ? bcWin('30d') : null; if (!X) return '';
+  // Home "Meta watch": owned blades losing tier and buy chances first, then risers; one short list
+  function metaWatchHtml() {
+    const rows = alertsHtml(true).map(x => ({ p: x.p, tag: x.s === 3 ? '<span class="tag tag-up">Buy chance</span>' : '<span class="tag">Dropping</span>', msg: x.msg }));
+    const seen = new Set(rows.map(r => r.p.id));
+    for (const { b, n, isNew, p, h } of moversHtml(true)) { if (seen.has(p.id)) continue; seen.add(p.id);
+      rows.push({ p, tag: `<span class="tag tag-up">${h ? `Heating +${h.d}` : isNew ? 'New in top 20' : `▲ ${n}`}</span>`, msg: `#${b.rank} · ${b.share}% of podiums` }); }
+    if (!rows.length) return '';
+    return `<div class="section-head"><h2>Meta watch</h2><button class="btn btn-sm" data-tab="meta">Meta</button></div><div class="list">${rows.slice(0, 5).map(r => `<div class="item ${qty(r.p.id) ? 'owned' : ''}">${img(r.p.img)}
+      <div class="main" data-open="${esc(r.p.id)}"><div class="name">${esc(label(r.p))}</div><div class="sub">${r.tag}${qty(r.p.id) ? '<span class="tag tag-own">Owned</span>' : ''}<span>${esc(r.msg)}</span></div></div></div>`).join('')}</div>`;
+  }
+  function moversHtml(asRows) {
+    if (!BC || ui.metaSrc === 'bw') return asRows ? [] : '';
+    const k = bcKey('30d'), X = k ? bcWin('30d') : null; if (!X) return asRows ? [] : '';
     const heat = bcHeat();
     const up = X.blades.map(b => { const p = resolve(b.slug).map(part).find(Boolean); return { b, n: /^up (\d+)/.exec(b.move || '')?.[1], isNew: /^into/.test(b.move || ''), p, h: p && heat.get(p.id) }; })
       .filter(x => x.p && (x.n || x.isNew || x.h)).sort((a, b) => (b.h?.d || 0) - (a.h?.d || 0) || (b.isNew - a.isNew) || (b.n - a.n) || (a.b.rank - b.b.rank)).slice(0, 6);
+    if (asRows) return up;
     if (!up.length) return '';
     return `<div class="section-head"><h2>Rising now</h2></div><div class="list">${up.map(({ b, n, isNew, p, h }) => `<div class="item ${qty(p.id) ? 'owned' : ''}">${img(p.img)}
       <div class="main" data-open="${esc(p.id)}"><div class="name">${esc(label(p))}</div><div class="sub">${h ? `<span class="tag tag-up">Heating up +${h.d}</span>` : ''}${isNew ? '<span class="tag tag-up">New in top 20</span>' : n ? `<span class="tag tag-up">▲ ${n}</span>` : ''}${qty(p.id) ? '<span class="tag tag-own">Owned</span>' : '<span class="tag">Missing</span>'}<span>#${b.rank} · ${b.share}% of podiums</span></div></div></div>`).join('')}</div>
@@ -1029,12 +1045,17 @@
           <div class="small muted">${owned.length ? `${priced} of ${owned.length} parts priced` : 'Nothing owned yet'}</div></div>
         ${sales.length ? `<div class="tile money"><div class="k">Net spent</div><div class="v">${rp(spentAll - soldAll)}</div><div class="small muted">Sold ${rp(soldAll)}</div></div>` : ''}
       </div></div>`;
+    // Shortcuts: one compact grid instead of a stack of cards
     const alerts = priceAlerts(), dealN = alerts.filter(r => r.hit).length, wishN = all.filter(p => S.wish[p.id] && !S.target?.[p.id]).length;
-    if (alerts.length || wishN) h += `<button class="card nudge ${dealN ? '' : 'nudge-soft'}" data-alerts="1"><span><b>${dealN ? `🔔 ${dealN} price alert${dealN === 1 ? '' : 's'}` : 'Price alerts'}</b><br><span class="muted small">${dealN ? 'At or under your target price' : `Watching ${alerts.length}${wishN ? ` · ${wishN} wishlist part${wishN === 1 ? '' : 's'} without a target` : ''}`}</span></span><span aria-hidden="true">›</span></button>`;
-    const spares = spareList();
-    if (spares.length) { const sv = spares.reduce((t, s) => t + s.value, 0);
-      h += `<button class="card nudge nudge-soft" data-spares="1"><span><b>Spares · ${spares.reduce((t, s) => t + s.n, 0)} extra pieces</b><br><span class="muted small">${spares.length} part${spares.length === 1 ? '' : 's'} you own 2+ of${sv ? ` · worth ~${rp(sv)}` : ''}</span></span><span aria-hidden="true">›</span></button>`; }
-    if (noPrice.length) h += `<button class="card nudge" data-fillprices="1"><span><b>${noPrice.length} purchase${noPrice.length === 1 ? ' has' : 's have'} no price</b><br><span class="muted small">Tap to fill ${noPrice.length === 1 ? 'it' : 'them'} in</span></span><span aria-hidden="true">›</span></button>`;
+    const spares = spareList(), spareN = spares.reduce((t, s) => t + s.n, 0), sv = spares.reduce((t, s) => t + s.value, 0);
+    const shortcuts = [
+      dealN ? `<button class="shortcut hot" data-alerts="1"><b>🔔 ${dealN} deal${dealN === 1 ? '' : 's'}</b><span>At your target price</span></button>`
+        : (alerts.length || wishN) ? `<button class="shortcut" data-alerts="1"><b>Price alerts</b><span>Watching ${alerts.length}</span></button>` : '',
+      spares.length ? `<button class="shortcut" data-spares="1"><b>Spares · ${spareN}</b><span>${sv ? '~' + rp(sv) : spares.length + ' parts'}</span></button>` : '',
+      noPrice.length ? `<button class="shortcut hot" data-fillprices="1"><b>${noPrice.length} need a price</b><span>Purchases</span></button>` : '',
+      `<button class="shortcut" id="scanListBtn"><b>Scan list</b><span>Parts to price-check</span></button>`,
+    ].filter(Boolean);
+    h += `<div class="shortcuts">${shortcuts.join('')}</div>`;
     if (owned.length) {
       h += `<div class="section-head"><h2>Best deck you can build</h2><button class="btn btn-sm" data-tab="decks">Open in Decks</button></div>
         <div class="card stack">${deck.slots.some(s => Object.keys(s.p).length) ? deck.slots.map((s, i) => `<div class="row"><span class="rank">${i + 1}</span>
@@ -1042,26 +1063,22 @@
           ${s.src ? `<span class="tag">${esc(s.src)}</span>` : ''}</div>`).join('') : '<span class="muted">Not enough parts yet.</span>'}
           <div class="note">${deck.note}</div></div>`;
       h += nextBuyHtml();
-      h += alertsHtml();
-      h += moversHtml();
-      h += `<div class="section-head"><h2>Completion</h2></div><div class="card stack">${CATS.map(([c, n]) => {
+      h += metaWatchHtml();
+      // Your parts live in the Parts tab; Home shows one card plus completion on demand
+      const doneN = all.filter(p => qty(p.id)).length;
+      h += `<div class="section-head"><h2>Your collection</h2></div>
+        <button class="card nudge nudge-soft" data-showowned="1"><span><b>${battleOwned.length} parts · ${pieces} pieces</b><br><span class="muted small">Open them in Parts with filters and sorting</span></span><span aria-hidden="true">›</span></button>
+        <details class="card monthcard" style="margin-top:8px"><summary class="row between"><b>Completion · ${doneN} of ${all.length} (${Math.round(doneN / Math.max(1, all.length) * 100)}%)</b>${chev}</summary><div class="stack" style="margin-top:8px">${CATS.map(([c, n]) => {
         const t = all.filter(p => catOf(p.kind) === c); if (!t.length) return '';
         const hv = t.filter(p => qty(p.id)).length; const pct = Math.round(hv / t.length * 100);
-        return `<div><div class="row between small"><b>${n}</b><span class="muted">${hv} / ${t.length}</span></div><div class="bar"><i style="width:${pct}%"></i></div></div>`; }).join('')}</div>`;
-      h += `<div class="section-head"><h2>Your parts</h2></div><div class="stack">`;
-      for (const [c, n] of CATS) {
-        const list = owned.filter(p => catOf(p.kind) === c); if (!list.length) continue;
-        h += `<details class="group" open><summary class="row between" style="padding:6px 2px"><h3>${n} · ${list.length}</h3>${chev}</summary>
-          <div class="list" style="margin-top:6px">${sortMeta(list).map(partRow).join('')}</div></details>`;
-      }
-      h += `</div>`;
+        return `<div><div class="row between small"><b>${n}</b><span class="muted">${hv} / ${t.length}</span></div><div class="bar"><i style="width:${pct}%"></i></div></div>`; }).join('')}</div></details>`;
     } else h += `<div class="card empty" style="margin-top:16px">No ${brandName(brand)} parts yet.<br><button class="btn btn-primary" data-tab="sets" style="margin-top:12px">Browse sets</button></div>`;
     if (wantSets.length) h += `<div class="section-head"><h2>Shopping list</h2></div><div class="list">${wantSets.map(p => `<div class="item">
       ${img(setImg(p), p.img)}<div class="main" data-gotoset="${esc(p.code)}"><div class="name">${esc(p.code)} ${esc(p.name)}</div><div class="sub">${esc(p.beys.map(b => b.name).join(' · '))}</div></div>
       <button class="btn btn-sm" data-want="${esc(p.id)}">Remove</button></div>`).join('')}</div>`;
-    if (wish.length) h += `<div class="section-head"><h2>Wishlist parts</h2></div><div class="list">${wish.map(partRow).join('')}</div>`;
+    if (wish.length) h += `<div class="section-head"><h2>Wishlist</h2>${wish.length > 3 ? `<button class="btn btn-sm" data-showwish="1">All ${wish.length}</button>` : ''}</div><div class="list">${wish.slice(0, 3).map(partRow).join('')}</div>`;
     h += `<div class="section-head" id="purchases"><h2>Purchases</h2>${spentAll ? `<span class="muted small">Spent <b style="color:var(--text)">${rp(spentAll)}</b>${noPrice.length ? ` (${noPrice.length} without price)` : ''}</span>` : ''}</div>
-      <div class="grid grid-2" style="margin-bottom:12px"><button class="btn btn-primary" id="logSet">+ Log a set</button><button class="btn" id="logLot">+ Loose parts / lot</button></div>`;
+      <div class="row" style="gap:8px;margin-bottom:12px"><button class="btn btn-primary" id="logSet" style="flex:1">+ Log a set</button><button class="btn" id="logLot" style="flex:1">+ Loose parts</button></div>`;
     const gaps = purchases.map(x => [x, missingFromBuy(x)]).filter(([, m]) => m.length);
     if (gaps.length) h += `<div class="card" style="margin-bottom:12px"><div class="name" style="font-weight:700">Missing from the box</div>
       <p class="muted" style="margin:4px 0 8px;font-size:14px">These sets were logged before the catalogue listed everything inside.</p>
@@ -1069,7 +1086,16 @@
         <div class="sub">${m.map(v => `<span>+ ${esc(label(part(v.split('@')[0])))}</span>`).join('')}</div></div>
         <button class="btn btn-sm" data-syncbuy="${esc(x.id)}">Add</button></div>`; }).join('')}</div>
       ${gaps.length > 1 ? `<div style="margin-top:8px"><button class="btn" data-syncall="1">Add all to ${gaps.length} sets</button></div>` : ''}</div>`;
-    if (purchases.length) {
+    const buyRow = x => { const p = productById(x.pid); const pic = x.lot ? img(part(baseOf(x.parts[0] || ''))?.img) : img(setImg(p), p.img);
+      return `<div class="item">${pic}<div class="main" data-editbuy="${esc(x.id)}"><div class="name">${esc(buyTitle(x))}</div>
+        <div class="sub"><span class="tag">${x.lot ? 'Lot' : 'Set'}</span>${x.platform ? `<span class="tag">${esc(x.platform)}</span>` : ''}<span>${esc(x.date)}</span><span>${x.parts.length} part${x.parts.length === 1 ? '' : 's'}</span>
+        ${x.price ? `<span>${rp(x.price)}${x.ship ? ` + ${rp(x.ship)} ship` : ''}</span>` : x.ship ? `<span>${rp(x.ship)} ship</span>` : ''}${x.seller ? `<span>${esc(x.seller)}</span>` : ''}${x.note ? `<span>${esc(x.note)}</span>` : ''}</div></div>
+        <button class="btn btn-sm" data-editbuy="${esc(x.id)}">Edit</button></div>`; };
+    if (purchases.length && !ui.buyAll) {
+      h += `<div class="list">${purchases.slice(0, 5).map(buyRow).join('')}</div>
+        ${purchases.length > 5 || purchases.length > 1 ? `<button class="btn" data-buyall="1" style="width:100%;margin-top:8px">All ${purchases.length} purchases · filters &amp; spend per month</button>` : ''}`;
+    } else if (purchases.length) {
+      h += `<div class="row" style="justify-content:flex-end;margin-bottom:8px"><button class="btn btn-sm" data-buyall="0">Show latest 5 only</button></div>`;
       ui.buyPlat ??= 'all'; ui.buyMonth ??= 'all';
       const plats = new Set(purchases.map(x => x.platform || ''));
       const months = [...new Set(purchases.map(monthOf))].sort().reverse();
@@ -1085,14 +1111,7 @@
         `<button class="chip" data-buyplat="${esc(k)}" aria-pressed="${ui.buyPlat === k}">${esc(n)}</button>`).join('')}</div>
         <div class="row between" style="gap:8px;margin-bottom:8px"><select class="input" id="buyMonthSel" style="max-width:190px" aria-label="Filter by month"><option value="all">All months</option>${months.map(m => `<option value="${esc(m)}" ${ui.buyMonth === m ? 'selected' : ''}>${esc(monthName(m))}</option>`).join('')}</select>
           <span class="muted small" style="text-align:right">${shown.length} shown · ${rp(shown.reduce((t, x) => t + buyCost(x), 0))}</span></div>`;
-      h += shown.length ? `<div class="list">` + shown.map(x => {
-        const p = productById(x.pid);
-        const pic = x.lot ? img(part(baseOf(x.parts[0] || ''))?.img) : img(setImg(p), p.img);
-        return `<div class="item">${pic}<div class="main" data-editbuy="${esc(x.id)}"><div class="name">${esc(buyTitle(x))}</div>
-          <div class="sub"><span class="tag">${x.lot ? 'Lot' : 'Set'}</span>${x.platform ? `<span class="tag">${esc(x.platform)}</span>` : ''}<span>${esc(x.date)}</span><span>${x.parts.length} part${x.parts.length === 1 ? '' : 's'}</span>
-          ${x.price ? `<span>${rp(x.price)}${x.ship ? ` + ${rp(x.ship)} ship` : ''}</span>` : x.ship ? `<span>${rp(x.ship)} ship</span>` : ''}${x.seller ? `<span>${esc(x.seller)}</span>` : ''}${x.note ? `<span>${esc(x.note)}</span>` : ''}</div></div>
-          <button class="btn btn-sm" data-editbuy="${esc(x.id)}">Edit</button></div>`;
-      }).join('') + `</div>` : '<div class="card empty">No purchases match this filter.</div>';
+      h += shown.length ? `<div class="list">${shown.map(buyRow).join('')}</div>` : '<div class="card empty">No purchases match this filter.</div>';
     } else h += '<div class="card empty">No purchases logged yet.</div>';
     if (sales.length) h += `<div class="section-head" id="sales"><h2>Sold / traded</h2><span class="muted small">Received <b style="color:var(--text)">${rp(soldAll)}</b></span></div>
       <div class="list">${sales.map(s => `<div class="item"><div class="main" style="cursor:default"><div class="name">${esc(saleTitle(s))}</div>
@@ -1190,7 +1209,8 @@
       ${filterPanel('pf', defs, ui.pf)}
       <div class="row between"><span class="muted small">${list.length} shown · ${inCat.filter(p => qty(p.id)).length} of ${inCat.length} owned${(ui.pf.sort || ui.partsSort) === 'meta' ? ' · meta over ' + esc(WIN_NAME[ui.win].toLowerCase()) : ''}</span>
         <button class="btn btn-sm btn-ghost" id="addCustom">+ Custom</button></div>
-      ${list.length ? `<div class="list">${list.map(partRow).join('')}</div>` : '<div class="card empty">No parts match.</div>'}
+      ${list.length ? `<div class="list">${list.slice(0, ui.partsLimit || 40).map(partRow).join('')}</div>
+        ${list.length > (ui.partsLimit || 40) ? `<button class="btn" data-more="parts" style="width:100%">Show more (${list.length - (ui.partsLimit || 40)} left)</button>` : ''}` : '<div class="card empty">No parts match.</div>'}
     </div>`;
     const inp = $('partsQ'); inp.oninput = () => { ui.partsQ = inp.value; const pos = inp.selectionStart; renderParts(); const n = $('partsQ'); n.focus(); n.setSelectionRange(pos, pos); };
   }
@@ -1228,7 +1248,8 @@
       ${filterPanel('sf', SET_FILTERS, ui.sf)}
       <div class="muted small">${list.length} set${list.length === 1 ? '' : 's'} shown</div>
       ${brand === 'hb' ? '<div class="note">Hasbro list from the Fandom product list (Nov 2026). A few packs with unclear contents are left out. Use “+ Custom” on Parts for anything missing.</div>' : ''}
-      <div class="sets-grid">${list.map(setCard).join('') || '<div class="card empty">No sets match.</div>'}</div>
+      <div class="sets-grid">${list.slice(0, ui.setsLimit || 24).map(setCard).join('') || '<div class="card empty">No sets match.</div>'}</div>
+      ${list.length > (ui.setsLimit || 24) ? `<button class="btn" data-more="sets" style="width:100%">Show more (${list.length - (ui.setsLimit || 24)} left)</button>` : ''}
     </div>`;
     const inp = $('setsQ'); inp.oninput = () => { ui.setsQ = inp.value; const pos = inp.selectionStart; renderSets(); const n = $('setsQ'); n.focus(); n.setSelectionRange(pos, pos); };
   }
@@ -2231,6 +2252,9 @@
     else if (t.id === 'logLot') { if (!ui.lot || ui.lot.brand !== brand) ui.lot = { brand, name: '', date: today(), price: '', note: '', q: '', cat: 'all', items: {} }; lotDialog(); }
     else if (d.fclear) { const g = d.fclear; ui[g] = Object.fromEntries(Object.entries(ui[g]).filter(([k]) => ['show', 'type', 'sort'].includes(k))); try { localStorage.setItem('beyvault-' + g, JSON.stringify(ui[g])); } catch (x) {} (g === 'pf' ? renderParts : renderSets)(); }
     else if (d.fillprices) fillPricesDialog();
+    else if (d.more) { const y = scrollY; if (d.more === 'parts') { ui.partsLimit = (ui.partsLimit || 40) + 60; renderParts(); } else { ui.setsLimit = (ui.setsLimit || 24) + 36; renderSets(); } scrollTo(0, y); }
+    else if (d.buyall !== undefined) { ui.buyAll = d.buyall === '1'; renderHome(); if (!ui.buyAll) $('purchases')?.scrollIntoView(); }
+    else if (d.showowned || d.showwish) { ui.pf.show = d.showowned ? 'owned' : 'wish'; ui.partsCat = 'all'; try { localStorage.setItem('beyvault-pf', JSON.stringify(ui.pf)); } catch (x) {} go('parts'); }
     else if (d.alerts) alertsDialog();
     else if (d.untarget) { const k = d.untarget, v = S.target[k]; delete S.target[k]; save(''); alertsDialog(); toast('Stopped watching', () => { S.target[k] = v; save('Watching again'); }); }
     else if (t.id === 'tgtSave') { let n = 0; document.querySelectorAll('[data-tgt]').forEach(i => { const v = parsePrice(i.value); if (v) { S.target[i.dataset.tgt] = v; n++; } });
