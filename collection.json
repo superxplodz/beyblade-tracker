@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updatedAt": 1796224976264,
+ "updatedAt": 1796532435461,
  "owned": {
   "tt:lock:emperor@tt:p:cx-11-emperor-might-deck-set#0": 1,
   "tt:main:might@tt:p:cx-11-emperor-might-deck-set#0": 1,
@@ -54,7 +54,7 @@
   "tt:ratchet:3-60@tt:p:bx-31-random-booster-vol-3#1": 1,
   "tt:bit:l@tt:p:ux-15-shark-scale-deck-set#1": 2,
   "tt:rblade:glory-valkyrie@tt:p:ux-20-starter-glory-valkyrie-lf#0": 1,
-  "tt:bit:j@tt:p:ux-17-starter-meteor-dragoon-3-70j#0": 1,
+  "tt:bit:j@tt:p:ux-17-starter-meteor-dragoon-3-70j#0": 2,
   "tt:ratchet:1-70@tt:p:cx-20-customize-set-c#x": 1,
   "tt:blade:hells-hammer@tt:p:ux-02-starter-hells-hammer-3-70h#0": 1,
   "tt:ratchet:3-85@tt:p:ux-10-customize-set-u#0": 1,
@@ -77,12 +77,29 @@
   "tt:blade:phoenix-wing@tt:p:bx-23-starter-phoenix-wing-9-60gf#0": 1,
   "tt:ratchet:9-60@tt:p:bx-23-starter-phoenix-wing-9-60gf#0": 1,
   "tt:bit:gf@tt:p:bx-23-starter-phoenix-wing-9-60gf#0": 1,
-  "tt:launcher:winder-launcher@tt:p:bx-23-starter-phoenix-wing-9-60gf#x": 1
+  "tt:launcher:winder-launcher@tt:p:bx-23-starter-phoenix-wing-9-60gf#x": 1,
+  "tt:blade:meteor-dragoon@tt:p:ux-17-starter-meteor-dragoon-3-70j#0": 1,
+  "tt:ratchet:3-70@tt:p:ux-17-starter-meteor-dragoon-3-70j#0": 1,
+  "tt:launcher:winder-launcher@tt:p:ux-17-starter-meteor-dragoon-3-70j#x": 1
  },
  "wish": {},
  "want": {},
  "notes": {},
  "purchases": [
+  {
+   "id": "umxbd0yyt",
+   "pid": "tt:p:ux-17-starter-meteor-dragoon-3-70j",
+   "bey": "all",
+   "parts": [
+    "tt:blade:meteor-dragoon@tt:p:ux-17-starter-meteor-dragoon-3-70j#0",
+    "tt:ratchet:3-70@tt:p:ux-17-starter-meteor-dragoon-3-70j#0",
+    "tt:bit:j@tt:p:ux-17-starter-meteor-dragoon-3-70j#0",
+    "tt:launcher:winder-launcher@tt:p:ux-17-starter-meteor-dragoon-3-70j#x"
+   ],
+   "date": "2026-12-06",
+   "price": 312000,
+   "note": ""
+  },
   {
    "id": "umx69z1xk",
    "pid": "tt:p:bx-23-starter-phoenix-wing-9-60gf",
