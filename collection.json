@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updatedAt": 1796650054428,
+ "updatedAt": 1796650066394,
  "owned": {
   "tt:lock:emperor@tt:p:cx-11-emperor-might-deck-set#0": 1,
   "tt:main:might@tt:p:cx-11-emperor-might-deck-set#0": 1,
@@ -122,7 +122,7 @@
    "id": "umxdb1ycc",
    "lot": true,
    "brand": "tt",
-   "name": "Facebook lot 7",
+   "name": "Facebook lot 1",
    "parts": [
     "tt:blade:cobalt-dragoon@tt:p:bx-48-random-booster-vol-9#0",
     "tt:blade:wyvern-hover@tt:p:ux-00-wyvern-hover-2-80gn#0",
