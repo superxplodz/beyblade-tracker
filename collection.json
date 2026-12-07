@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updatedAt": 1796532435461,
+ "updatedAt": 1796649503821,
  "owned": {
   "tt:lock:emperor@tt:p:cx-11-emperor-might-deck-set#0": 1,
   "tt:main:might@tt:p:cx-11-emperor-might-deck-set#0": 1,
@@ -80,12 +80,30 @@
   "tt:launcher:winder-launcher@tt:p:bx-23-starter-phoenix-wing-9-60gf#x": 1,
   "tt:blade:meteor-dragoon@tt:p:ux-17-starter-meteor-dragoon-3-70j#0": 1,
   "tt:ratchet:3-70@tt:p:ux-17-starter-meteor-dragoon-3-70j#0": 1,
-  "tt:launcher:winder-launcher@tt:p:ux-17-starter-meteor-dragoon-3-70j#x": 1
+  "tt:launcher:winder-launcher@tt:p:ux-17-starter-meteor-dragoon-3-70j#x": 1,
+  "tt:blade:luster-dragoon@tt:p:bx-52-starter-luster-dragoon-6-60lc#0": 1,
+  "tt:ratchet:6-60@tt:p:bx-52-starter-luster-dragoon-6-60lc#0": 1,
+  "tt:bit:lc@tt:p:bx-52-starter-luster-dragoon-6-60lc#0": 1,
+  "tt:launcher:winder-launcher@tt:p:bx-52-starter-luster-dragoon-6-60lc#x": 1
  },
  "wish": {},
  "want": {},
  "notes": {},
  "purchases": [
+  {
+   "id": "umxdaq5hp",
+   "pid": "tt:p:bx-52-starter-luster-dragoon-6-60lc",
+   "bey": "all",
+   "parts": [
+    "tt:blade:luster-dragoon@tt:p:bx-52-starter-luster-dragoon-6-60lc#0",
+    "tt:ratchet:6-60@tt:p:bx-52-starter-luster-dragoon-6-60lc#0",
+    "tt:bit:lc@tt:p:bx-52-starter-luster-dragoon-6-60lc#0",
+    "tt:launcher:winder-launcher@tt:p:bx-52-starter-luster-dragoon-6-60lc#x"
+   ],
+   "date": "2026-12-07",
+   "price": 395000,
+   "note": ""
+  },
   {
    "id": "umxbd0yyt",
    "pid": "tt:p:ux-17-starter-meteor-dragoon-3-70j",
