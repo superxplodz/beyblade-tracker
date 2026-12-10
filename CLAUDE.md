@@ -51,7 +51,8 @@ Read this first. It is the compacted history of the project so a new session can
 ## Declutter (2026-12-10)
 - Background rings removed (`body::before` is a soft glow only), hero rings hidden.
 - `main.container` gets top padding. Bigger section gaps and list rows (12px 14px).
-- Parts and Sets: Filters is a compact 4th toolbar cell ("More"). It spans the full row when open.
+- Parts and Sets layout: search + Filters button (`findBar()`, badge = active count incl. Show/Type). Chips. Filter sheet (`filterSheet()`, `ui.pfOpen`/`ui.sfOpen`, Clear all + Done). Then `listhead`: count, "clear N filters" link, compact Sort (`sortPick()`). "Add a custom part" sits under the Parts list. Old `toolbar`/`toolSelect`/`filterPanel` are gone.
+- Decks: empty slots hide the thumbnail row.
 - Set price line hides "from" when it equals the market price. Meta watch text no longer repeats "Dropping".
 
 ## UI cleanup (2026-12-03 evening)

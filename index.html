@@ -260,18 +260,17 @@
   .monthrow .bar { display: block; }
   .fillrow { flex-wrap: wrap; }
   .sellbtn { min-height: 32px; margin-left: 4px; }
-  .filters { padding: 10px 12px; } .filters summary { cursor: pointer; list-style: none; min-height: 32px; }
-  .toolbar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; align-items: end; }
-  .toolbar-2 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  @media (max-width: 560px) { .toolbar { grid-template-columns: 1fr 1fr; } .toolbar-2 .tool:first-child { grid-column: 1 / -1; } }
-  .tool-f:has(details[open]) { grid-column: 1 / -1; }
-  .tool .filters { padding: 0; border-radius: var(--r-md); margin: 0; }
-  .tool .filters > summary { min-height: 40px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; }
-  .tool .filters[open] > summary { border-bottom: 1px solid var(--border); }
-  .tool .filters .filter-grid { padding: 12px; } .tool .filters [data-fclear] { margin: 0 12px 12px !important; }
-  #addCustom { white-space: nowrap; flex: none; }
-  .tool { display: flex; flex-direction: column; gap: 2px; min-width: 0; } .tool > span { font-size: var(--fs-xs); font-weight: 700; color: var(--muted); }
-  .tool select { min-height: 40px; padding-top: 6px; padding-bottom: 6px; }
+  .findbar { display: flex; gap: 8px; align-items: stretch; } .findbar .search { flex: 1; min-width: 0; }
+  .fbtn { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; min-height: 44px; border-radius: var(--r-md); }
+  .fbtn svg { width: 18px; height: 18px; } .fbtn[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
+  .fbtn .count { background: var(--accent); color: #fff; border-radius: 999px; font-size: 12px; min-width: 20px; height: 20px; display: inline-grid; place-items: center; padding: 0 6px; }
+  .fsheet { padding: 14px; } .fsheet .filter-grid { margin-top: 0; }
+  .fsheet-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+  .listhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; }
+  .sortpick { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); flex: none; }
+  .sortpick select { min-height: 36px; padding: 4px 28px 4px 10px; font-size: 14px; width: auto; max-width: 190px; }
+  .addcustom { width: 100%; }
+  .linkbtn { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; cursor: pointer; text-decoration: underline; }
   .filter-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 8px; }
   .nudge-soft { border-color: var(--border); }
   .shortcuts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: var(--s-3); }
@@ -1114,16 +1113,17 @@
   try { Object.assign(ui.pf, JSON.parse(localStorage.getItem('beyvault-pf') || '{}')); Object.assign(ui.sf, JSON.parse(localStorage.getItem('beyvault-sf') || '{}')); } catch (e) {}
   const applyFilters = (list, defs, state) => defs.reduce((l, [k, , opts]) => { const o = opts.find(([v]) => v === state[k]); return o && o[2] ? l.filter(o[2]) : l; }, list);
   const activeCount = (defs, state) => defs.filter(([k, , opts]) => state[k] && state[k] !== opts[0][0]).length;
-  // A compact panel of selects; data-fgroup says which state object ('pf' or 'sf') the select writes to
-  // Compact labelled select for a toolbar (writes ui[group][key] through the shared data-fgroup handler)
-  const toolSelect = (group, key, lbl, opts, val) => `<label class="tool"><span>${lbl}</span><select class="input" data-fgroup="${group}" data-fkey="${key}" aria-label="${lbl}">${opts.map(([v, l]) => `<option value="${v}" ${val === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`;
-  function filterPanel(group, defs, state, sorts, sortKey) {
-    const n = activeCount(defs, state);
-    return `<details class="card filters" ${ui[group + 'Open'] ? 'open' : ''} data-fpanel="${group}"><summary class="row between"><b>Filters${n ? ` <span class="tag tag-up">${n} on</span>` : ''}</b>${chev}</summary>
-      <div class="filter-grid">${defs.map(([k, lbl, opts]) => `<label class="muted small">${lbl}<select class="input" data-fgroup="${group}" data-fkey="${k}">${opts.map(([v, l]) => `<option value="${v}" ${(state[k] || opts[0][0]) === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`).join('')}
-        ${sorts ? `<label class="muted small">Sort<select class="input" data-fgroup="${group}" data-fkey="sort">${sorts.map(([v, l]) => `<option value="${v}" ${(state.sort || sortKey) === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>` : ''}</div>
-      ${n ? `<button class="btn btn-sm" data-fclear="${group}" style="margin-top:8px">Clear filters</button>` : ''}</details>`;
+  const FICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>';
+  // Search box with a Filters button beside it; n = active filters (shown as a badge)
+  const findBar = (id, ph, val, group, n) => `<div class="findbar"><div class="search"><input class="input" id="${id}" placeholder="${ph}" value="${esc(val)}" autocomplete="off" enterkeyhint="search"></div>
+    <button class="btn fbtn" data-ftoggle="${group}" aria-expanded="${!!ui[group + 'Open']}">${FICON}<span>Filters</span>${n ? `<span class="count">${n}</span>` : ''}</button></div>`;
+  // Filter sheet: pre = [key, label, opts] rows shown first (Show, Type); defs = the rest
+  function filterSheet(group, rows, n) {
+    if (!ui[group + 'Open']) return '';
+    return `<div class="card fsheet"><div class="filter-grid">${rows.map(([k, lbl, opts]) => `<label class="muted small">${lbl}<select class="input" data-fgroup="${group}" data-fkey="${k}">${opts.map(([v, l]) => `<option value="${v}" ${(ui[group][k] || opts[0][0]) === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`).join('')}</div>
+      <div class="fsheet-foot">${n ? `<button class="btn btn-sm btn-ghost" data-fclear="${group}">Clear all</button>` : ''}<button class="btn btn-sm btn-primary" data-ftoggle="${group}">Done</button></div></div>`;
   }
+  const sortPick = (group, opts, val) => `<label class="sortpick">Sort<select class="input" data-fgroup="${group}" data-fkey="sort" aria-label="Sort">${opts.map(([v, l]) => `<option value="${v}" ${val === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`;
   function sortPartsBy(list, how) {
     const price = p => midPrice(p.id), st = p => pStat(p) || {}, cuts = p => st(p).cuts || st(p).comboCuts || 0;
     const nullLast = (f, dir = -1) => list.sort((a, b) => (f(a) == null) - (f(b) == null) || dir * ((f(a) ?? 0) - (f(b) ?? 0)) || byName(a, b));
@@ -1156,18 +1156,16 @@
     if (type !== 'any') list = list.filter(p => partType(p) === type);
     if (q) list = list.filter(p => [p.name, p.code, p.alt, partType(p), KIND[p.kind]].join(' ').toLowerCase().includes(q));
     sortPartsBy(list, ui.pf.sort || ui.partsSort);
+    const nOn = activeCount(defs, ui.pf) + (show !== 'all') + (type !== 'any');
     const cats = [['all', 'All'], ...CATS.filter(([c]) => brandParts().some(p => catOf(p.kind) === c))];
     $('tab-parts').innerHTML = `<div class="stack">
-      <div class="search"><input class="input" id="partsQ" placeholder="Search: Wizard Rod, 1-60, Hexa…" value="${esc(ui.partsQ)}" autocomplete="off" enterkeyhint="search"></div>
+      ${findBar('partsQ', 'Search: Wizard Rod, 1-60, Hexa…', ui.partsQ, 'pf', nOn)}
       <div class="chips">${cats.map(([k, n]) => `<button class="chip" data-pcat="${k}" aria-pressed="${ui.partsCat === k}">${n}</button>`).join('')}</div>
-      <div class="toolbar">
-        ${toolSelect('pf', 'show', 'Show', PART_SHOWS, show)}${toolSelect('pf', 'type', 'Type', PART_TYPES, type)}${toolSelect('pf', 'sort', 'Sort', PART_SORTS, ui.pf.sort || ui.partsSort)}
-        <div class="tool tool-f"><span>More</span>${filterPanel('pf', defs, ui.pf)}</div>
-      </div>
-      <div class="row between"><span class="muted small">${list.length} shown · ${inCat.filter(p => qty(p.id)).length} of ${inCat.length} owned${(ui.pf.sort || ui.partsSort) === 'meta' ? ' · meta over ' + esc(WIN_NAME[ui.win].toLowerCase()) : ''}</span>
-        <button class="btn btn-sm btn-ghost" id="addCustom">+ Custom</button></div>
+      ${filterSheet('pf', [['show', 'Show', PART_SHOWS], ['type', 'Type', PART_TYPES], ...defs], nOn)}
+      <div class="listhead"><span class="muted small">${list.length} shown · ${inCat.filter(p => qty(p.id)).length} owned${nOn && !ui.pfOpen ? ` · <button class="linkbtn" data-fclear="pf">clear ${nOn} filter${nOn > 1 ? 's' : ''}</button>` : ''}</span>${sortPick('pf', PART_SORTS, ui.pf.sort || ui.partsSort)}</div>
       ${list.length ? `<div class="list">${list.slice(0, ui.partsLimit || 40).map(partRow).join('')}</div>
         ${list.length > (ui.partsLimit || 40) ? `<button class="btn" data-more="parts" style="width:100%">Show more (${list.length - (ui.partsLimit || 40)} left)</button>` : ''}` : '<div class="card empty">No parts match.</div>'}
+      <button class="btn btn-ghost addcustom" id="addCustom">Part not listed? Add a custom part</button>
     </div>`;
     const inp = $('partsQ'); inp.oninput = () => { ui.partsQ = inp.value; const pos = inp.selectionStart; renderParts(); const n = $('partsQ'); n.focus(); n.setSelectionRange(pos, pos); };
   }
@@ -1196,13 +1194,14 @@
       const score = ss === 'need' ? p => ids(p).filter(id => !qty(id)).length : p => ids(p).reduce((t, id) => { const st = pStat(part(id) || {}); return t + (TIERV[st?.tier] || 0); }, 0);
       list = [...list].sort((a, b) => score(b) - score(a) || num(a) - num(b));
     }
+    const snOn = activeCount(SET_FILTERS, ui.sf) + (sshow !== 'all');
     const lines = brand === 'tt' ? [['all', 'All'], ['BX', 'BX'], ['UX', 'UX'], ['CX', 'CX'], ['random', 'Random boosters'], ['limited', 'Limited & collab'], ['acc', 'Accessories']] : [['all', 'All'], ['limited', 'Collabs'], ['acc', 'Stadiums & launchers']];
     $('tab-sets').innerHTML = `<div class="stack">
-      <div class="search"><input class="input" id="setsQ" placeholder="Search sets: CX-11, Shark Scale…" value="${esc(ui.setsQ)}" autocomplete="off" enterkeyhint="search"></div>
+      ${findBar('setsQ', 'Search sets: CX-11, Shark Scale…', ui.setsQ, 'sf', snOn)}
       <div class="chips">${lines.map(([k, n]) => `<button class="chip" data-sline="${k}" aria-pressed="${ui.setsLine === k}">${n}</button>`).join('')}
 </div>
-      <div class="toolbar toolbar-2">${toolSelect('sf', 'show', 'Show', [['all', 'All sets'], ['bought', 'Bought'], ['want', 'Want to buy']], sshow)}${toolSelect('sf', 'sort', 'Sort', SET_SORTS, ui.sf.sort || 'code')}<div class="tool tool-f"><span>More</span>${filterPanel('sf', SET_FILTERS, ui.sf)}</div></div>
-      <div class="muted small">${list.length} set${list.length === 1 ? '' : 's'} shown</div>
+      ${filterSheet('sf', [['show', 'Show', [['all', 'All sets'], ['bought', 'Bought'], ['want', 'Want to buy']]], ...SET_FILTERS], snOn)}
+      <div class="listhead"><span class="muted small">${list.length} set${list.length === 1 ? '' : 's'} shown${snOn && !ui.sfOpen ? ` · <button class="linkbtn" data-fclear="sf">clear ${snOn} filter${snOn > 1 ? 's' : ''}</button>` : ''}</span>${sortPick('sf', SET_SORTS, ui.sf.sort || 'code')}</div>
       ${brand === 'hb' ? '<div class="note">Hasbro list from the Fandom product list (Nov 2026). A few packs with unclear contents are left out. Use “+ Custom” on Parts for anything missing.</div>' : ''}
       <div class="sets-grid">${list.slice(0, ui.setsLimit || 24).map(setCard).join('') || '<div class="card empty">No sets match.</div>'}</div>
       ${list.length > (ui.setsLimit || 24) ? `<button class="btn" data-more="sets" style="width:100%">Show more (${list.length - (ui.setsLimit || 24)} left)</button>` : ''}
@@ -1474,8 +1473,8 @@
       ${!dupes.length && Object.keys(used).length ? `<div class="okbox">Legal 3on3 deck.${notOwned.length ? ' Still need: ' + esc(notOwned.join(', ')) : ' You own every part.'}</div>` : ''}
       <div class="grid grid-3">${d.slots.map((s, i) => `<div class="card slot" data-n="${i + 1}">
         <div class="row between"><div class="seg"><button data-mode="${i}:bx" aria-pressed="${s.mode === 'bx'}">BX / UX</button><button data-mode="${i}:cx" aria-pressed="${s.mode === 'cx'}">CX</button></div></div>
-        <div class="row" style="gap:0;min-height:30px">${slotIds(s).map(id => img(part(id).img, '', 'thumb-sm')).join('')}</div>
-        <div class="bey">${esc(slotName(s)) || '<span class="muted">Pick parts or tap “Use” on a combo</span>'}</div>
+        ${slotIds(s).length ? `<div class="row" style="gap:0;min-height:30px">${slotIds(s).map(id => img(part(id).img, '', 'thumb-sm')).join('')}</div>` : ''}
+        <div class="bey">${esc(slotName(s)) || '<span class="muted">Empty slot</span>'}</div>
         <div class="muted small">${esc(weight(s))}${s.src ? ' · ' + esc(s.src) : ''}</div>
         ${SLOT_FIELDS[s.mode].filter(([f]) => !slotHidden(s, f)).map(([f, kinds]) =>
           `<label>${FIELD_NAME[f]}<select class="input" data-slot="${i}:${f}">${options(kinds, s.p[f], i)}</select></label>`).join('')}
@@ -2206,7 +2205,8 @@
     else if (t.id === 'addCustom') customDialog();
     else if (t.id === 'logSet') logSetDialog();
     else if (t.id === 'logLot') { if (!ui.lot || ui.lot.brand !== brand) ui.lot = { brand, name: '', date: today(), price: '', note: '', q: '', cat: 'all', items: {} }; lotDialog(); }
-    else if (d.fclear) { const g = d.fclear; ui[g] = Object.fromEntries(Object.entries(ui[g]).filter(([k]) => ['show', 'type', 'sort'].includes(k))); try { localStorage.setItem('beyvault-' + g, JSON.stringify(ui[g])); } catch (x) {} (g === 'pf' ? renderParts : renderSets)(); }
+    else if (d.ftoggle) { const g = d.ftoggle; ui[g + 'Open'] = !ui[g + 'Open']; (g === 'pf' ? renderParts : renderSets)(); }
+    else if (d.fclear) { const g = d.fclear; ui[g] = ui[g].sort ? { sort: ui[g].sort } : {}; try { localStorage.setItem('beyvault-' + g, JSON.stringify(ui[g])); } catch (x) {} (g === 'pf' ? renderParts : renderSets)(); }
     else if (d.fillprices) fillPricesDialog();
     else if (d.more) { const y = scrollY; if (d.more === 'parts') { ui.partsLimit = (ui.partsLimit || 40) + 60; renderParts(); } else { ui.setsLimit = (ui.setsLimit || 24) + 36; renderSets(); } scrollTo(0, y); }
     else if (d.buyall !== undefined) { ui.buyAll = d.buyall === '1'; renderHome(); if (!ui.buyAll) $('purchases')?.scrollIntoView(); }
@@ -2268,7 +2268,6 @@
   });
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
   // Remember whether a "More filters" panel is open across re-renders
-  document.addEventListener('toggle', e => { const g = e.target.dataset?.fpanel; if (g) ui[g + 'Open'] = e.target.open; }, true);
   // Closing the edit dialog without saving discards the draft, including colours made in it
   dlg.addEventListener('close', () => { if (dlg.open) return; const E = ui.eb; if (E && !E.saved) E.newCvars.forEach(dropCvar); ui.eb = null; });
   // Ask, move, then reopen whichever dialog was showing
@@ -2286,7 +2285,7 @@
     if (t.dataset.ebbox != null && ui.eb) { ebBoxToggle(+t.dataset.ebbox, t.checked); return; }
     if (t.id === 'buyMonthSel') { ui.buyMonth = t.value; renderHome(); return; }
     if (t.id === 'muOpp') { ui.muOpp = t.value; renderMeta(); return; }
-    if (t.dataset.fgroup) { const g = t.dataset.fgroup; ui[g][t.dataset.fkey] = t.value; if (!['show', 'type', 'sort'].includes(t.dataset.fkey)) ui[g + 'Open'] = true;
+    if (t.dataset.fgroup) { const g = t.dataset.fgroup; ui[g][t.dataset.fkey] = t.value; if (t.dataset.fkey !== 'sort') ui[g + 'Open'] = true;
       try { localStorage.setItem('beyvault-' + g, JSON.stringify(ui[g])); } catch (x) {}
       (g === 'pf' ? renderParts : renderSets)(); return; }
     if (t.dataset.slot) { const [i, f] = t.dataset.slot.split(':'); const s = ui.deck.slots[i]; if (t.value) s.p[f] = t.value; else delete s.p[f]; delete s.src; renderDecks(); }
