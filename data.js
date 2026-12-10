@@ -59,6 +59,8 @@ window.CATALOG = (() => {
   const TT_BLADES = {
     'Dran Sword': ['BX', 'Attack', 34.9, 'R', 'Sword Dran'], 'Hells Scythe': ['BX', 'Balance', 33.7, 'R', 'Scythe Incendio'],
     'Wizard Arrow': ['BX', 'Stamina', 31.8, 'R', 'Arrow Wizard'], 'Knight Shield': ['BX', 'Defense', 32.5, 'R', 'Helm Knight'],
+    // Version 2.0 remolds: heavier, separate parts (BeyWarehouse, BeysAndBricks, Mall of Toys). Weights not published yet.
+    'Dran Sword 2.0': ['BX', 'Attack', null, 'R', 'Sword Dran'], 'Wizard Arrow 2.0': ['BX', 'Stamina', null, 'R', 'Arrow Wizard'], 'Knight Shield 2.0': ['BX', 'Defense', null, 'R', 'Helm Knight'],
     'Knight Lance': ['BX', 'Defense', 32.7, 'R', 'Lance Knight'], 'Shark Edge': ['BX', 'Attack', 34.5, 'R', 'Keel Shark'],
     'Leon Claw': ['BX', 'Balance', 31.4, 'R', 'Claw Leon'], 'Viper Tail': ['BX', 'Stamina', 34.6, 'R', 'Tail Viper'],
     'Rhino Horn': ['BX', 'Defense', 32.8, 'R', 'Horn Rhino'], 'Dran Dagger': ['BX', 'Attack', 35.2, 'R', 'Dagger Dran'],
@@ -175,7 +177,7 @@ window.CATALOG = (() => {
     ['BX-50', 'Random Booster Vol.11', ['Heavens Ring|0-80|DS', 'Heavens Ring|6-60|TP', 'Impact Drake|7-55|FB', 'Ghost Circle|M-85|DS', '@Wolf/Flame/D|9-65|L', '@Cerberus/Reaper/B|0-80|WB'], null, { random: true }],
     ['BX-51', 'String Launcher (Black×Green)', [], ['acc:String Launcher']],
     ['BX-52', 'Starter Luster Dragoon 6-60LC', ['Luster Dragoon|6-60|LC']],
-    ['BX-53', 'All-in-One Set', ['Aero Pegasus|3-70|A', 'Wizard Arrow|4-80|B', 'Knight Shield|3-80|N'], ['acc:Xtreme Stadium', 'acc:Ripcord Launcher', 'acc:String Launcher']],
+    ['BX-53', 'All-in-One Set', ['Aero Pegasus|3-70|A', 'Wizard Arrow 2.0|4-80|B', 'Knight Shield 2.0|3-80|N'], ['acc:Xtreme Stadium', 'acc:Ripcord Launcher', 'acc:String Launcher']],
     ['BX-56', 'String Launcher L (White×Violet)', [], ['acc:String Launcher L (left spin)']],
     ['BX-57', '3on3 Deck Case Black Ver.', [], ['acc:3on3 Deck Case (Black)']],
     ['BX-00', 'Xtreme Stadium Red (Takara Tomy Mall)', [], ['acc:Xtreme Stadium (Red)'], { limited: true }],
@@ -208,6 +210,7 @@ window.CATALOG = (() => {
     ['BX-00', 'G1 prize: Dran Sword 3-60F Metal Coat: Bronze', ['Dran Sword|3-60|F']],
     ['BX-00', 'G1 prize: Dran Sword 3-60F Metal Coat: Silver', ['Dran Sword|3-60|F']],
     ['BX-00', 'G1 prize: Dran Sword 3-60F Metal Coat: Gold', ['Dran Sword|3-60|F']],
+    ['BX-00', 'B4 limited: Dran Sword 3-60F Version 2.0', ['Dran Sword 2.0|3-60|F']],
     ['BX-00', 'CoroCoro: Phoenix Feather blade', [], ['blade:Phoenix Feather']],
     ['BX-00', 'Booster Hells Scythe 3-80F (SP X Bey)', ['Hells Scythe|3-80|F']],
     ['BX-00', 'Booster Dran Sword 3-60F (Sushiro Hong Kong edition)', ['Dran Sword|3-60|F']],

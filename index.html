@@ -557,7 +557,7 @@
       const cs = (b.combos || []).map(c => {
         const parts = [b.slug, c.ratchet ? 'ratchet-' + bcSlug(c.ratchet) : null, 'bit-' + bcSlug(c.bit)].filter(Boolean);
         return { slug: `${b.slug}-${c.ratchet ? bcSlug(c.ratchet) + '-' : ''}${bcSlug(c.bit)}`, parts, name: `${b.name} ${c.ratchet ? c.ratchet + ' ' : ''}${c.bit}`,
-          pct: [Math.round(b.share * c.of) / 100, b.first], cuts: Math.max(1, Math.round((b.decks || 0) * c.of / 100)) };
+          pct: [Math.round(b.share * c.of) / 100, null] /* BeyCrate has no per-combo 1st rate */, cuts: Math.max(1, Math.round((b.decks || 0) * c.of / 100)) };
       });
       combos.push(...cs);
       return { blade: b.slug, type: '', tier: bcTier(b), winShare: b.share, firstRate: b.first, cuts: b.decks, combo: cs[0] || null };
@@ -597,7 +597,9 @@
   }
   // BEYWATCH slug -> candidate part ids in the current brand
   // BEYWATCH names that differ from the catalogue (checked against Fandom, Nov 2026)
-  const SLUG_ALIAS = { 'lightning-l-drago-rapid-hit-type': 'lightning-l-drago', 'lightning-l-drago-upper-type': 'lightning-l-drago', antler: 'antlers', 'bit-disk-ball': 'bit-disc-ball' };
+  const SLUG_ALIAS = { 'lightning-l-drago-rapid-hit-type': 'lightning-l-drago', 'lightning-l-drago-upper-type': 'lightning-l-drago', antler: 'antlers', 'bit-disk-ball': 'bit-disc-ball',
+    // BeyCrate lists Version 2.0 remolds as "<Blade> 2"
+    'knight-shield-2': 'knight-shield-2-0', 'wizard-arrow-2': 'wizard-arrow-2-0', 'dran-sword-2': 'dran-sword-2-0' };
   function resolve(slug, b = brand) {
     if (!idx) buildIndex();
     slug = SLUG_ALIAS[slug] || slug;

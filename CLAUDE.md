@@ -45,7 +45,8 @@ Read this first. It is the compacted history of the project so a new session can
 - Other meta sources checked 2026-12-03: the WBO-thread analysis sheet (Ryan Woodman) is CC BY-NC-ND, so no derivative use. albertocabasvidani combo-finder is opinion-weighted. BEYWATCH and BeyCrate both come from the WBO Winners Thread, so adding more WBO-derived sites adds no new data.
 - Price scan priority: Settings or Home → "Scan list", or open `/#scanlist`. `scanList()` = next buys, heating blades, top meta parts you lack, wishlist. **The weekly price scan must open https://beyvault.superxplodz.biz.id/#scanlist first and scan that list before anything else.**
 - BeyCrate HTML: rows are `<li data-rank data-rate>` → `details.row[data-slug]`; Astro adds `data-astro-cid-*` attributes, stripped before parsing. Under 12 decks shows "1st in X of Y". Debug: dispatch the workflow with `debug=true`.
-- Unmatched in TT (2026-12-03): Hasbro-only collabs and blades, plus `knight-shield-2`, `dran-sword-2`, `wizard-arrow-2` (BeyCrate gives no product info; Knight Shield 2 first podium 22 Oct 2026, Hasbro name Helm Knight). Check with `?debug` and `__bv.resolve(slug)`.
+- Version 2.0 remolds (added 2026-12-10): `Knight Shield 2.0` and `Wizard Arrow 2.0` come from BX-53 All-in-One Set, `Dran Sword 2.0` from a BX-00 B4 store limited booster (BeyWarehouse, BeysAndBricks, Mall of Toys agree). Separate parts, weights unknown. BeyCrate slugs `*-2` map via `SLUG_ALIAS`. Still unmatched: Hasbro-only collabs and blades. Check with `?debug` and `__bv.resolve(slug)`.
+- BeyCrate combos carry no 1st rate (`pct[1] = null`); BeyCrate only publishes % 1st per blade.
 
 ## UI cleanup (2026-12-03 evening)
 - Parts: search, category chips, then a toolbar of 3 selects (Show, Type, Sort) stored in `ui.pf.show/type/sort` (localStorage `beyvault-pf`), then a "Filters" panel. `toolSelect()` builds toolbar selects; toolbar changes don't pop the panel open; "Clear filters" keeps show/type/sort.
