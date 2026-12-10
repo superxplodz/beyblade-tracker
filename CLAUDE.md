@@ -52,7 +52,11 @@ Read this first. It is the compacted history of the project so a new session can
 - Background rings removed (`body::before` is a soft glow only), hero rings hidden.
 - `main.container` gets top padding. Bigger section gaps and list rows (12px 14px).
 - Parts and Sets layout: search + Filters button (`findBar()`, badge = active count incl. Show/Type). Chips. Filter sheet (`filterSheet()`, `ui.pfOpen`/`ui.sfOpen`, Clear all + Done). Then `listhead`: count, "clear N filters" link, compact Sort (`sortPick()`). "Add a custom part" sits under the Parts list. Old `toolbar`/`toolSelect`/`filterPanel` are gone.
-- Decks: empty slots hide the thumbnail row.
+- Decks: empty slots hide the thumbnail row. Auto-fill buttons are 2 shortcut cards, then name + Save, then Only-owned toggle with Clear/Share. Slot fields are label-left grids.
+- Home: hero holds counts (Unique parts tile opens owned Parts), money tiles 2-up, and a Completion bar (`details.complete`). Shortcut grid: Log a set, Loose parts, deals/spares/scan list (4 across on desktop). "Your collection" section removed. Purchases shows 3.
+- Meta: source stamp moved to a note at the bottom. Top combos page 20 at a time (`ui.comboLimit`, `data-more="combos"`).
+- Settings order: Theme, Sync, Colour copies, Backup, Meta and prices, Phone app, Reset.
+- Footer credits collapse into a "Data sources and credits" details.
 - Set price line hides "from" when it equals the market price. Meta watch text no longer repeats "Dropping".
 
 ## UI cleanup (2026-12-03 evening)
