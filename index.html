@@ -45,7 +45,7 @@
   body { margin: 0; font-family: var(--font); font-size: var(--fs-md); line-height: 1.5; color: var(--text); min-height: 100vh; background: var(--bg); }
   /* Stadium rings behind everything */
   body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-    background: repeating-radial-gradient(circle at 50% -120px, transparent 0 46px, var(--ring) 46px 48px),
+    background:
       radial-gradient(900px 420px at 50% -80px, var(--accent-soft), transparent 70%); }
   button, input, select, textarea { font: inherit; color: inherit; }
   :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--r-sm); }
@@ -113,8 +113,8 @@
   .bottomnav button[aria-selected="true"] { color: var(--accent); }
   @media (min-width: 900px) { .bottomnav { display: none; } }
 
-  main { padding: var(--s-4) 0 calc(var(--nav-h) + 40px); }
-  @media (min-width: 900px) { main { padding-bottom: var(--s-6); } }
+  main.container { padding-top: var(--s-5); padding-bottom: calc(var(--nav-h) + 48px); }
+  @media (min-width: 900px) { main.container { padding-top: var(--s-6); padding-bottom: var(--s-6); } }
   .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: var(--s-4); }
   .stack { display: flex; flex-direction: column; gap: var(--s-3); }
   .row { display: flex; align-items: center; gap: var(--s-3); }
@@ -126,7 +126,7 @@
   .sets-grid { display: grid; gap: var(--s-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); }
   h2 { font-size: var(--fs-lg); margin: 0; letter-spacing: -.01em; }
   h3 { font-size: var(--fs-xs); margin: 0; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; font-weight: 800; }
-  .section-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); margin: var(--s-5) 0 var(--s-2); }
+  .section-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); margin: var(--s-6) 0 var(--s-3); }
   .section-head h2::before { content: ""; display: inline-block; width: 10px; height: 18px; margin-right: 10px; vertical-align: -3px;
     background: linear-gradient(135deg, var(--accent), var(--accent-2)); clip-path: polygon(30% 0, 100% 0, 70% 100%, 0 100%); }
   .first { margin-top: 0; }
@@ -134,7 +134,7 @@
   /* Hero + tiles */
   .hero { position: relative; overflow: hidden; border-radius: var(--r-lg); padding: var(--s-5) var(--s-4); border: 1px solid var(--border);
     background: radial-gradient(circle at 92% 50%, var(--accent-soft), transparent 55%), var(--surface); }
-  .hero::after { content: ""; position: absolute; right: -60px; top: 50%; width: 220px; height: 220px; transform: translateY(-50%); border-radius: 50%;
+  .hero::after { display: none; content: ""; position: absolute; right: -60px; top: 50%; width: 220px; height: 220px; transform: translateY(-50%); border-radius: 50%;
     background: repeating-radial-gradient(circle, transparent 0 16px, var(--ring) 16px 18px); opacity: .9; }
   .hero h2 { font-size: var(--fs-xl); }
   .tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--s-3); margin-top: var(--s-4); position: relative; z-index: 1; }
@@ -148,7 +148,7 @@
 
   /* Part rows */
   .list { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden; }
-  .item { display: flex; align-items: center; gap: var(--s-3); padding: 10px var(--s-3); border-top: 1px solid var(--border); min-height: 64px; }
+  .item { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-top: 1px solid var(--border); min-height: 68px; }
   .item:first-child { border-top: 0; }
   .item .main { flex: 1; min-width: 0; cursor: pointer; }
   .item .name { font-weight: 700; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.25; }
@@ -261,9 +261,15 @@
   .fillrow { flex-wrap: wrap; }
   .sellbtn { min-height: 32px; margin-left: 4px; }
   .filters { padding: 10px 12px; } .filters summary { cursor: pointer; list-style: none; min-height: 32px; }
-  .toolbar { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 8px; }
-  @media (max-width: 420px) { .toolbar { grid-template-columns: 1fr 1fr; } .toolbar .tool:last-child { grid-column: 1 / -1; } }
-  .toolbar-2 { grid-template-columns: 1fr 1fr !important; } .toolbar-2 .tool:last-child { grid-column: auto !important; }
+  .toolbar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; align-items: end; }
+  .toolbar-2 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (max-width: 560px) { .toolbar { grid-template-columns: 1fr 1fr; } .toolbar-2 .tool:first-child { grid-column: 1 / -1; } }
+  .tool-f:has(details[open]) { grid-column: 1 / -1; }
+  .tool .filters { padding: 0; border-radius: var(--r-md); margin: 0; }
+  .tool .filters > summary { min-height: 40px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; }
+  .tool .filters[open] > summary { border-bottom: 1px solid var(--border); }
+  .tool .filters .filter-grid { padding: 12px; } .tool .filters [data-fclear] { margin: 0 12px 12px !important; }
+  #addCustom { white-space: nowrap; flex: none; }
   .tool { display: flex; flex-direction: column; gap: 2px; min-width: 0; } .tool > span { font-size: var(--fs-xs); font-weight: 700; color: var(--muted); }
   .tool select { min-height: 40px; padding-top: 6px; padding-bottom: 6px; }
   .filter-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 8px; }
@@ -300,12 +306,7 @@
   .chip.t-Attack[aria-pressed="true"] { background: var(--atk); border-color: var(--atk); } .chip.t-Defense[aria-pressed="true"] { background: var(--def); border-color: var(--def); }
   .chip.t-Stamina[aria-pressed="true"] { background: var(--sta); border-color: var(--sta); } .chip.t-Balance[aria-pressed="true"] { background: var(--bal); border-color: var(--bal); }
   .chip[aria-pressed="true"] .tdot { background: #fff; }
-  .lock { min-height: 100vh; display: grid; place-items: center; padding: var(--s-4); }
-  .lock-card { width: 100%; max-width: 380px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: var(--s-6) var(--s-5);
     box-shadow: var(--shadow); display: flex; flex-direction: column; gap: var(--s-3); }
-  .lock-card .bey-logo { width: 64px; height: 64px; }
-  .lock-card .bey-logo .spin { animation: spin 3s linear infinite; }
-  .lock-card h1 { margin: 0; font-size: var(--fs-xl); } .lock-card p { margin: 0; }
   footer { color: var(--subtle); font-size: var(--fs-xs); padding: var(--s-5) 0 calc(var(--nav-h) + 24px); border-top: 1px solid var(--border); }
   @media (min-width: 900px) { footer { padding-bottom: var(--s-5); } }
   footer a { color: var(--muted); }
@@ -326,19 +327,6 @@
     <path d="M27 27l10 10M37 27L27 37" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/>
   </symbol>
 </svg>
-<div class="lock" id="lock" hidden>
-  <form class="lock-card" id="lockForm" autocomplete="on">
-    <svg class="bey-logo"><use href="#bey"/></svg>
-    <h1 id="lockTitle">Bey Vault</h1>
-    <p class="muted" id="lockText">Sign in to open your collection.</p>
-    <input class="input" id="lockUser" name="username" autocomplete="username" placeholder="Username" required>
-    <input class="input" id="lockPass" name="password" type="password" autocomplete="current-password" placeholder="Password" required>
-    <input class="input" id="lockPass2" type="password" autocomplete="new-password" placeholder="Repeat password" hidden>
-    <label class="muted" style="font-size:14px;display:flex;gap:8px;align-items:center"><input type="checkbox" id="lockRemember" checked> Stay signed in on this device</label>
-    <button class="btn btn-primary" id="lockBtn" type="submit" style="min-height:48px">Sign in</button>
-    <p class="muted" id="lockMsg" style="font-size:13px;min-height:1.2em"></p>
-  </form>
-</div>
 <div id="app" hidden>
 <header>
   <div class="container">
@@ -717,33 +705,8 @@
   }
 
   // ---------- Saving ----------
-  // ---------- Encryption (username + password -> AES-256-GCM key via PBKDF2) ----------
-  const ENC_KEY = 'beyvault-enc-v1', KEY_STORE = 'beyvault-key-v1', ITER = 310000;
-  const te = new TextEncoder(), td = new TextDecoder();
-  const toB64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
-  const fromB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-  let cryptoKey = null, envSalt = null;
-  async function deriveKey(user, pass, salt) {
-    const base = await crypto.subtle.importKey('raw', te.encode(pass), 'PBKDF2', false, ['deriveKey']);
-    const fullSalt = new Uint8Array([...te.encode(user.trim().toLowerCase() + '|'), ...salt]);
-    return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: fullSalt, iterations: ITER, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']);
-  }
-  async function open(env, key) {
-    const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(env.iv) }, key, fromB64(env.ct));
-    return JSON.parse(td.decode(pt));
-  }
-  const localEnv = () => { try { return JSON.parse(localStorage.getItem(ENC_KEY) || 'null'); } catch (e) { return null; } };
-  async function rememberKey(remember) {
-    const raw = toB64(await crypto.subtle.exportKey('raw', cryptoKey));
-    const rec = JSON.stringify({ salt: toB64(envSalt), key: raw });
-    try { sessionStorage.setItem(KEY_STORE, rec); if (remember) localStorage.setItem(KEY_STORE, rec); else localStorage.removeItem(KEY_STORE); } catch (e) {}
-  }
-  async function storedKey(env) {
-    let rec = null;
-    try { rec = JSON.parse(sessionStorage.getItem(KEY_STORE) || localStorage.getItem(KEY_STORE) || 'null'); } catch (e) {}
-    if (!rec || rec.salt !== env.salt) return null;
-    return crypto.subtle.importKey('raw', fromB64(rec.key), 'AES-GCM', true, ['encrypt', 'decrypt']);
-  }
+  // Old sign-in left these on some devices: an encrypted copy and a saved key. Drop them.
+  try { ['beyvault-enc-v1', 'beyvault-key-v1'].forEach(k => { localStorage.removeItem(k); sessionStorage.removeItem(k); }); } catch (e) {}
   // No sign-in for now: the collection is stored as plain JSON on this device
   function persistLocal() {
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
@@ -788,17 +751,9 @@
       let sha;
       try { sha = (await gh('collection.json?ref=main')).sha; } catch (e) { if (e.status !== 404) throw e; }
       await gh('collection.json', { method: 'PUT', body: JSON.stringify({ message: 'Update collection', content: b64(JSON.stringify(data, null, 1)), sha, branch: 'main' }) });
-      // Remove the old encrypted copy once the plain one is up
-      try { const old = await gh('collection.enc?ref=main'); await gh('collection.enc', { method: 'DELETE', body: JSON.stringify({ message: 'Remove encrypted collection', sha: old.sha, branch: 'main' }) }); } catch (e) {}
       setSync('Synced to GitHub');
     } catch (e) { setSync(e.status === 401 ? 'GitHub token rejected' : 'Sync failed, saved locally'); }
     syncing = false;
-  }
-  async function fetchRemoteEnv() {
-    try {
-      if (ghToken()) return JSON.parse(unb64((await gh('collection.enc?ref=main')).content));
-      const r = await fetch('collection.enc?t=' + Date.now(), { cache: 'no-store' }); return r.ok ? await r.json() : null;
-    } catch (e) { return null; }
   }
   async function fetchLegacyPlain() {
     try {
@@ -978,7 +933,7 @@
     const tops = brandParts().filter(p => ['blade', 'rblade', 'main', 'metal'].includes(p.kind));
     for (const p of tops.filter(p => qty(p.id))) {
       const a = pStat(p, '30d')?.tier, b = pStat(p, '90d')?.tier;
-      if ((TIERV[b] || 0) >= 4 && (TIERV[a] || 0) < (TIERV[b] || 0)) out.push({ p, s: 2, msg: `Dropping: ${a && a !== '?' ? a : 'untiered'} this month, ${b} over 3 months` });
+      if ((TIERV[b] || 0) >= 4 && (TIERV[a] || 0) < (TIERV[b] || 0)) out.push({ p, s: 2, msg: `${a && a !== '?' ? a : 'Untiered'} this month, ${b} over 3 months` });
     }
     if (BC && ui.metaSrc !== 'bw') {
       const k = bcKey('30d'), X = k ? bcWin('30d') : null, heat = bcHeat();
@@ -1207,8 +1162,8 @@
       <div class="chips">${cats.map(([k, n]) => `<button class="chip" data-pcat="${k}" aria-pressed="${ui.partsCat === k}">${n}</button>`).join('')}</div>
       <div class="toolbar">
         ${toolSelect('pf', 'show', 'Show', PART_SHOWS, show)}${toolSelect('pf', 'type', 'Type', PART_TYPES, type)}${toolSelect('pf', 'sort', 'Sort', PART_SORTS, ui.pf.sort || ui.partsSort)}
+        <div class="tool tool-f"><span>More</span>${filterPanel('pf', defs, ui.pf)}</div>
       </div>
-      ${filterPanel('pf', defs, ui.pf)}
       <div class="row between"><span class="muted small">${list.length} shown · ${inCat.filter(p => qty(p.id)).length} of ${inCat.length} owned${(ui.pf.sort || ui.partsSort) === 'meta' ? ' · meta over ' + esc(WIN_NAME[ui.win].toLowerCase()) : ''}</span>
         <button class="btn btn-sm btn-ghost" id="addCustom">+ Custom</button></div>
       ${list.length ? `<div class="list">${list.slice(0, ui.partsLimit || 40).map(partRow).join('')}</div>
@@ -1246,8 +1201,7 @@
       <div class="search"><input class="input" id="setsQ" placeholder="Search sets: CX-11, Shark Scale…" value="${esc(ui.setsQ)}" autocomplete="off" enterkeyhint="search"></div>
       <div class="chips">${lines.map(([k, n]) => `<button class="chip" data-sline="${k}" aria-pressed="${ui.setsLine === k}">${n}</button>`).join('')}
 </div>
-      <div class="toolbar toolbar-2">${toolSelect('sf', 'show', 'Show', [['all', 'All sets'], ['bought', 'Bought'], ['want', 'Want to buy']], sshow)}${toolSelect('sf', 'sort', 'Sort', SET_SORTS, ui.sf.sort || 'code')}</div>
-      ${filterPanel('sf', SET_FILTERS, ui.sf)}
+      <div class="toolbar toolbar-2">${toolSelect('sf', 'show', 'Show', [['all', 'All sets'], ['bought', 'Bought'], ['want', 'Want to buy']], sshow)}${toolSelect('sf', 'sort', 'Sort', SET_SORTS, ui.sf.sort || 'code')}<div class="tool tool-f"><span>More</span>${filterPanel('sf', SET_FILTERS, ui.sf)}</div></div>
       <div class="muted small">${list.length} set${list.length === 1 ? '' : 's'} shown</div>
       ${brand === 'hb' ? '<div class="note">Hasbro list from the Fandom product list (Nov 2026). A few packs with unclear contents are left out. Use “+ Custom” on Parts for anything missing.</div>' : ''}
       <div class="sets-grid">${list.slice(0, ui.setsLimit || 24).map(setCard).join('') || '<div class="card empty">No sets match.</div>'}</div>
@@ -1271,7 +1225,7 @@
       <div class="box-body">
         <ul class="beys">${p.beys.map(b => `<li>${esc(b.name)}</li>`).join('')}${p.extra.length ? `<li>+ ${[...new Set(p.extra)].map(id => { const n = p.extra.filter(x => x === id).length; return esc(part(id).name) + (n > 1 ? ' ×' + n : ''); }).join(', ')}</li>` : ''}</ul>
         ${p.partial ? '<div class="note">Some contents not confirmed yet.</div>' : ''}
-        ${(() => { const m = marketOf(p.brand + '|' + p.code); return m ? `<div class="small muted" data-setprice="${esc(p.id)}" style="cursor:pointer">Market ≈ <b style="color:var(--text)">${rp(m.mid)}</b> · from ${rp(m.low)}</div>` : `<button class="btn btn-sm btn-ghost" data-setprice="${esc(p.id)}" style="align-self:flex-start;padding-left:0">Check price →</button>`; })()}
+        ${(() => { const m = marketOf(p.brand + '|' + p.code); return m ? `<div class="small muted" data-setprice="${esc(p.id)}" style="cursor:pointer">Market ≈ <b style="color:var(--text)">${rp(m.mid)}</b>${m.low < m.mid ? ` · from ${rp(m.low)}` : ''}</div>` : `<button class="btn btn-sm btn-ghost" data-setprice="${esc(p.id)}" style="align-self:flex-start;padding-left:0">Check price →</button>`; })()}
         <div style="margin-top:auto"><div class="row between small muted"><span>You own ${have}/${ids.length} parts</span></div><div class="bar"><i style="width:${ids.length ? Math.round(have / ids.length * 100) : 0}%"></i></div></div>
         <div class="row between">
           <button class="star" data-want="${esc(p.id)}" aria-pressed="${!!S.want[p.id]}" aria-label="Want to buy" title="Want to buy">★</button>
@@ -2310,9 +2264,7 @@
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' }));
       a.download = `bey-vault-${new Date().toISOString().slice(0, 10)}.json`; a.click();
     }
-    else if (t.id === 'resetBtn') { if (confirm('Clear your collection on this device? A synced copy on GitHub is not deleted.')) { S = blank(); try { localStorage.removeItem(ENC_KEY); localStorage.removeItem(KEY); } catch (x) {} dlg.close(); persistLocal(); render(); } }
-    else if (t.id === 'lockNow') { try { localStorage.removeItem(KEY_STORE); sessionStorage.removeItem(KEY_STORE); } catch (x) {} location.reload(); }
-    else if (t.id === 'changePass') { dlg.close(); showLock('change'); }
+    else if (t.id === 'resetBtn') { if (confirm('Clear your collection on this device? A synced copy on GitHub is not deleted.')) { S = blank(); try { localStorage.removeItem(KEY); } catch (x) {} dlg.close(); persistLocal(); render(); } }
   });
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
   // Remember whether a "More filters" panel is open across re-renders
@@ -2344,73 +2296,13 @@
     }
   });
 
-  // ---------- Sign-in flow ----------
-  let lockMode = 'login', lockEnv = null;
-  function showLock(mode, msg) {
-    lockMode = mode;
-    $('app').hidden = true; $('lock').hidden = false;
-    const setup = mode !== 'login';
-    $('lockTitle').textContent = 'Unlock one last time';
-    $('lockText').textContent = 'Sign-in is being removed. Enter your old username and password once to unlock your collection. After this, Bey Vault opens without a password.';
-    $('lockPass2').hidden = !setup; $('lockPass2').required = setup;
-    $('lockPass').autocomplete = setup ? 'new-password' : 'current-password';
-    $('lockBtn').textContent = 'Unlock';
-    $('lockRemember').parentElement.hidden = true;
-    if (!$('lockSkip')) $('lockMsg').insertAdjacentHTML('afterend', '<button class="btn btn-ghost" id="lockSkip" type="button">Skip and start a new empty collection</button>');
-    $('lockMsg').textContent = msg || '';
-    $('lockUser').focus();
-  }
   function enterApp() {
-    $('lock').hidden = true; $('app').hidden = false;
+    $('app').hidden = false;
     mergeCustom(); migrate(); idx = null; metaCache = {}; render();
     setSync(ghToken() ? 'Synced to GitHub' : 'Saved on this device');
     openSharedDeck();
     if (location.hash === '#scanlist') { ui.scanPending = true; render(); }
   }
-  $('lockForm').addEventListener('submit', async e => {
-    e.preventDefault();
-    const user = $('lockUser').value.trim(), pass = $('lockPass').value;
-    if (!user || !pass) return;
-    $('lockBtn').disabled = true; $('lockMsg').textContent = 'Working…';
-    try {
-      if (lockMode === 'login') {
-        const key = await deriveKey(user, pass, fromB64(lockEnv.salt));
-        try { S = { ...blank(), ...(await open(lockEnv, key)) }; } catch (x) { $('lockMsg').textContent = 'Wrong username or password.'; return; }
-        await unlockDone();
-        return;
-      } else {
-        if (pass.length < 8) { $('lockMsg').textContent = 'Use at least 8 characters.'; return; }
-        if (pass !== $('lockPass2').value) { $('lockMsg').textContent = 'The passwords do not match.'; return; }
-        envSalt = crypto.getRandomValues(new Uint8Array(16));
-        cryptoKey = await deriveKey(user, pass, envSalt);
-        S.updatedAt = Date.now();
-        await persistLocal();
-        try { localStorage.removeItem(KEY); } catch (x) {}
-        if (ghToken()) await pushSync();
-        toast(lockMode === 'change' ? 'Password changed' : 'Collection locked');
-      }
-      await rememberKey($('lockRemember').checked);
-      $('lockPass').value = $('lockPass2').value = '';
-      enterApp();
-    } finally { $('lockBtn').disabled = false; if ($('lockMsg').textContent === 'Working…') $('lockMsg').textContent = ''; }
-  });
-
-  // Decrypted once: keep it as plain data and drop the encrypted copies and the saved key
-  async function unlockDone() {
-    try { localStorage.removeItem(ENC_KEY); localStorage.removeItem(KEY_STORE); sessionStorage.removeItem(KEY_STORE); } catch (x) {}
-    S.updatedAt = S.updatedAt || Date.now();
-    await persistLocal();
-    if (ghToken()) await pushSync();
-    $('lockPass').value = '';
-    toast('Unlocked. No password needed from now on');
-    enterApp();
-  }
-  document.addEventListener('click', e => {
-    if (e.target.id !== 'lockSkip') return;
-    if (!confirm('Start a new empty collection? Your old encrypted data stays in your repo history.')) return;
-    S = blank(); try { localStorage.removeItem(ENC_KEY); localStorage.removeItem(KEY_STORE); } catch (x) {}
-    persistLocal(); enterApp();
-  });
 
   async function boot() {
     // Plain data (newest of this device and GitHub) opens straight away
@@ -2418,16 +2310,7 @@
     try { plain = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (x) {}
     const remotePlain = await fetchLegacyPlain();
     if (remotePlain && (!plain || (remotePlain.updatedAt || 0) > (plain.updatedAt || 0))) plain = remotePlain;
-    const remote = await fetchRemoteEnv(), local = localEnv();
-    const env = [remote, local].filter(Boolean).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))[0];
-    if (plain && (!env || (plain.updatedAt || 0) >= (env.updatedAt || 0))) { S = { ...blank(), ...plain }; persistLocal(); enterApp(); return; }
-    if (env) {
-      // Older encrypted collection: unlock with the key this device remembers, or ask once
-      lockEnv = env;
-      const key = await storedKey(env);
-      if (key) { try { S = { ...blank(), ...(await open(env, key)) }; await unlockDone(); return; } catch (x) {} }
-      showLock('login'); return;
-    }
+    if (plain) { S = { ...blank(), ...plain }; persistLocal(); enterApp(); return; }
     S = blank(); enterApp();
   }
   boot();

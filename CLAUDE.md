@@ -48,6 +48,12 @@ Read this first. It is the compacted history of the project so a new session can
 - Version 2.0 remolds (added 2026-12-10): `Knight Shield 2.0` and `Wizard Arrow 2.0` come from BX-53 All-in-One Set, `Dran Sword 2.0` from a BX-00 B4 store limited booster (BeyWarehouse, BeysAndBricks, Mall of Toys agree). Separate parts, weights unknown. BeyCrate slugs `*-2` map via `SLUG_ALIAS`. Still unmatched: Hasbro-only collabs and blades. Check with `?debug` and `__bv.resolve(slug)`.
 - BeyCrate combos carry no 1st rate (`pct[1] = null`); BeyCrate only publishes % 1st per blade.
 
+## Declutter (2026-12-10)
+- Background rings removed (`body::before` is a soft glow only), hero rings hidden.
+- `main.container` gets top padding. Bigger section gaps and list rows (12px 14px).
+- Parts and Sets: Filters is a compact 4th toolbar cell ("More"). It spans the full row when open.
+- Set price line hides "from" when it equals the market price. Meta watch text no longer repeats "Dropping".
+
 ## UI cleanup (2026-12-03 evening)
 - Parts: search, category chips, then a toolbar of 3 selects (Show, Type, Sort) stored in `ui.pf.show/type/sort` (localStorage `beyvault-pf`), then a "Filters" panel. `toolSelect()` builds toolbar selects; toolbar changes don't pop the panel open; "Clear filters" keeps show/type/sort.
 - `PART_SORTS` (16): meta, heat, cuts, first (10+ cuts only), value (cuts per Rp), price lo/hi, A–Z, kind+name, newest (latest set position via `partNewness`), weight heavy/light, atk/def/sta stats, most owned.
@@ -72,7 +78,8 @@ Read this first. It is the compacted history of the project so a new session can
 ## Conventions
 - Brands are separate catalogs: Takara Tomy (`tt`) and Hasbro (`hb`). Never merge them.
 - Prices in IDR. `parsePrice` understands 300k / 300rb / 1,2jt.
-- Sign-in was removed on 2026-11-19 at his request. Old encrypted data unlocks once, then is stored plain. Do not re-add a password unless asked.
+- Sign-in was removed on 2026-11-19 at his request. The one-time unlock for old encrypted data was deleted on 2026-12-10. Boot now clears the old `beyvault-enc-v1` / `beyvault-key-v1` localStorage keys. Do not re-add a password unless asked.
+- Privacy: the GitHub token lives only in localStorage (`beyvault-gh`), never in the repo. `prices.json` keeps seller city only, never personal names.
 - Before pushing, load the page headless (Playwright) and check for page errors and a clean mobile layout at 400px.
 - Commit as `superxplodz <superxplodz@users.noreply.github.com>`. Pull/rebase first: the app pushes "Update collection" commits often.
 
