@@ -35,7 +35,11 @@ Read this first. It is the compacted history of the project so a new session can
 ## Meta sources (added 2026-12-03)
 - **Unified since 2026-12-03 evening:** no source or region switches. `ui.metaSrc` is fixed `mix`, `ui.bcRegion` fixed `all`. `bcBlend()` merges the WBO, Germany and UK BeyCrate pages (decks added, share and 1st weighted by decks). `mixW()` then averages that with BEYWATCH. The bw/bc code paths stay for debugging only.
 - `srcWindow(win)` feeds `metaFor()`. `bcAsW()` turns BeyCrate into the BEYWATCH window shape. `mixW()` averages share and 1st rate, takes max counts (both lean on WBO, never add).
-- Window map: 30d→1m, 90d→3m, 6mo→12m, all→all (non-WBO falls back to 12m).
+- Window map: 14d→2w, 30d→1m, 90d→3m, 6mo→12m, all→all (non-WBO falls back to 12m).
+- 14 days (added 2026-12-11) is the default window (localStorage `beyvault-win2`). BEYWATCH has no 14d range (only 30d/90d/6mo/1yr/all), so 14d is BeyCrate only. `effSrc()` makes labels say "podium decks" / "BeyCrate" then.
+- Combo type chips (All, Attack, Balance, Defense, Stamina, with counts) on Meta Top combos and Decks combo lists: `typeChips()`, `byType()`, `ui.comboType`.
+- BeyCrate combo names use bit codes (1-60H, not 1-60 Hexa) via the catalog.
+- meta.yml now pulls and rebases before push (it raced the BeyCrate workflow on 2026-12-11).
 - BeyCrate tiers are ours, from podium share: X 40%+, S 20%+, A 10%+, B 5%+, under 12 decks untiered.
 - Part dialog has a "BeyCrate podiums" block for blades.
 - Site-wide: everything reads `metaFor()` (tiers, Parts sort/filters, Best deck, deck builder, matchup, gems, part dialog). Counts say "podium decks" in BeyCrate mode (`CUT()`, `CUTS_LONG()`). Loading checks use `metaReady()`, not `META`. Home has "Rising this week" (`moversHtml()`) from BeyCrate's week-on-week move, hidden in BEYWATCH-only mode.

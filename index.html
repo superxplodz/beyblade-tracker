@@ -312,6 +312,7 @@
   .trend { display: grid; grid-template-columns: 76px 1fr 40px 56px; gap: 10px; align-items: center; font-size: var(--fs-xs); }
   .trend .num { text-align: right; }
   .chip.t-Attack[aria-pressed="true"] { background: var(--atk); border-color: var(--atk); } .chip.t-Defense[aria-pressed="true"] { background: var(--def); border-color: var(--def); }
+  .chip[aria-pressed="true"] .muted { color: inherit; opacity: .8; } .chip:disabled { opacity: .45; }
   .chip.t-Stamina[aria-pressed="true"] { background: var(--sta); border-color: var(--sta); } .chip.t-Balance[aria-pressed="true"] { background: var(--bal); border-color: var(--bal); }
   .chip[aria-pressed="true"] .tdot { background: #fff; }
     box-shadow: var(--shadow); display: flex; flex-direction: column; gap: var(--s-3); }
@@ -416,8 +417,8 @@
   let S = blank();
   let brand = 'tt', tab = 'home';
   const ui = { partsQ: '', partsCat: 'all', partsShow: 'all', partsSort: 'meta', partsType: 'any', ovWin: null, setsQ: '', setsLine: 'all', setsShow: 'all',
-    metaCat: 'blade', metaView: 'combos', comboFilter: 'all', deck: null, win: '30d' };
-  try { brand = localStorage.getItem('beyvault-brand') || 'tt'; ui.win = localStorage.getItem('beyvault-win') || '30d'; ui.bcRegion = localStorage.getItem('beyvault-bcregion') || 'wbo'; } catch (e) {}
+    metaCat: 'blade', metaView: 'combos', comboFilter: 'all', deck: null, win: '14d', comboType: 'all' };
+  try { brand = localStorage.getItem('beyvault-brand') || 'tt'; ui.win = localStorage.getItem('beyvault-win2') || '14d'; ui.bcRegion = localStorage.getItem('beyvault-bcregion') || 'wbo'; } catch (e) {}
   ui.metaSrc = 'mix'; ui.bcRegion = 'all'; // one unified meta: BEYWATCH + BeyCrate (all regions)
 
   function mergeCustom() {
@@ -516,7 +517,7 @@
   const brandName = b => b === 'tt' ? 'Takara Tomy' : 'Hasbro';
 
   // ---------- Live meta (meta.json, refreshed weekly by a GitHub Action from BEYWATCH.GG) ----------
-  const WINS = [['30d', '30 days'], ['90d', '90 days'], ['6mo', '6 months'], ['all', 'All time']];
+  const WINS = [['14d', '14 days'], ['30d', '30 days'], ['90d', '90 days'], ['6mo', '6 months'], ['all', 'All time']];
   const WIN_NAME = Object.fromEntries(WINS);
   const TIERV = { X: 6, S: 5, A: 4, B: 3, C: 2, D: 1, '?': .5 };
   const CONS_TIER = { 'S+': 'X', S: 'S', A: 'A', B: 'B' };
@@ -524,7 +525,7 @@
   // ---------- BeyCrate Meta (meta-beycrate.json, refreshed Saturdays by a GitHub Action) ----------
   const SRC_NAME = { bw: 'BEYWATCH', bc: 'BeyCrate', mix: 'BEYWATCH + BeyCrate' };
   const BC_REGIONS = [['wbo', 'WBO'], ['de', 'Germany'], ['uk', 'UK']];
-  const BC_WIN = { '30d': '1m', '90d': '3m', '6mo': '12m', all: 'all' };
+  const BC_WIN = { '14d': '2w', '30d': '1m', '90d': '3m', '6mo': '12m', all: 'all' };
   const BC_WIN_NAME = { '2w': '2 weeks', '1m': '1 month', '3m': '3 months', '12m': '12 months', all: 'all time' };
   const bcSlug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   // Window for a region. All-time exists for WBO only, so other regions fall back to 12 months.
@@ -554,7 +555,8 @@
     const blades = X.blades.map(b => {
       const cs = (b.combos || []).map(c => {
         const parts = [b.slug, c.ratchet ? 'ratchet-' + bcSlug(c.ratchet) : null, 'bit-' + bcSlug(c.bit)].filter(Boolean);
-        return { slug: `${b.slug}-${c.ratchet ? bcSlug(c.ratchet) + '-' : ''}${bcSlug(c.bit)}`, parts, name: `${b.name} ${c.ratchet ? c.ratchet + ' ' : ''}${c.bit}`,
+        const bitCode = part(resolve('bit-' + bcSlug(c.bit))[0])?.code;
+        return { slug: `${b.slug}-${c.ratchet ? bcSlug(c.ratchet) + '-' : ''}${bcSlug(c.bit)}`, parts, name: `${b.name} ${c.ratchet ? c.ratchet + (bitCode ? '' : ' ') : ''}${bitCode || c.bit}`,
           pct: [Math.round(b.share * c.of) / 100, null] /* BeyCrate has no per-combo 1st rate */, cuts: Math.max(1, Math.round((b.decks || 0) * c.of / 100)) };
       });
       combos.push(...cs);
@@ -577,8 +579,10 @@
     return { blades: [...bl.values()], combos: [...co.values()], parts: a.parts, tournaments: a.tournaments, updated: a.updated, src: 'mix', bc: b };
   }
   const srcWindow = win => ui.metaSrc === 'bc' ? bcAsW(win) : ui.metaSrc === 'mix' ? mixW(win) : META?.windows?.[win];
-  const CUT = () => ui.metaSrc === 'bc' ? 'podium decks' : 'cuts';
-  const CUTS_LONG = () => ui.metaSrc === 'bc' ? 'podium decks' : ui.metaSrc === 'mix' ? 'top cuts / podiums' : 'top cuts';
+  // 14 days exists on BeyCrate only, so labels follow the source actually used
+  const effSrc = (win = ui.win) => win === '14d' && ui.metaSrc === 'mix' ? 'bc' : ui.metaSrc;
+  const CUT = () => effSrc() === 'bc' ? 'podium decks' : 'cuts';
+  const CUTS_LONG = () => effSrc() === 'bc' ? 'podium decks' : effSrc() === 'mix' ? 'top cuts / podiums' : 'top cuts';
   const metaReady = () => ui.metaSrc === 'bw' ? !!META : ui.metaSrc === 'bc' ? !!BC : !!(META || BC);
   const normKey = s => String(s).toLowerCase().replace(/\(metal\)/g, '').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').sort().join(' ');
   let idx = null;
@@ -851,7 +855,7 @@
   const tierBadge = (t, title = '') => t ? `<span class="tier tier-${t === '?' ? 'q' : esc(t.replace('+', 'p'))}" title="${esc(title)}">${esc(t)}</span>` : '';
   function tierTag(p) {
     const st = pStat(p);
-    if (st?.tier && st.tier !== '?') return tierBadge(st.tier, `${SRC_NAME[ui.metaSrc]} tier, ${WIN_NAME[ui.win]}`);
+    if (st?.tier && st.tier !== '?') return tierBadge(st.tier, `${SRC_NAME[effSrc()]} tier, ${WIN_NAME[ui.win]}`);
     return p.meta ? tierBadge(CONS_TIER[p.meta.tier] || p.meta.tier, 'Consensus tier') : '';
   }
   function useLine(p) {
@@ -878,10 +882,10 @@
   const win12 = k => ui.win === 'all' ? '; Germany and UK 12 months' : '';
   function metaStamp() {
     const A = META?.windows?.[ui.win], k = bcKey(ui.win), B = k ? bcWin(ui.win) : null;
-    const bw = A ? `<b>${esc(WIN_NAME[ui.win])}</b> · BEYWATCH ${A.tournaments?.toLocaleString() || '?'} events, to ${esc(A.updated || '')}` : '';
+    const bw = A ? `BEYWATCH ${A.tournaments?.toLocaleString() || '?'} events, to ${esc(A.updated || '')}` : ui.win === '14d' ? 'BEYWATCH has no 14-day view, so this is BeyCrate only' : '';
     const bc = B ? `<a href="https://meta.beycrate.com" target="_blank" rel="noopener">BeyCrate</a> ${(B.tournaments || 0).toLocaleString()} events, ${(B.decks || 0).toLocaleString()} podiums (USA/Canada, Germany, UK${win12(k)})` : '';
     const out = ui.metaSrc === 'bw' ? bw : ui.metaSrc === 'bc' ? bc : [bw, bc].filter(Boolean).join(' · ');
-    return out || 'Live meta not loaded yet';
+    return out ? `<b>${esc(WIN_NAME[ui.win])}</b> · ${out}${B?.range ? ` (${esc(B.range)})` : ''}` : 'Live meta not loaded yet';
   }
 
   const chev = '<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 6l6 6-6 6"/></svg>';
@@ -1247,6 +1251,12 @@
   // ---------- Tab: meta ----------
   const nb = s => s.replace(/(\d)-(\d)/g, '$1\u2011$2');
   const titleCase = s => s.replace(/\b[a-z]/g, m => m.toUpperCase());
+  // Battle-type chips for combo lists, with counts; shared by Meta and Decks
+  const CTYPES = ['Attack', 'Balance', 'Defense', 'Stamina'];
+  const byType = list => ui.comboType === 'all' ? list : list.filter(c => (c.c || c).type === ui.comboType);
+  const typeChips = list => `<div class="chips">${[['all', `All types`], ...CTYPES.map(t => [t, t])].map(([k, n]) => {
+    const cnt = k === 'all' ? list.length : list.filter(c => (c.c || c).type === k).length;
+    return `<button class="chip ${k === 'all' ? '' : 't-' + k}" data-ctype="${k}" aria-pressed="${ui.comboType === k}" ${cnt || k === 'all' || ui.comboType === k ? '' : 'disabled'}>${k === 'all' ? '' : (TYPE_ICON[k] || '') + ' '}${n} <span class="muted">${cnt}</span></button>`; }).join('')}</div>`;
   function comboRow(c, i, opts = {}) {
     const miss = comboMissing(c);
     const status = !c.known ? '<span class="tag">part not in catalog</span>' : miss.length ? `<span class="tag tag-miss">Need ${miss.length}</span>` : '<span class="tag tag-own">✓ Can build</span>';
@@ -1266,8 +1276,10 @@
     let body = '';
     if (!metaReady()) body = '<div class="card empty">Loading live meta…</div>';
     else if (ui.metaView === 'combos') {
-      const list = M.combos.filter(c => ui.comboFilter === 'all' || (ui.comboFilter === 'can' && c.known && !comboMissing(c).length) || (ui.comboFilter === 'near' && c.known && comboMissing(c).length === 1)).slice(0, 60), lim = ui.comboLimit || 20;
+      const pre = M.combos.filter(c => ui.comboFilter === 'all' || (ui.comboFilter === 'can' && c.known && !comboMissing(c).length) || (ui.comboFilter === 'near' && c.known && comboMissing(c).length === 1)).slice(0, 80);
+      const list = byType(pre), lim = ui.comboLimit || 20;
       body = `<div class="chips">${[['all', 'All'], ['can', 'I can build'], ['near', '1 part away']].map(([k, n]) => `<button class="chip" data-cfilter="${k}" aria-pressed="${ui.comboFilter === k}">${n}</button>`).join('')}</div>
+        ${typeChips(pre)}
         ${list.length ? `<div class="list">${list.slice(0, lim).map((c, i) => comboRow(c, i)).join('')}</div>
           ${list.length > lim ? `<button class="btn" data-more="combos" style="width:100%">Show more (${list.length - lim} left)</button>` : ''}` : '<div class="card empty">No combos match.</div>'}`;
     } else if (ui.metaView === 'matchup') {
@@ -1300,7 +1312,7 @@
         <div class="note">${ui.metaSrc === 'bc' ? 'Decks = podium (top 3) decks that used the part.' : 'Cuts = times the part appeared in a reported top-cut deck.'} 1st = how often those decks won. ${'Share and 1st rate average BEYWATCH and BeyCrate. Counts show the bigger of the two, since both draw on WBO events. Germany and UK podiums come from BeyCrate only.'}</div>`;
     } else if (ui.metaView === 'gems') {
       const gems = offMeta();
-      body = `<div class="infobox">Combos that win a lot but few people play. Built from ${esc(SRC_NAME[ui.metaSrc])} results: at least 5 top cuts, a 1st place rate of 38% or more, and a blade outside the top tiers. Creator picks that rarely show up in tournaments are added too. Small samples, so test them before locals.</div>
+      body = `<div class="infobox">Combos that win a lot but few people play. Built from ${esc(SRC_NAME[effSrc()])} results: at least 5 top cuts, a 1st place rate of 38% or more, and a blade outside the top tiers. Creator picks that rarely show up in tournaments are added too. Small samples, so test them before locals.</div>
         ${gems.length ? `<div class="list">${gems.map(g => comboRow(g.c, null, { src: g.why })).join('')}</div>` : '<div class="card empty">No off-meta combos found for this window.</div>'}`;
     } else {
       const picks = (C.creatorPicks || []).map(x => ({ ...x, c: comboFromName(x.name) }));
@@ -1442,7 +1454,7 @@
     const used = new Set();
     three.forEach((c, i) => { d.slots[i] = comboToSlot(c); slotIds(d.slots[i]).forEach(id => used.add(id)); });
     if (fromOwned && three.length < 3) greedyFill(d, used);
-    d.note = !metaReady() ? 'Live meta still loading. Using consensus tiers.' : three.length === 3 ? `All three are proven ${ui.metaSrc === 'bc' ? 'podium' : 'top-cut'} combos (${esc(WIN_NAME[ui.win])}, ${esc(SRC_NAME[ui.metaSrc])}).`
+    d.note = !metaReady() ? 'Live meta still loading. Using consensus tiers.' : three.length === 3 ? `All three are proven ${effSrc() === 'bc' ? 'podium' : 'top-cut'} combos (${esc(WIN_NAME[ui.win])}, ${esc(SRC_NAME[effSrc()])}).`
       : `${three.length} proven combo${three.length === 1 ? '' : 's'} from your parts. The rest is built from your highest-rated parts.`;
     if (!fromOwned) { const need = [...new Set(d.slots.flatMap(s => slotIds(s)).filter(id => !qty(id)))]; d.need = need; }
     return d;
@@ -1493,8 +1505,9 @@
           `<label>${FIELD_NAME[f]}<select class="input" data-slot="${i}:${f}">${options(kinds, s.p[f], i)}</select></label>`).join('')}
       </div>`).join('')}</div>
       <div class="section-head"><h2>Combos you can build</h2><button class="btn btn-sm" data-tab="meta">All</button></div>
-      ${buildable.length ? `<div class="list">${buildable.map(c => comboRow(c)).join('')}</div>` : '<div class="card empty">None of the top combos fully match your parts yet.</div>'}
-      ${near.length ? `<div class="section-head"><h2>One part away</h2></div><div class="list">${near.map(c => comboRow(c)).join('')}</div>` : ''}
+      ${typeChips([...buildable, ...near])}
+      ${byType(buildable).length ? `<div class="list">${byType(buildable).map(c => comboRow(c)).join('')}</div>` : `<div class="card empty">${buildable.length ? 'None of this type you can build yet.' : 'None of the top combos fully match your parts yet.'}</div>`}
+      ${byType(near).length ? `<div class="section-head"><h2>One part away</h2></div><div class="list">${byType(near).map(c => comboRow(c)).join('')}</div>` : ''}
       ${saved.length ? `<div class="section-head"><h2>Saved decks</h2></div><div class="list">${saved.map(x => `<div class="item">
         <div class="main" data-loaddeck="${esc(x.id)}"><div class="name">${esc(x.name)}</div><div class="sub">${x.slots.map(s => esc(slotName(s) || '—')).join(' · ')}</div></div>
         <button class="btn btn-sm btn-danger" data-deldeck="${esc(x.id)}">Delete</button></div>`).join('')}</div>` : ''}
@@ -2147,7 +2160,7 @@
     if (ui.eb && dlg.open && ebClick(d)) return;
     if (d.brand) { brand = d.brand; try { localStorage.setItem('beyvault-brand', brand); } catch (x) {} render(); }
     else if (d.tab) { if (dlg.open) dlg.close(); go(d.tab); }
-    else if (d.win) { ui.win = d.win; try { localStorage.setItem('beyvault-win', ui.win); } catch (x) {} render(); }
+    else if (d.win) { ui.win = d.win; try { localStorage.setItem('beyvault-win2', ui.win); } catch (x) {} render(); }
     else if (d.inc) setQty(d.inc, vqty(d.inc) + 1);
     else if (d.dec) { if (vqty(d.dec)) setQty(d.dec, vqty(d.dec) - 1); else if (qty(d.dec)) { partDialog(d.dec); toast('Pick which colour to remove'); } }
     else if (d.syncbuy) { const x = S.purchases.find(y => y.id === d.syncbuy); const n = x ? syncBuy(x) : 0; if (n) save(`Added ${n} missing part${n === 1 ? '' : 's'}`); }
@@ -2193,7 +2206,8 @@
     else if (d.sshow) { ui.setsShow = d.sshow; renderSets(); }
     else if (d.mview) { ui.metaView = d.mview; renderMeta(); }
     else if (d.mcat) { ui.metaCat = d.mcat; renderMeta(); }
-    else if (d.cfilter) { ui.comboFilter = d.cfilter; renderMeta(); }
+    else if (d.cfilter) { ui.comboFilter = d.cfilter; ui.comboLimit = 0; renderMeta(); }
+    else if (d.ctype) { ui.comboType = d.ctype; ui.comboLimit = 0; (tab === 'decks' ? renderDecks : renderMeta)(); }
     else if (d.sinc) { const p = productById(d.sinc); if (p.random) buyDialog(p.id); else addPurchase(p.id, 'all', ''); }
     else if (d.sdec) { const list = S.purchases.filter(x => x.pid === d.sdec); if (list.length === 1) { if (confirm('Remove this purchase and its parts?')) removePurchase(list[0].id); } else if (list.length) unbuyDialog(d.sdec); }
     else if (d.confirmbuy) { const sel = $('buyBey'); addPurchase(d.confirmbuy, sel ? (sel.value === 'all' ? 'all' : +sel.value) : 'all', $('buyNote').value.trim(), { date: $('buyDate').value || today(), price: parsePrice($('buyPrice').value), details: readDetails('buy', {}) }); dlg.close(); }
