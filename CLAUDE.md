@@ -72,6 +72,14 @@ Read this first. It is the compacted history of the project so a new session can
 - Purchases (All purchases view): `BUY_SORTS` newest, oldest, price, A–Z. Home's latest 3 are sorted by date.
 - Release dates: `C.releases` in extras.js now holds every numbered TT code plus matched -00 limiteds (by product id), and sets `p.released`. Sources: beycommunity.com list (BX-01 to UX-04 checked against beybxdb.com), toy-people + Mall of Toys for BX-52 (10 Oct 2026). 35 limited -00 items and BX-57 are undated and sort last. Hasbro has no dates.
 
+## Lot logging by release (2026-12-11)
+- Loose parts dialog has two modes (`ui.lot.mode`): "Search a part" and "Pick from a set" (`lotSetHtml()`, `setPartsRows()`): every pull of a set with its parts, "Add all" per pull or for the extras.
+- Part search "+ Add" opens every release of that part (`releaseRows()`, `ui.relOpen`) so you add the exact copy. Same in the Edit purchase dialog.
+- `partThumb(pid, colour)` shows the part's own photo (bit, ratchet, blade) with a colour dot. Used in lot rows, edit rows, copy picker.
+- Copy picker has a palette (`paletteRow()`) that sets the release colour in `S.vcolor` (handler `data-setvcol`).
+- Random-booster colours describe the whole bey. On ratchets and bits they read "<colour> pull" (`pullOnly()`) until he sets the part's real colour. Per-part colours for standard releases are not in the catalogue (no source lists bit/ratchet colours per set).
+- Catalogue audit 2026-12-11: all 248 TT beys match their names (blade, ratchet, bit). CX-20 fixed: Hells Scythe is Version 2.0 (new part `Hells Scythe 2.0`, BeyCrate slug `hells-scythe-2`), Wizard Rod is Metal coat blue (`EX_COLOR` in extras.js). Mall of Toys and BeysAndBricks agree; toy-people names the blades only.
+
 ## UI cleanup (2026-12-03 evening)
 - Parts: search, category chips, then a toolbar of 3 selects (Show, Type, Sort) stored in `ui.pf.show/type/sort` (localStorage `beyvault-pf`), then a "Filters" panel. `toolSelect()` builds toolbar selects; toolbar changes don't pop the panel open; "Clear filters" keeps show/type/sort.
 - `PART_SORTS` (16): meta, heat, cuts, first (10+ cuts only), value (cuts per Rp), price lo/hi, A–Z, kind+name, newest (latest set position via `partNewness`), weight heavy/light, atk/def/sta stats, most owned.

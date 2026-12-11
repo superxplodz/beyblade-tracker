@@ -157,6 +157,16 @@
   .item.owned .thumb { box-shadow: 0 0 0 2px var(--pos); }
   .tag { font-size: 11px; padding: 1px 8px; border-radius: var(--r-pill); background: var(--surface-2); color: var(--muted); font-weight: 700; white-space: nowrap; }
   .sw { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 7px; vertical-align: -2px; border: 1px solid var(--border); flex: none; }
+  .pthumb { position: relative; display: inline-flex; flex: none; } .pthumb .thumb-sm { width: 38px; height: 38px; }
+  .pthumb .sw { position: absolute; right: -3px; bottom: -3px; width: 15px; height: 15px; margin: 0; border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--border); }
+  .relrows { margin: 6px 0 4px 14px; border-left: 3px solid var(--accent-soft); flex-basis: 100%; }
+  .relrows .item { min-height: 54px; padding: 8px 10px; }
+  .palette { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 10px; align-items: center; }
+  .palette button { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 999px; padding: 4px 9px 4px 5px; font: inherit; font-size: 12px; cursor: pointer; }
+  .palette button .sw { margin: 0; } .palette button[aria-pressed="true"] { border-color: var(--accent); }
+  .modeseg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .pullhead .btn { white-space: nowrap; flex: none; } .pullhead .muted { white-space: nowrap; }
+  .pullhead { display: flex; align-items: center; gap: 8px; justify-content: space-between; padding: 10px 12px; background: var(--surface-2); font-weight: 600; font-size: 14px; }
   .sw-none { background: repeating-linear-gradient(45deg, var(--surface-2) 0 3px, var(--border) 3px 5px); }
   .movecv .input-sm { width: auto; max-width: 100%; min-height: 32px; padding: 4px 8px; font-size: var(--fs-xs); flex: 1 1 140px; }
   .morecol summary { cursor: pointer; color: var(--muted); font-size: var(--fs-xs); font-weight: 700; }
@@ -447,7 +457,9 @@
     return `<span class="sw" style="background:${bg}" aria-hidden="true"></span>`;
   }
   const unsure = v => v.colorUnsure && !(S.vcolor && S.vcolor[v.id]) ? ' <span class="tag" title="Retailers disagree on this colour">unconfirmed</span>' : '';
-  const colLabel = v => vColor(v) || (v.custom ? v.label : isPrize(v) ? 'Prize colour' : productById(v.product)?.random ? 'Colour not listed' : 'Standard colour');
+  // Random-booster colours describe the whole bey (its blade). On a ratchet or bit say so, until you set the part's real colour.
+  const pullOnly = v => !v.custom && !(S.vcolor && S.vcolor[v.id]) && v.color && productById(v.product)?.random && /ratchet|bit/.test(part(v.part)?.kind || '');
+  const colLabel = v => (vColor(v) && pullOnly(v) ? vColor(v) + ' pull' : '') || vColor(v) || (v.custom ? v.label : isPrize(v) ? 'Prize colour' : productById(v.product)?.random ? 'Colour not listed' : 'Standard colour');
   const isPrize = v => !v.custom && v.bey === 0 && productById(v.product)?.random && productById(v.product).beys.length > 1;
   function newColorCopy(pid, color) {
     color = (color || '').trim(); if (!color) return null;
@@ -602,7 +614,7 @@
   // BEYWATCH names that differ from the catalogue (checked against Fandom, Nov 2026)
   const SLUG_ALIAS = { 'lightning-l-drago-rapid-hit-type': 'lightning-l-drago', 'lightning-l-drago-upper-type': 'lightning-l-drago', antler: 'antlers', 'bit-disk-ball': 'bit-disc-ball',
     // BeyCrate lists Version 2.0 remolds as "<Blade> 2"
-    'knight-shield-2': 'knight-shield-2-0', 'wizard-arrow-2': 'wizard-arrow-2-0', 'dran-sword-2': 'dran-sword-2-0' };
+    'knight-shield-2': 'knight-shield-2-0', 'wizard-arrow-2': 'wizard-arrow-2-0', 'dran-sword-2': 'dran-sword-2-0', 'hells-scythe-2': 'hells-scythe-2-0' };
   function resolve(slug, b = brand) {
     if (!idx) buildIndex();
     slug = SLUG_ALIAS[slug] || slug;
@@ -1775,23 +1787,52 @@
         <div class="sub">${esc(p.code)} ${String(i + 1).padStart(2, '0')} · ${esc(b.name)}</div></div></div>`; }).join('') +
       `<div class="item pickrow" data-${attr}="all" aria-current="${cur === 'all'}"><div class="main"><div class="name">Full set</div><div class="sub">All ${p.beys.length} pulls</div></div></div>`;
   }
+  // Small photo of the part itself (bit, ratchet, blade) with a colour dot on its corner
+  const partThumb = (pid, color) => `<span class="pthumb">${img(part(pid)?.img, '', 'thumb-sm')}${swatch(color)}</span>`;
+  const PALETTE = ['Black', 'White', 'Grey', 'Silver', 'Gold', 'Red', 'Orange', 'Yellow', 'Green', 'Teal', 'Blue', 'Navy', 'Purple', 'Pink', 'Clear'];
+  // Fix the colour of one catalogue release (saved in S.vcolor, applies to every copy of that release)
+  const paletteRow = vid => { const v = C.variants[vid]; if (!v || v.custom) return '';
+    return `<div class="palette"><span class="muted small">Colour of this release:</span>${PALETTE.map(c => `<button data-setvcol="${esc(vid)}>>${c}" aria-pressed="${vColor(v).toLowerCase() === c.toLowerCase()}">${swatch(c)}${c}</button>`).join('')}</div>`; };
+  // Every release of a part as rows you can add: part photo, colour, which set
+  function releaseRows(pid, attr, have = {}) {
+    const vars = C.partVariants[pid] || [];
+    return `<div class="list relrows">${vars.map(w => `<div class="item">${partThumb(pid, vColor(w))}<div class="main"><div class="name">${esc(colLabel(w))}${unsure(w)}${isPrize(w) ? ' <span class="tag tag-up">Prize</span>' : ''}</div>
+        <div class="sub">${w.custom ? 'Your own colour' : esc(vTitle(w))}${have[w.id] ? ` · <b>${have[w.id]} added</b>` : ''}</div></div><button class="btn btn-sm" data-${attr}="${esc(w.id)}" aria-label="Add this release">+</button></div>`).join('')}
+      <div class="item">${partThumb(pid, '')}<div class="main"><div class="name">Not sure which release</div><div class="sub">You can pick the colour later</div></div><button class="btn btn-sm" data-${attr}="${esc(pid)}">+</button></div></div>`;
+  }
+  // Parts of one set (each pull of a random booster on its own), with add buttons
+  function setPartsRows(prodId, attr, have = {}) {
+    const p = productById(prodId); if (!p) return '';
+    const row = id => { const v = C.variants[id], pid = baseOf(id), q = part(pid);
+      return `<div class="item">${partThumb(pid, v ? vColor(v) : '')}<div class="main"><div class="name">${esc(q ? label(q) : pid)}</div>
+        <div class="sub">${esc(v ? colLabel(v) : '')} · ${esc(KIND[q?.kind] || '')}${have[id] ? ` · <b>${have[id]} added</b>` : ''}</div></div><button class="btn btn-sm" data-${attr}="${esc(id)}" aria-label="Add">+</button></div>`; };
+    const pulls = p.beys.map((b, i) => { const ids = boxIds(p.id, i), c = C.variants[ids[0]];
+      return `<div class="pullhead"><span>${p.beys.length > 1 ? String(i + 1).padStart(2, '0') + ' · ' : ''}${esc(b.name)}${c && vColor(c) ? ` <span class="muted small">${swatch(vColor(c))}${esc(vColor(c))}</span>` : ''}</span>
+        <button class="btn btn-sm" data-${attr}all="${esc(p.id)}#${i}">Add all ${ids.length}</button></div>${ids.map(row).join('')}`; }).join('');
+    const ex = p.extra.map(q => `${q}@${p.id}#x`);
+    return `<div class="list">${pulls}${ex.length ? `<div class="pullhead"><span>Also in the box</span><button class="btn btn-sm" data-${attr}all="${esc(p.id)}#x">Add all ${ex.length}</button></div>${ex.map(row).join('')}` : ''}</div>`;
+  }
   // "Copy / colour" picker for one entry. pfx 'lot' or 'eb' gives data-<pfx>set / data-<pfx>new and #<pfx>NewCol
   const copyLabel = id => { const v = C.variants[id]; return v ? `${colLabel(v)} · ${v.custom ? 'your entry' : productById(v.product).code}` : 'Colour not specified'; };
   function copyPicker(id, pfx) {
     const pid = id.split('@')[0], vars = C.partVariants[pid] || [];
     return `<div class="list" style="flex-basis:100%;margin-top:6px">
       <div class="item pickrow" data-${pfx}set="${esc(id)}>>${esc(pid)}" aria-current="${id === pid}">${swatch('')}<div class="main"><div class="name">Colour not specified</div></div></div>
-      ${vars.map(w => `<div class="item pickrow" data-${pfx}set="${esc(id)}>>${esc(w.id)}" aria-current="${id === w.id}">${img(w.img, '', 'thumb-sm')}<div class="main"><div class="name">${swatch(vColor(w))}${esc(colLabel(w))}${unsure(w)}${isPrize(w) ? ' <span class="tag tag-up">Prize</span>' : ''}</div>
+      ${id !== pid ? paletteRow(id) : ''}
+      ${vars.map(w => `<div class="item pickrow" data-${pfx}set="${esc(id)}>>${esc(w.id)}" aria-current="${id === w.id}">${partThumb(pid, vColor(w))}<div class="main"><div class="name">${esc(colLabel(w))}${unsure(w)}${isPrize(w) ? ' <span class="tag tag-up">Prize</span>' : ''}</div>
         <div class="sub">${w.custom ? 'Your own entry' : esc(vTitle(w))}${vqty(w.id) ? ` · own ${vqty(w.id)}` : ''}</div></div></div>`).join('')}
       <div class="item" style="gap:8px"><input class="input" id="${pfx}NewCol" placeholder="Colour not listed? e.g. Clear blue" style="flex:1"><button class="btn btn-sm" data-${pfx}new="${esc(id)}">Add</button></div></div>`;
   }
   // Part search results with a "+ Add" button carrying data-<attr>
-  function partResults(q, cat, attr, n) {
+  // Part search results. Tapping "+ Add" on a part with several releases opens them (ui.relOpen) so you pick the exact colour and set.
+  function partResults(q, cat, attr, n, have = {}) {
     const res = brandParts().filter(p => (cat === 'all' || catOf(p.kind) === cat) && (!q || [p.name, p.code, p.alt].join(' ').toLowerCase().includes(q)));
     sortMeta(res);
-    return `<div class="list">${res.slice(0, n).map(p => `<div class="item" style="min-height:52px">${img(p.img, '', 'thumb-sm')}
-      <div class="main"><div class="name">${esc(label(p))}</div><div class="sub">${typeTag(partType(p))}<span>${esc(KIND[p.kind])}</span>${qty(p.id) ? '<span class="tag tag-own">Owned</span>' : ''}</div></div>
-      <button class="btn btn-sm" data-${attr}="${esc(p.id)}">+ Add</button></div>`).join('') || '<div class="empty">No parts match.</div>'}</div>`;
+    return `<div class="list">${res.slice(0, n).map(p => { const nv = (C.partVariants[p.id] || []).length, open = ui.relOpen === p.id;
+      return `<div class="item" style="min-height:52px;flex-wrap:wrap">${img(p.img, '', 'thumb-sm')}
+      <div class="main"><div class="name">${esc(label(p))}</div><div class="sub">${typeTag(partType(p))}<span>${esc(KIND[p.kind])}</span>${nv > 1 ? `<span>${nv} releases</span>` : ''}${qty(p.id) ? '<span class="tag tag-own">Owned</span>' : ''}</div></div>
+      ${nv > 1 ? `<button class="btn btn-sm" data-relopen="${esc(p.id)}" aria-expanded="${open}">${open ? 'Close' : '+ Add ▾'}</button>` : `<button class="btn btn-sm" data-${attr}="${esc(nv === 1 ? C.partVariants[p.id][0].id : p.id)}">+ Add</button>`}
+      ${open ? releaseRows(p.id, attr, have) : ''}</div>`; }).join('') || '<div class="empty">No parts match.</div>'}</div>`;
   }
   function buyDialog(pid) { buyDialog2(pid); }
   function buyDialog2(pid) {
@@ -1841,32 +1882,42 @@
   function lotDialog() {
     const L = ui.lot;
     openDlg(`<div class="dlg-head"><h2>Loose parts / lot</h2><button class="btn icon-btn" data-close aria-label="Close">✕</button></div>
-      <p class="muted" style="margin:0">For a bundle, a trade or single parts. Tap “Copy” under a part to pick which release or colour it is.</p>
+      <p class="muted" style="margin:0">For a bundle, a trade or single parts. Add by part or straight from the set it came from. Tap the colour under a part to change it.</p>
       <label class="muted small">Name<input class="input" id="lotName" value="${esc(L.name)}" placeholder="e.g. Facebook lot from Andi"></label>
       <div class="grid grid-2"><label class="muted small">Date<input class="input" id="lotDate" type="date" value="${esc(L.date)}"></label>
         <label class="muted small">Total price (Rp) · optional<input class="input" id="lotPrice" inputmode="numeric" value="${esc(L.price)}" placeholder="300000"></label></div>
       <h3>Parts in this lot</h3>
       <div id="lotItems"></div>
-      <div class="search"><input class="input" id="lotQ" placeholder="Add a part: Shark Scale, 9-60, Ball…" autocomplete="off"></div>
-      <div class="chips" id="lotCats">${[['all', 'All'], ...CATS].map(([k, n]) => `<button class="chip" data-lotcat="${k}" aria-pressed="${L.cat === k}">${n}</button>`).join('')}</div>
+      <h3>Add parts</h3>
+      <div class="seg modeseg"><button data-lotmode="part" aria-pressed="${L.mode !== 'set'}">Search a part</button><button data-lotmode="set" aria-pressed="${L.mode === 'set'}">Pick from a set</button></div>
+      ${L.mode === 'set' ? `<div class="search"><input class="input" id="lotSetQ" placeholder="Which set is it from? CX-11, Wizard Rod…" value="${esc(L.setQ || '')}" autocomplete="off"></div>`
+        : `<div class="search"><input class="input" id="lotQ" placeholder="Add a part: Shark Scale, 9-60, Ball…" value="${esc(L.q)}" autocomplete="off"></div>
+      <div class="chips" id="lotCats">${[['all', 'All'], ...CATS].map(([k, n]) => `<button class="chip" data-lotcat="${k}" aria-pressed="${L.cat === k}">${n}</button>`).join('')}</div>`}
       <div id="lotResults"></div>
       <label class="muted small">Note · optional<input class="input" id="lotNote" value="${esc(L.note)}"></label>
       ${detailFields('lot')}
       <div class="row" style="justify-content:flex-end"><button class="btn btn-primary" id="lotSave">Add to collection</button></div>`);
     for (const k of ['Name', 'Date', 'Price', 'Note']) $('lot' + k).oninput = e => L[k.toLowerCase()] = e.target.value;
-    $('lotQ').oninput = e => { L.q = e.target.value; lotRefresh(); };
+    if ($('lotQ')) $('lotQ').oninput = e => { L.q = e.target.value; lotRefresh(); };
+    if ($('lotSetQ')) $('lotSetQ').oninput = e => { L.setQ = e.target.value; L.setPid = null; lotRefresh(); };
     lotRefresh();
   }
   function lotRefresh() {
     const L = ui.lot; const q = L.q.trim().toLowerCase();
     const items = Object.entries(L.items);
     $('lotItems').innerHTML = items.length ? `<div class="list">${items.map(([id, n]) => { const pid = id.split('@')[0]; const p = part(pid); const v = C.variants[id];
-      return `<div class="item" style="min-height:52px;flex-wrap:wrap">${img(v?.img || p.img, '', 'thumb-sm')}<div class="main"><div class="name">${esc(label(p))}</div>
+      return `<div class="item" style="min-height:52px;flex-wrap:wrap">${partThumb(pid, v ? vColor(v) : '')}<div class="main"><div class="name">${esc(label(p))}</div>
           <div class="sub"><button class="linkbtn" data-lotpick="${esc(id)}" aria-expanded="${L.pick === id}">${swatch(v ? vColor(v) : '')}${esc(copyLabel(id))} ▾</button></div></div>
         <div class="stepper"><button data-lotdec="${esc(id)}">−</button><span>${n}</span><button data-lotinc="${esc(id)}">+</button></div>
         ${L.pick === id ? copyPicker(id, 'lot') : ''}</div>`; }).join('')}</div>
       <div class="muted small" style="margin-top:6px">${items.reduce((t, [, n]) => t + n, 0)} pieces</div>` : '<div class="infobox">Nothing added yet. Search below and tap +.</div>';
-    $('lotResults').innerHTML = partResults(q, L.cat, 'lotinc', q ? 12 : 8);
+    $('lotResults').innerHTML = L.mode === 'set' ? lotSetHtml(L) : partResults(q, L.cat, 'lotinc', q ? 12 : 8, L.items);
+  }
+  function lotSetHtml(L) {
+    if (L.setPid) return `<div class="row between" style="margin:4px 0"><b>${esc(productById(L.setPid).code)} ${esc(productById(L.setPid).name)}</b><button class="btn btn-sm btn-ghost" data-lotprod="">Other set</button></div>${setPartsRows(L.setPid, 'lotinc', L.items)}`;
+    const q = (L.setQ || '').trim().toLowerCase();
+    const list = brandProducts().filter(x => !q || [x.code, x.name, ...x.beys.map(b => b.name)].join(' ').toLowerCase().includes(q)).slice(0, q ? 20 : 8);
+    return `<div class="list">${list.map(x => `<div class="item pickrow" data-lotprod="${esc(x.id)}">${img(setImg(x), x.img, 'thumb-sm')}<div class="main"><div class="name">${esc(x.code)} ${esc(x.name)}</div><div class="sub">${esc(setKind(x))}${x.released ? ' · ' + esc(x.released.slice(0, 7)) : ''}</div></div></div>`).join('') || '<div class="empty">No sets match.</div>'}</div>`;
   }
   // Move one lot entry to another copy (release or colour), merging counts
   function lotMove(from, to) {
@@ -1944,14 +1995,14 @@
     const groups = [], at = {};
     for (const id of E.parts) { if (!(id in at)) { at[id] = groups.length; groups.push([id, 0]); } groups[at[id]][1]++; }
     $('ebItems').innerHTML = groups.length ? `<div class="list">${groups.map(([id, n]) => { const pid = baseOf(id), q = part(pid), v = C.variants[id];
-      return `<div class="item ebrow">${img(v?.img || q?.img, '', 'thumb-sm')}<div class="main"><div class="name">${esc(q ? label(q) : pid)}</div>
+      return `<div class="item ebrow">${partThumb(pid, v ? vColor(v) : '')}<div class="main"><div class="name">${esc(q ? label(q) : pid)}</div>
           <div class="sub"><button class="linkbtn" data-ebpick="${esc(id)}" aria-expanded="${E.pick === id}">${swatch(v ? vColor(v) : '')}${esc(copyLabel(id))} ▾</button></div></div>
         <div class="stepper big"><button data-ebdec="${esc(id)}" aria-label="One less">−</button><span>${n}</span><button data-ebinc="${esc(id)}" aria-label="One more">+</button></div>
         <button class="btn icon-btn" data-ebdel="${esc(id)}" aria-label="Remove ${esc(q ? label(q) : pid)}">✕</button>
         ${E.pick === id ? copyPicker(id, 'eb') : ''}</div>`; }).join('')}</div>
       <div class="muted small" style="margin-top:6px">${E.parts.length} piece${E.parts.length === 1 ? '' : 's'}</div>` : '<div class="infobox">No parts. Search below and tap + Add.</div>';
     const q = E.q.trim().toLowerCase();
-    $('ebResults').innerHTML = q || E.cat !== 'all' ? partResults(q, E.cat, 'ebadd', 10) : '';
+    $('ebResults').innerHTML = q || E.cat !== 'all' ? partResults(q, E.cat, 'ebadd', 10, countIds(E.parts)) : '';
     ebFoot();
   }
   function ebDiff(E) {
@@ -2202,7 +2253,7 @@
 
   // ---------- Events ----------
   document.addEventListener('click', async e => {
-    const t = e.target.closest('button, [data-open], [data-loaddeck], [data-gotoset], [data-pickset], [data-editbuy], [data-setprice], [data-lotset], [data-buybey], [data-ebset], [data-ebbey], [data-ebprod], [data-editresult]');
+    const t = e.target.closest('button, [data-open], [data-loaddeck], [data-gotoset], [data-pickset], [data-editbuy], [data-setprice], [data-lotset], [data-buybey], [data-ebset], [data-ebbey], [data-ebprod], [data-editresult], [data-lotprod]');
     if (!t) return;
     const d = t.dataset;
     if (t.id === 'scanListBtn') { scanListDialog(); return; }
@@ -2244,6 +2295,11 @@
     else if (d.pickset) { const p = productById(d.pickset); buyDialog(p.id); }
     else if (d.lotcat) { ui.lot.cat = d.lotcat; document.querySelectorAll('[data-lotcat]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lotcat === d.lotcat)); lotRefresh(); }
     else if (d.lotinc) { ui.lot.items[d.lotinc] = (ui.lot.items[d.lotinc] || 0) + 1; lotRefresh(); }
+    else if (d.lotincall != null) { const [prod, k] = d.lotincall.split('#'); for (const id of k === 'x' ? productById(prod).extra.map(q => `${q}@${prod}#x`) : boxIds(prod, +k)) ui.lot.items[id] = (ui.lot.items[id] || 0) + 1; toast('Added'); lotRefresh(); }
+    else if (d.lotmode) { ui.lot.mode = d.lotmode; ui.relOpen = null; lotDialog(); }
+    else if (d.lotprod != null) { ui.lot.setPid = d.lotprod || null; lotRefresh(); }
+    else if (d.relopen) { ui.relOpen = ui.relOpen === d.relopen ? null : d.relopen; ui.eb && $('ebResults') ? ebRefresh() : lotRefresh(); }
+    else if (d.setvcol) { const [vid, c] = d.setvcol.split('>>'); (S.vcolor = S.vcolor || {})[vid] = c; save(); ui.eb && $('ebItems') ? ebRefresh() : lotRefresh(); }
     else if (d.lotdec) { const n = (ui.lot.items[d.lotdec] || 0) - 1; if (n > 0) ui.lot.items[d.lotdec] = n; else delete ui.lot.items[d.lotdec]; lotRefresh(); }
     else if (d.editbuy) editBuyDialog(d.editbuy);
     else if (d.gotoset) { if (dlg.open) dlg.close(); ui.setsQ = d.gotoset; go('sets'); }

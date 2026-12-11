@@ -60,7 +60,7 @@ window.CATALOG = (() => {
     'Dran Sword': ['BX', 'Attack', 34.9, 'R', 'Sword Dran'], 'Hells Scythe': ['BX', 'Balance', 33.7, 'R', 'Scythe Incendio'],
     'Wizard Arrow': ['BX', 'Stamina', 31.8, 'R', 'Arrow Wizard'], 'Knight Shield': ['BX', 'Defense', 32.5, 'R', 'Helm Knight'],
     // Version 2.0 remolds: heavier, separate parts (BeyWarehouse, BeysAndBricks, Mall of Toys). Weights not published yet.
-    'Dran Sword 2.0': ['BX', 'Attack', null, 'R', 'Sword Dran'], 'Wizard Arrow 2.0': ['BX', 'Stamina', null, 'R', 'Arrow Wizard'], 'Knight Shield 2.0': ['BX', 'Defense', null, 'R', 'Helm Knight'],
+    'Dran Sword 2.0': ['BX', 'Attack', null, 'R', 'Sword Dran'], 'Wizard Arrow 2.0': ['BX', 'Stamina', null, 'R', 'Arrow Wizard'], 'Knight Shield 2.0': ['BX', 'Defense', null, 'R', 'Helm Knight'], 'Hells Scythe 2.0': ['BX', 'Balance', null, 'R', 'Scythe Incendio'],
     'Knight Lance': ['BX', 'Defense', 32.7, 'R', 'Lance Knight'], 'Shark Edge': ['BX', 'Attack', 34.5, 'R', 'Keel Shark'],
     'Leon Claw': ['BX', 'Balance', 31.4, 'R', 'Claw Leon'], 'Viper Tail': ['BX', 'Stamina', 34.6, 'R', 'Tail Viper'],
     'Rhino Horn': ['BX', 'Defense', 32.8, 'R', 'Horn Rhino'], 'Dran Dagger': ['BX', 'Attack', 35.2, 'R', 'Dagger Dran'],
@@ -292,7 +292,7 @@ window.CATALOG = (() => {
     ['CX-17', 'Random Booster Vol.10', ['@Unicorn/Delta/P+O|3-60|GU', '@Unicorn/Delta/P+O|1-80|GR', 'Samurai Saber|9-65|LO', 'Hells Hammer|3-85|GU', 'Tyranno Beat|3-60|N', 'Crimson Garuda|7-80|GU'], null, { random: true }],
     ['CX-18', 'Random Booster Brachio Whip Select', ['@Brachio/Whip/O+W|5-70|Nr', '@Brachio/Whip/O+W|5-70|Nr', '@Brachio/Whip/O+W|5-70|Nr'], null, { random: true }],
     ['CX-19', 'Random Booster Croco Tread Select', ['@Croco/Tread/T+Q|5-50|GN', '@Croco/Tread/T+Q|5-50|GN', '@Croco/Tread/T+Q|5-50|GN'], null, { random: true }],
-    ['CX-20', 'Customize Set C', ['@Phoenix/Force/W+H|M-65|MT'], ['blade:Shark Scale', 'blade:Wizard Rod', 'blade:Hells Scythe', 'ratchet:1-70', 'ratchet:8-80', 'bit:K', 'bit:LR', 'bit:HN', 'bit:LO', 'bit:UF']],
+    ['CX-20', 'Customize Set C', ['@Phoenix/Force/W+H|M-65|MT'], ['blade:Shark Scale', 'blade:Wizard Rod', 'blade:Hells Scythe 2.0', 'ratchet:1-70', 'ratchet:8-80', 'bit:K', 'bit:LR', 'bit:HN', 'bit:LO', 'bit:UF']],
     ['CX-00', 'Valkyrie Volt S4-70V', ['@Valkyrie*/Volt/S|4-70|V']],
     ['CX-00', 'Valkyrie Volt S4-70V Gunmetal Ver.', ['@Valkyrie*/Volt/S|4-70|V'], null, { limited: true }],
     ['CX-00', 'Starter Tiga Rage FT3-60T', ['@Tiga/Rage/F+T|3-60|T'], null, { limited: true }],

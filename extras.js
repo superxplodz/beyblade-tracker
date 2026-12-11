@@ -239,6 +239,9 @@
   }
 
   // ---------- Variants: every release of a part is its own colourway ----------
+  // Colours of single loose parts inside a set, when the set name doesn't say. CX-20: Mall of Toys and BeysAndBricks both list
+  // "WizardRod (Metal Coat: Blue)" and "HellsScythe (Version 2.0)".
+  const EX_COLOR = { 'CX-20|tt:blade:wizard-rod': 'Metal coat blue' };
   C.variants = {};
   for (const prod of C.products) {
     const prodImg = prod.brand === 'tt' && PROD_IMG[prod.code] ? IMG + PROD_IMG[prod.code] + '.webp' : '';
@@ -259,7 +262,7 @@
     const exColor = coat ? `Metal coat ${coat[1].trim().toLowerCase()}` : two ? `${two[1]} / ${two[2].toLowerCase()}` : ver ? ver[1] : '';
     prod.extra.forEach(pid => {
       const vid = `${pid}@${prod.id}#x`;
-      C.variants[vid] = { id: vid, part: pid, product: prod.id, bey: 'x', label: `${prod.code} · loose part`, img: prodImg || C.parts[pid].img, color: exColor };
+      C.variants[vid] = { id: vid, part: pid, product: prod.id, bey: 'x', label: `${prod.code} · loose part`, img: prodImg || C.parts[pid].img, color: EX_COLOR[`${prod.code}|${pid}`] || exColor };
     });
   }
   C.partVariants = {};
