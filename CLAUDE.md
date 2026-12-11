@@ -64,6 +64,14 @@ Read this first. It is the compacted history of the project so a new session can
 - Footer credits collapse into a "Data sources and credits" details.
 - Set price line hides "from" when it equals the market price. Meta watch text no longer repeats "Dropping".
 
+## Sorting (2026-12-11)
+- Sort menus support group headings: rows `['#', 'Label']` become `<optgroup>` (`sortOpts()`, `sortPick(group, opts, val)`). Sort state lives in `ui.pf/sf/cf/bf.sort`, saved as localStorage `beyvault-<group>`.
+- Parts (`PART_SORTS`): Meta (rank, heating, cuts, 1st rate, value), Release (newest, oldest = when the part first came out), Name (A–Z, Z–A, kind), Price, My collection (most, fewest, recently bought via `lastBought()`), Specs. Missing values always sort last (`nullLast`).
+- Sets (`SET_SORTS`): catalogue, newest, oldest, A–Z / Z–A (ignores "Starter"/"Booster" prefixes), price, most owned, most new parts, most meta, recently bought.
+- Meta and Decks combo lists: `COMBO_SORTS` via `sortCombos()` (rank, cuts, 1st rate, type, A–Z, Z–A). The 1st-rate option hides when the window has no combo 1st rates (14d BeyCrate).
+- Purchases (All purchases view): `BUY_SORTS` newest, oldest, price, A–Z. Home's latest 3 are sorted by date.
+- Release dates: `C.releases` in extras.js now holds every numbered TT code plus matched -00 limiteds (by product id), and sets `p.released`. Sources: beycommunity.com list (BX-01 to UX-04 checked against beybxdb.com), toy-people + Mall of Toys for BX-52 (10 Oct 2026). 35 limited -00 items and BX-57 are undated and sort last. Hasbro has no dates.
+
 ## UI cleanup (2026-12-03 evening)
 - Parts: search, category chips, then a toolbar of 3 selects (Show, Type, Sort) stored in `ui.pf.show/type/sort` (localStorage `beyvault-pf`), then a "Filters" panel. `toolSelect()` builds toolbar selects; toolbar changes don't pop the panel open; "Clear filters" keeps show/type/sort.
 - `PART_SORTS` (16): meta, heat, cuts, first (10+ cuts only), value (cuts per Rp), price lo/hi, A–Z, kind+name, newest (latest set position via `partNewness`), weight heavy/light, atk/def/sta stats, most owned.

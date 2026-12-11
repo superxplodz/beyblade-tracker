@@ -1000,7 +1000,7 @@
     const owned = sortParts(all.filter(p => qty(p.id)));
     const battleOwned = owned.filter(p => !p.acc);
     const pieces = owned.filter(p => !p.acc).reduce((s, p) => s + qty(p.id), 0);
-    const purchases = S.purchases.filter(x => purchaseBrand(x) === brand);
+    const purchases = S.purchases.filter(x => purchaseBrand(x) === brand).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
     const wish = sortParts(all.filter(p => S.wish[p.id]));
     const wantSets = brandProducts().filter(p => S.want[p.id]);
     const metaOwned = owned.filter(p => { const st = pStat(p); return st && (TIERV[st.tier] || 0) >= 4; }).length;
@@ -1073,14 +1073,17 @@
       h += `<div class="list">${purchases.slice(0, 3).map(buyRow).join('')}</div>
         ${purchases.length > 3 ? `<button class="btn" data-buyall="1" style="width:100%;margin-top:8px">All ${purchases.length} purchases · filters &amp; spend per month</button>` : ''}`;
     } else if (purchases.length) {
-      h += `<div class="row" style="justify-content:flex-end;margin-bottom:8px"><button class="btn btn-sm" data-buyall="0">Show latest 5 only</button></div>`;
+      h += `<div class="row" style="justify-content:flex-end;margin-bottom:8px"><button class="btn btn-sm" data-buyall="0">Show latest 3 only</button></div>`;
       ui.buyPlat ??= 'all'; ui.buyMonth ??= 'all';
       const plats = new Set(purchases.map(x => x.platform || ''));
       const months = [...new Set(purchases.map(monthOf))].sort().reverse();
       if (ui.buyMonth !== 'all' && !months.includes(ui.buyMonth)) ui.buyMonth = 'all';
       if (ui.buyPlat !== 'all' && !plats.has(ui.buyPlat)) ui.buyPlat = 'all';
       const platOk = x => ui.buyPlat === 'all' || (x.platform || '') === ui.buyPlat;
-      const shown = purchases.filter(x => platOk(x) && (ui.buyMonth === 'all' || monthOf(x) === ui.buyMonth));
+      const bs = ui.bf.sort || 'new', cost = x => buyCost(x) || null;
+      const shown = purchases.filter(x => platOk(x) && (ui.buyMonth === 'all' || monthOf(x) === ui.buyMonth)).sort((a, b) =>
+        bs === 'old' ? (a.date || '').localeCompare(b.date || '') : bs === 'az' ? buyTitle(a).localeCompare(buyTitle(b)) :
+        bs === 'price' || bs === 'pricehi' ? (cost(a) == null) - (cost(b) == null) || (bs === 'price' ? 1 : -1) * ((cost(a) || 0) - (cost(b) || 0)) : (b.date || '').localeCompare(a.date || ''));
       const perMonth = months.map(m => [m, purchases.filter(x => monthOf(x) === m && platOk(x)).reduce((t, x) => t + buyCost(x), 0)]);
       const maxM = Math.max(1, ...perMonth.map(([, v]) => v));
       h += `<details class="card monthcard" ${ui.buyMonth !== 'all' ? 'open' : ''}><summary class="row between"><b>Spend per month</b>${chev}</summary><div class="stack" style="margin-top:8px;gap:4px">${perMonth.map(([m, v]) =>
@@ -1088,7 +1091,8 @@
       h += `<div class="chips" style="margin:10px 0 8px">${[['all', 'All'], ...PLATFORMS.filter(p => plats.has(p)).map(p => [p, p]), ...(plats.has('') ? [['', 'Not set']] : [])].map(([k, n]) =>
         `<button class="chip" data-buyplat="${esc(k)}" aria-pressed="${ui.buyPlat === k}">${esc(n)}</button>`).join('')}</div>
         <div class="row between" style="gap:8px;margin-bottom:8px"><select class="input" id="buyMonthSel" style="max-width:190px" aria-label="Filter by month"><option value="all">All months</option>${months.map(m => `<option value="${esc(m)}" ${ui.buyMonth === m ? 'selected' : ''}>${esc(monthName(m))}</option>`).join('')}</select>
-          <span class="muted small" style="text-align:right">${shown.length} shown · ${rp(shown.reduce((t, x) => t + buyCost(x), 0))}</span></div>`;
+          ${sortPick('bf', BUY_SORTS, bs)}</div>
+        <div class="muted small" style="margin-bottom:8px">${shown.length} shown · ${rp(shown.reduce((t, x) => t + buyCost(x), 0))}</div>`;
       h += shown.length ? `<div class="list">${shown.map(buyRow).join('')}</div>` : '<div class="card empty">No purchases match this filter.</div>';
     } else h += '<div class="card empty">No purchases logged yet.</div>';
     if (sales.length) h += `<div class="section-head" id="sales"><h2>Sold / traded</h2><span class="muted small">Received <b style="color:var(--text)">${rp(soldAll)}</b></span></div>
@@ -1115,14 +1119,22 @@
     ['trend', 'Trend', [['any', 'Any trend'], ['heat', 'Heating up on BeyCrate', p => !!bcHeat().get(p.id)], ['used', 'Used in tournaments', p => !!pStat(p)?.cuts || !!pStat(p)?.comboCuts]]],
   ];
   const BLADE_ONLY = new Set(['spin', 'weight']);
-  const PART_SORTS = [['meta', 'Meta rank'], ['heat', 'Heating up'], ['cuts', 'Most top cuts'], ['first', 'Best 1st-place rate (10+ cuts)'], ['value', 'Best value (meta per Rp)'],
-    ['price', 'Price: low to high'], ['pricehi', 'Price: high to low'], ['az', 'Name A–Z'], ['name', 'Kind, then name'], ['newest', 'Newest release'],
-    ['weight', 'Weight: heavy first'], ['weightlo', 'Weight: light first'], ['atk', 'Attack stat'], ['def', 'Defense stat'], ['sta', 'Stamina stat'], ['owned', 'Most owned']];
+  // Sort menus. Rows starting with '#' are group headings in the dropdown.
+  const PART_SORTS = [['#', 'Meta'], ['meta', 'Meta rank'], ['heat', 'Heating up'], ['cuts', 'Most top cuts'], ['first', 'Best 1st-place rate (10+ cuts)'], ['value', 'Best value (meta per Rp)'],
+    ['#', 'Release'], ['newest', 'Newest release'], ['oldest', 'Oldest release'],
+    ['#', 'Name'], ['az', 'Name A–Z'], ['za', 'Name Z–A'], ['name', 'Kind, then name'],
+    ['#', 'Price'], ['price', 'Price: low to high'], ['pricehi', 'Price: high to low'],
+    ['#', 'My collection'], ['owned', 'Most owned'], ['ownedlo', 'Fewest owned'], ['bought', 'Recently bought'],
+    ['#', 'Specs'], ['weight', 'Weight: heavy first'], ['weightlo', 'Weight: light first'], ['atk', 'Attack stat'], ['def', 'Defense stat'], ['sta', 'Stamina stat']];
   const PART_SHOWS = [['all', 'Everything'], ['owned', 'Owned'], ['missing', 'Missing'], ['meta', 'Meta (A or better)'], ['wish', 'Wishlist'], ['spares', 'Spares (2+)']];
   const PART_TYPES = [['any', 'Any type'], ['Attack', 'Attack'], ['Defense', 'Defense'], ['Stamina', 'Stamina'], ['Balance', 'Balance']];
-  // Newest = latest catalogue position of any set that contains the part
-  let prodPos = null;
-  const partNewness = p => { prodPos ??= new Map(C.products.map((x, i) => [x.id, i])); return Math.max(-1, ...(C.partVariants[p.id] || []).map(v => prodPos.get(v.product) ?? -1)); };
+  // Release dates: a set's Japanese release date (C.releases via extras.js). A part's newest / oldest = latest / first set that has it.
+  const relDays = d => d ? Date.parse(d) / 864e5 : null;
+  const partDates = p => (C.partVariants[p.id] || []).map(v => productById(v.product)?.released).filter(Boolean);
+  const partFirst = p => { const d = partDates(p); return d.length ? relDays(d.sort()[0]) : null; };
+  // Latest purchase date per part id (purchases store variant ids)
+  let boughtMemo = null;
+  const lastBought = id => { if (!boughtMemo || boughtMemo.n !== S.purchases) { const m = new Map(); for (const x of S.purchases) for (const v of x.parts || []) { const b = baseOf(v); if ((m.get(b) || '') < (x.date || '')) m.set(b, x.date || ''); } boughtMemo = { n: S.purchases, m }; } return boughtMemo.m.get(id) || null; };
   const setOwnedShare = p => { const ids = [...new Set([...p.beys.flatMap(b => b.parts), ...p.extra])]; return ids.length ? ids.filter(id => qty(id)).length / ids.length : 0; };
   const SET_FILTERS = [
     ['kind', 'Kind', [['any', 'Any kind'], ...['Starter', 'Booster', 'Random booster', 'Deck set', 'Set', 'Accessory', 'Collab', 'Release'].map(k => [k, k, p => setKind(p) === k])]],
@@ -1130,9 +1142,14 @@
     ['release', 'Release', [['any', 'Out or upcoming'], ['out', 'Out now', p => !p.upcoming], ['soon', 'Upcoming', p => !!p.upcoming]]],
     ['price', 'Price', [['any', 'Any price'], ['has', 'Has a price', p => midPrice(p.brand + '|' + p.code) != null], ['300', 'Under Rp300k', p => (midPrice(p.brand + '|' + p.code) ?? Infinity) < 300000], ['500', 'Under Rp500k', p => (midPrice(p.brand + '|' + p.code) ?? Infinity) < 500000]]],
   ];
-  const SET_SORTS = [['code', 'Catalogue order'], ['newest', 'Newest first'], ['price', 'Price: low to high'], ['pricehi', 'Price: high to low'], ['owned', 'Most of it owned'], ['need', 'Most new parts for you'], ['meta', 'Most meta parts']];
-  ui.pf = ui.pf || {}; ui.sf = ui.sf || {};
-  try { Object.assign(ui.pf, JSON.parse(localStorage.getItem('beyvault-pf') || '{}')); Object.assign(ui.sf, JSON.parse(localStorage.getItem('beyvault-sf') || '{}')); } catch (e) {}
+  const SET_SORTS = [['code', 'Catalogue order'], ['#', 'Release'], ['newest', 'Newest first'], ['oldest', 'Oldest first'], ['#', 'Name'], ['az', 'Name A–Z'], ['za', 'Name Z–A'],
+    ['#', 'Price'], ['price', 'Price: low to high'], ['pricehi', 'Price: high to low'],
+    ['#', 'For me'], ['owned', 'Most of it owned'], ['need', 'Most new parts for you'], ['meta', 'Most meta parts'], ['bought', 'Recently bought']];
+  const COMBO_SORTS = [['rank', 'Meta rank'], ['cuts', 'Most top cuts / podiums'], ['first', 'Best 1st-place rate'], ['type', 'Type, then rank'], ['az', 'Name A–Z'], ['za', 'Name Z–A']];
+  const BUY_SORTS = [['new', 'Newest first'], ['old', 'Oldest first'], ['pricehi', 'Price: high to low'], ['price', 'Price: low to high'], ['az', 'Name A–Z']];
+  ui.pf = ui.pf || {}; ui.sf = ui.sf || {}; ui.cf = {}; ui.bf = {};
+  try { for (const g of ['pf', 'sf', 'cf', 'bf']) Object.assign(ui[g], JSON.parse(localStorage.getItem('beyvault-' + g) || '{}')); } catch (e) {}
+  if (ui.pf.sort && !PART_SORTS.some(([v]) => v === ui.pf.sort)) ui.pf.sort = 'meta';
   const applyFilters = (list, defs, state) => defs.reduce((l, [k, , opts]) => { const o = opts.find(([v]) => v === state[k]); return o && o[2] ? l.filter(o[2]) : l; }, list);
   const activeCount = (defs, state) => defs.filter(([k, , opts]) => state[k] && state[k] !== opts[0][0]).length;
   const FICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>';
@@ -1145,7 +1162,8 @@
     return `<div class="card fsheet"><div class="filter-grid">${rows.map(([k, lbl, opts]) => `<label class="muted small">${lbl}<select class="input" data-fgroup="${group}" data-fkey="${k}">${opts.map(([v, l]) => `<option value="${v}" ${(ui[group][k] || opts[0][0]) === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`).join('')}</div>
       <div class="fsheet-foot">${n ? `<button class="btn btn-sm btn-ghost" data-fclear="${group}">Clear all</button>` : ''}<button class="btn btn-sm btn-primary" data-ftoggle="${group}">Done</button></div></div>`;
   }
-  const sortPick = (group, opts, val) => `<label class="sortpick">Sort<select class="input" data-fgroup="${group}" data-fkey="sort" aria-label="Sort">${opts.map(([v, l]) => `<option value="${v}" ${val === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`;
+  const sortOpts = (opts, val) => { let h = '', open = false; for (const [v, l] of opts) { if (v === '#') { h += (open ? '</optgroup>' : '') + `<optgroup label="${esc(l)}">`; open = true; } else h += `<option value="${v}" ${val === v ? 'selected' : ''}>${esc(l)}</option>`; } return h + (open ? '</optgroup>' : ''); };
+  const sortPick = (group, opts, val, key = 'sort') => `<label class="sortpick">Sort<select class="input" data-fgroup="${group}" data-fkey="${key}" aria-label="Sort">${sortOpts(opts, val)}</select></label>`;
   function sortPartsBy(list, how) {
     const price = p => midPrice(p.id), st = p => pStat(p) || {}, cuts = p => st(p).cuts || st(p).comboCuts || 0;
     const nullLast = (f, dir = -1) => list.sort((a, b) => (f(a) == null) - (f(b) == null) || dir * ((f(a) ?? 0) - (f(b) ?? 0)) || byName(a, b));
@@ -1154,12 +1172,16 @@
     if (how === 'first') return nullLast(p => cuts(p) >= 10 ? st(p).first ?? null : null); // ignore tiny samples
     if (how === 'value') return nullLast(p => cuts(p) && price(p) ? cuts(p) / price(p) : null);
     if (how === 'az') return list.sort(byName);
-    if (how === 'newest') return nullLast(p => partNewness(p));
+    if (how === 'za') return list.sort((a, b) => byName(b, a));
+    if (how === 'newest') return nullLast(p => partFirst(p)); // newest = debuted most recently
+    if (how === 'oldest') return nullLast(p => partFirst(p), 1);
+    if (how === 'ownedlo') return list.sort((a, b) => qty(a.id) - qty(b.id) || byName(a, b));
+    if (how === 'bought') return nullLast(p => relDays(lastBought(p.id)));
     if (how === 'weightlo') return nullLast(p => p.weight || null, 1);
     if (['atk', 'def', 'sta'].includes(how)) return nullLast(p => p.stats?.[how] ?? null);
-    if (how === 'price' || how === 'pricehi') { const dir = how === 'price' ? 1 : -1; list.sort((a, b) => (price(a) == null) - (price(b) == null) || dir * ((price(a) || 0) - (price(b) || 0))); }
-    else if (how === 'weight') list.sort((a, b) => (b.weight || 0) - (a.weight || 0));
-    else if (how === 'owned') list.sort((a, b) => qty(b.id) - qty(a.id));
+    if (how === 'price' || how === 'pricehi') nullLast(p => price(p), how === 'price' ? 1 : -1);
+    else if (how === 'weight') nullLast(p => p.weight || null);
+    else if (how === 'owned') list.sort((a, b) => qty(b.id) - qty(a.id) || byName(a, b));
     else (how === 'name' ? sortParts : sortMeta)(list);
     return list;
   }
@@ -1207,10 +1229,17 @@
     if (q) list = list.filter(p => [p.code, p.name, ...p.beys.map(b => b.name)].join(' ').toLowerCase().includes(q));
     list = applyFilters(list, SET_FILTERS, ui.sf);
     const ss = ui.sf.sort || 'code', num = p => +(p.code.match(/\d+/) || [0])[0], sp = p => midPrice(p.brand + '|' + p.code);
-    if (ss === 'newest') list = [...list].sort((a, b) => (b.upcoming || '') .localeCompare(a.upcoming || '') || num(b) - num(a));
-    else if (ss === 'price') list = [...list].sort((a, b) => (sp(a) == null) - (sp(b) == null) || (sp(a) || 0) - (sp(b) || 0));
-    else if (ss === 'owned') list = [...list].sort((a, b) => setOwnedShare(b) - setOwnedShare(a));
-    else if (ss === 'pricehi') list = [...list].sort((a, b) => (sp(a) == null) - (sp(b) == null) || (sp(b) || 0) - (sp(a) || 0));
+    // Missing values (no date, no price) always go last, whatever the direction
+    const by = (f, dir) => [...list].sort((a, b) => (f(a) == null) - (f(b) == null) || dir * ((f(a) ?? 0) - (f(b) ?? 0)) || num(a) - num(b));
+    const setBought = p => relDays(S.purchases.filter(x => x.pid === p.id).map(x => x.date || '').sort().at(-1));
+    if (ss === 'newest') list = by(p => relDays(p.released), -1);
+    else if (ss === 'oldest') list = by(p => relDays(p.released), 1);
+    else if (ss === 'az' || ss === 'za') { const nk = p => p.name.replace(/^(?:(?:Xtreme )?Random Booster|Starter|Booster|[A-Za-z0-9 ]+ prize:|CoroCoro:|B4 limited:)\s*/i, '');
+      list = [...list].sort((a, b) => (ss === 'az' ? 1 : -1) * nk(a).localeCompare(nk(b), undefined, { numeric: true })); }
+    else if (ss === 'price') list = by(sp, 1);
+    else if (ss === 'pricehi') list = by(sp, -1);
+    else if (ss === 'owned') list = by(setOwnedShare, -1);
+    else if (ss === 'bought') list = by(setBought, -1);
     else if (ss === 'need' || ss === 'meta') {
       const ids = p => [...new Set([...p.beys.flatMap(b => b.parts), ...p.extra])];
       const score = ss === 'need' ? p => ids(p).filter(id => !qty(id)).length : p => ids(p).reduce((t, id) => { const st = pStat(part(id) || {}); return t + (TIERV[st?.tier] || 0); }, 0);
@@ -1266,6 +1295,15 @@
   const typeChips = list => `<div class="chips">${[['all', `All types`], ...CTYPES.map(t => [t, t])].map(([k, n]) => {
     const cnt = k === 'all' ? list.length : list.filter(c => (c.c || c).type === k).length;
     return `<button class="chip ${k === 'all' ? '' : 't-' + k}" data-ctype="${k}" aria-pressed="${ui.comboType === k}" ${cnt || k === 'all' || ui.comboType === k ? '' : 'disabled'}>${k === 'all' ? '' : (TYPE_ICON[k] || '') + ' '}${n} <span class="muted">${cnt}</span></button>`; }).join('')}</div>`;
+  const comboSorts = () => metaFor().combos.some(c => c.first != null) ? COMBO_SORTS : COMBO_SORTS.filter(([v]) => v !== 'first');
+  function sortCombos(list) {
+    let how = ui.cf.sort || 'rank'; const k = x => x.c || x; if (!comboSorts().some(([v]) => v === how)) how = 'rank'; if (how === 'rank') return list;
+    const nl = (f, dir = -1) => [...list].sort((a, b) => (f(k(a)) == null) - (f(k(b)) == null) || dir * ((f(k(a)) ?? 0) - (f(k(b)) ?? 0)));
+    if (how === 'cuts') return nl(c => c.cuts || null);
+    if (how === 'first') return nl(c => c.first ?? null);
+    if (how === 'type') return [...list].sort((a, b) => ((CTYPES.indexOf(k(a).type) + 1) || 9) - ((CTYPES.indexOf(k(b).type) + 1) || 9));
+    const nm = c => String(c.name); return [...list].sort((a, b) => (how === 'za' ? -1 : 1) * nm(k(a)).localeCompare(nm(k(b)), undefined, { numeric: true }));
+  }
   function comboRow(c, i, opts = {}) {
     const miss = comboMissing(c);
     const status = !c.known ? '<span class="tag">part not in catalog</span>' : miss.length ? `<span class="tag tag-miss">Need ${miss.length}</span>` : '<span class="tag tag-own">✓ Can build</span>';
@@ -1286,10 +1324,11 @@
     if (!metaReady()) body = '<div class="card empty">Loading live meta…</div>';
     else if (ui.metaView === 'combos') {
       const pre = M.combos.filter(c => ui.comboFilter === 'all' || (ui.comboFilter === 'can' && c.known && !comboMissing(c).length) || (ui.comboFilter === 'near' && c.known && comboMissing(c).length === 1)).slice(0, 80);
-      const list = byType(pre), lim = ui.comboLimit || 20;
+      const list = sortCombos(byType(pre)), lim = ui.comboLimit || 20, ranked = (ui.cf.sort || 'rank') === 'rank';
       body = `<div class="chips">${[['all', 'All'], ['can', 'I can build'], ['near', '1 part away']].map(([k, n]) => `<button class="chip" data-cfilter="${k}" aria-pressed="${ui.comboFilter === k}">${n}</button>`).join('')}</div>
         ${typeChips(pre)}
-        ${list.length ? `<div class="list">${list.slice(0, lim).map((c, i) => comboRow(c, i)).join('')}</div>
+        <div class="listhead"><span class="muted small">${list.length} combo${list.length === 1 ? '' : 's'}</span>${sortPick('cf', comboSorts(), ui.cf.sort || 'rank')}</div>
+        ${list.length ? `<div class="list">${list.slice(0, lim).map((c, i) => comboRow(c, ranked ? i : null)).join('')}</div>
           ${list.length > lim ? `<button class="btn" data-more="combos" style="width:100%">Show more (${list.length - lim} left)</button>` : ''}` : '<div class="card empty">No combos match.</div>'}`;
     } else if (ui.metaView === 'matchup') {
       const opps = M.combos.filter(c => c.known).slice(0, 40);
@@ -1515,8 +1554,9 @@
       </div>`).join('')}</div>
       <div class="section-head"><h2>Combos you can build</h2><button class="btn btn-sm" data-tab="meta">All</button></div>
       ${typeChips([...buildable, ...near])}
-      ${byType(buildable).length ? `<div class="list">${byType(buildable).map(c => comboRow(c)).join('')}</div>` : `<div class="card empty">${buildable.length ? 'None of this type you can build yet.' : 'None of the top combos fully match your parts yet.'}</div>`}
-      ${byType(near).length ? `<div class="section-head"><h2>One part away</h2></div><div class="list">${byType(near).map(c => comboRow(c)).join('')}</div>` : ''}
+      <div class="listhead"><span class="muted small">${byType(buildable).length} you can build</span>${sortPick('cf', comboSorts(), ui.cf.sort || 'rank')}</div>
+      ${byType(buildable).length ? `<div class="list">${sortCombos(byType(buildable)).map(c => comboRow(c)).join('')}</div>` : `<div class="card empty">${buildable.length ? 'None of this type you can build yet.' : 'None of the top combos fully match your parts yet.'}</div>`}
+      ${byType(near).length ? `<div class="section-head"><h2>One part away</h2></div><div class="list">${sortCombos(byType(near)).map(c => comboRow(c)).join('')}</div>` : ''}
       ${saved.length ? `<div class="section-head"><h2>Saved decks</h2></div><div class="list">${saved.map(x => `<div class="item">
         <div class="main" data-loaddeck="${esc(x.id)}"><div class="name">${esc(x.name)}</div><div class="sub">${x.slots.map(s => esc(slotName(s) || '—')).join(' · ')}</div></div>
         <button class="btn btn-sm btn-danger" data-deldeck="${esc(x.id)}">Delete</button></div>`).join('')}</div>` : ''}
@@ -2322,7 +2362,7 @@
     if (t.id === 'muOpp') { ui.muOpp = t.value; renderMeta(); return; }
     if (t.dataset.fgroup) { const g = t.dataset.fgroup; ui[g][t.dataset.fkey] = t.value; if (t.dataset.fkey !== 'sort') ui[g + 'Open'] = true;
       try { localStorage.setItem('beyvault-' + g, JSON.stringify(ui[g])); } catch (x) {}
-      (g === 'pf' ? renderParts : renderSets)(); return; }
+      ({ pf: renderParts, sf: renderSets, bf: renderHome, cf: tab === 'decks' ? renderDecks : renderMeta })[g](); return; }
     if (t.dataset.slot) { const [i, f] = t.dataset.slot.split(':'); const s = ui.deck.slots[i]; if (t.value) s.p[f] = t.value; else delete s.p[f]; delete s.src; renderDecks(); }
     if (t.id === 'importFile' && t.files[0]) {
       t.files[0].text().then(txt => { const j = JSON.parse(txt); if (!j.owned) throw new Error('bad file'); S = { ...blank(), ...j }; mergeCustom(); migrate(); dlg.close(); save('Collection imported'); })
