@@ -418,7 +418,7 @@
   let brand = 'tt', tab = 'home';
   const ui = { partsQ: '', partsCat: 'all', partsShow: 'all', partsSort: 'meta', partsType: 'any', ovWin: null, setsQ: '', setsLine: 'all', setsShow: 'all',
     metaCat: 'blade', metaView: 'combos', comboFilter: 'all', deck: null, win: '14d', comboType: 'all' };
-  try { brand = localStorage.getItem('beyvault-brand') || 'tt'; ui.win = localStorage.getItem('beyvault-win2') || '14d'; ui.bcRegion = localStorage.getItem('beyvault-bcregion') || 'wbo'; } catch (e) {}
+  try { brand = localStorage.getItem('beyvault-brand') || 'tt'; ui.win = localStorage.getItem('beyvault-win2') || '14d'; if (ui.win === '6mo') ui.win = '90d'; ui.bcRegion = localStorage.getItem('beyvault-bcregion') || 'wbo'; } catch (e) {}
   ui.metaSrc = 'mix'; ui.bcRegion = 'all'; // one unified meta: BEYWATCH + BeyCrate (all regions)
 
   function mergeCustom() {
@@ -517,7 +517,8 @@
   const brandName = b => b === 'tt' ? 'Takara Tomy' : 'Hasbro';
 
   // ---------- Live meta (meta.json, refreshed weekly by a GitHub Action from BEYWATCH.GG) ----------
-  const WINS = [['14d', '14 days'], ['30d', '30 days'], ['90d', '90 days'], ['6mo', '6 months'], ['all', 'All time']];
+  // 6mo was dropped 2026-12-11: BEYWATCH's range=6mo returns all-time data (same event count since Nov)
+  const WINS = [['14d', '14 days'], ['30d', '30 days'], ['90d', '90 days'], ['all', 'All time']];
   const WIN_NAME = Object.fromEntries(WINS);
   const TIERV = { X: 6, S: 5, A: 4, B: 3, C: 2, D: 1, '?': .5 };
   const CONS_TIER = { 'S+': 'X', S: 'S', A: 'A', B: 'B' };
@@ -754,7 +755,7 @@
   }
   const b64 = s => btoa(unescape(encodeURIComponent(s)));
   const unb64 = s => decodeURIComponent(escape(atob(s.replace(/\n/g, ''))));
-  let syncT, syncing = false;
+  let syncT, syncing = false, syncRetry = 0;
   function setSync(t) { $('syncStatus').textContent = t; }
   function scheduleSync() { if (!ghToken()) { setSync('Saved on this device'); return; } setSync('Saving…'); clearTimeout(syncT); syncT = setTimeout(pushSync, 1500); }
   async function pushSync() {
@@ -762,11 +763,19 @@
     syncing = true;
     try {
       const data = await persistLocal();
-      let sha;
-      try { sha = (await gh('collection.json?ref=main')).sha; } catch (e) { if (e.status !== 404) throw e; }
-      await gh('collection.json', { method: 'PUT', body: JSON.stringify({ message: 'Update collection', content: b64(JSON.stringify(data, null, 1)), sha, branch: 'main' }) });
-      setSync('Synced to GitHub');
-    } catch (e) { setSync(e.status === 401 ? 'GitHub token rejected' : 'Sync failed, saved locally'); }
+      // Another push (the app on another device, or a workflow) can move the file between read and write: re-read and retry
+      for (let i = 0; ; i++) {
+        let sha;
+        try { sha = (await gh('collection.json?ref=main')).sha; } catch (e) { if (e.status !== 404) throw e; }
+        try { await gh('collection.json', { method: 'PUT', body: JSON.stringify({ message: 'Update collection', content: b64(JSON.stringify(data, null, 1)), sha, branch: 'main' }) }); break; }
+        catch (e) { if (i < 2 && (e.status === 409 || e.status === 422)) { await new Promise(r => setTimeout(r, 1500)); continue; } throw e; }
+      }
+      syncRetry = 0; setSync('Synced to GitHub');
+    } catch (e) {
+      const auth = e.status === 401 || e.status === 403;
+      setSync(auth ? 'GitHub token rejected or expired · saved locally' : 'Sync failed, saved locally · retrying');
+      if (!auth && syncRetry++ < 3) { clearTimeout(syncT); syncT = setTimeout(pushSync, 20000 * syncRetry); }
+    }
     syncing = false;
   }
   async function fetchLegacyPlain() {
@@ -2345,7 +2354,7 @@
   const netState = () => { const off = !navigator.onLine; document.documentElement.classList.toggle('offline', off); if (off) setSync('Offline · changes saved on this device'); else scheduleSync(); };
   addEventListener('online', netState); addEventListener('offline', netState); if (!navigator.onLine) netState();
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.__installPrompt = e; });
-  if (location.search.includes('debug')) window.__bv = { metaFor, resolve, nextBuys, bcHeat, bcWin, scanList, part, get META() { return META; } };
+  if (location.search.includes('debug')) window.__bv = { metaFor, resolve, nextBuys, bcHeat, bcWin, scanList, part, save, get META() { return META; } };
 })();
 </script>
 </body>
