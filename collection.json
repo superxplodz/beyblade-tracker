@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updatedAt": 1796650066394,
+ "updatedAt": 1797262871015,
  "owned": {
   "tt:lock:emperor@tt:p:cx-11-emperor-might-deck-set#0": 1,
   "tt:main:might@tt:p:cx-11-emperor-might-deck-set#0": 1,
@@ -45,9 +45,9 @@
   "tt:blade:wizard-arrow@tt:p:bx-05-booster-wizard-arrow-4-80b#0": 1,
   "tt:ratchet:4-80@tt:p:bx-05-booster-wizard-arrow-4-80b#0": 1,
   "tt:bit:b@tt:p:bx-05-booster-wizard-arrow-4-80b#0": 1,
-  "tt:lock:hells@tt:p:cx-05-random-booster-vol-6#2": 1,
-  "tt:main:arc@tt:p:cx-05-random-booster-vol-6#2": 1,
-  "tt:assist:t@tt:p:cx-05-random-booster-vol-6#2": 1,
+  "tt:lock:hells@tt:p:cx-05-random-booster-vol-6#2": 2,
+  "tt:main:arc@tt:p:cx-05-random-booster-vol-6#2": 2,
+  "tt:assist:t@tt:p:cx-05-random-booster-vol-6#2": 2,
   "tt:ratchet:4-70@tt:p:cx-05-random-booster-vol-6#4": 1,
   "tt:bit:gn@tt:p:ux-06-booster-leon-crest-7-60gn#0": 1,
   "tt:ratchet:1-70@tt:p:ux-15-shark-scale-deck-set#1": 2,
@@ -112,12 +112,29 @@
   "tt:blade:shark-edge@tt:p:bx-48-random-booster-vol-9#1": 1,
   "tt:ratchet:4-55": 1,
   "tt:bit:o": 1,
-  "tt:bit:gb": 1
+  "tt:bit:gb": 1,
+  "tt:ratchet:3-85@tt:p:cx-05-random-booster-vol-6#2": 1,
+  "tt:bit:o@tt:p:cx-05-random-booster-vol-6#2": 1
  },
  "wish": {},
  "want": {},
  "notes": {},
  "purchases": [
+  {
+   "id": "umxnfwqnb",
+   "pid": "tt:p:cx-05-random-booster-vol-6",
+   "bey": 2,
+   "parts": [
+    "tt:lock:hells@tt:p:cx-05-random-booster-vol-6#2",
+    "tt:main:arc@tt:p:cx-05-random-booster-vol-6#2",
+    "tt:assist:t@tt:p:cx-05-random-booster-vol-6#2",
+    "tt:ratchet:3-85@tt:p:cx-05-random-booster-vol-6#2",
+    "tt:bit:o@tt:p:cx-05-random-booster-vol-6#2"
+   ],
+   "date": "2026-12-14",
+   "price": 110000,
+   "note": ""
+  },
   {
    "id": "umxdb1ycc",
    "lot": true,
