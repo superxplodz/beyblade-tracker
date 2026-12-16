@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updatedAt": 1797427363795,
+ "updatedAt": 1797431529947,
  "owned": {
   "tt:lock:emperor@tt:p:cx-11-emperor-might-deck-set#0": 1,
   "tt:main:might@tt:p:cx-11-emperor-might-deck-set#0": 1,
@@ -139,7 +139,7 @@
     "tt:bit:gn@tt:p:cx-19-random-booster-croco-tread-select#1"
    ],
    "date": "2026-12-16",
-   "price": null,
+   "price": 158625,
    "note": ""
   },
   {
