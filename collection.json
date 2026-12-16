@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updatedAt": 1797262871015,
+ "updatedAt": 1797427363795,
  "owned": {
   "tt:lock:emperor@tt:p:cx-11-emperor-might-deck-set#0": 1,
   "tt:main:might@tt:p:cx-11-emperor-might-deck-set#0": 1,
@@ -114,12 +114,34 @@
   "tt:bit:o": 1,
   "tt:bit:gb": 1,
   "tt:ratchet:3-85@tt:p:cx-05-random-booster-vol-6#2": 1,
-  "tt:bit:o@tt:p:cx-05-random-booster-vol-6#2": 1
+  "tt:bit:o@tt:p:cx-05-random-booster-vol-6#2": 1,
+  "tt:lock:croco@tt:p:cx-19-random-booster-croco-tread-select#1": 1,
+  "tt:metal:tread@tt:p:cx-19-random-booster-croco-tread-select#1": 1,
+  "tt:over:t@tt:p:cx-19-random-booster-croco-tread-select#1": 1,
+  "tt:assist:q@tt:p:cx-19-random-booster-croco-tread-select#1": 1,
+  "tt:ratchet:5-50@tt:p:cx-19-random-booster-croco-tread-select#1": 1,
+  "tt:bit:gn@tt:p:cx-19-random-booster-croco-tread-select#1": 1
  },
  "wish": {},
  "want": {},
  "notes": {},
  "purchases": [
+  {
+   "id": "umxq5ue37",
+   "pid": "tt:p:cx-19-random-booster-croco-tread-select",
+   "bey": 1,
+   "parts": [
+    "tt:lock:croco@tt:p:cx-19-random-booster-croco-tread-select#1",
+    "tt:metal:tread@tt:p:cx-19-random-booster-croco-tread-select#1",
+    "tt:over:t@tt:p:cx-19-random-booster-croco-tread-select#1",
+    "tt:assist:q@tt:p:cx-19-random-booster-croco-tread-select#1",
+    "tt:ratchet:5-50@tt:p:cx-19-random-booster-croco-tread-select#1",
+    "tt:bit:gn@tt:p:cx-19-random-booster-croco-tread-select#1"
+   ],
+   "date": "2026-12-16",
+   "price": null,
+   "note": ""
+  },
   {
    "id": "umxnfwqnb",
    "pid": "tt:p:cx-05-random-booster-vol-6",
