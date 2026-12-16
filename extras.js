@@ -273,6 +273,13 @@
   // Creator picks: combos named in YouTube videos from Nov 2026 (video descriptions and chapter titles), plus older picks that still hold up
   C.picksUpdated = 'December 2026';
   C.creatorPicks = [
+    { name: 'Ragna Rage Flow Heavy 1-50 Point', src: 'HobbyTalk Haru Ren · favourite Ragna Rage combo · Dec 15' },
+    { name: 'Ragna Rage Flow Free 9-60 Low Orb', src: 'HobbyTalk Haru Ren · favourite Ragna Rage combo · Dec 15' },
+    { name: 'Ragna Rage Flow Heavy 1-60 Low Point', src: 'HobbyTalk Haru Ren · favourite Ragna Rage combo · Dec 15' },
+    { name: 'Shark Scale 1-70 Rush', src: 'THIAGO BEYGEEK · tested vs meta · Dec 9' },
+    { name: 'Wizard Rod 1-60 Hexa', src: 'MBBC · stamina-killer theory test · Dec 8' },
+    { name: 'Shark Scale 3-60 Narrow', src: 'MBBC · stamina-killer theory test · Dec 8' },
+    { name: 'Cobalt Dragoon 9-60 Elevate', src: 'MBBC · stamina-killer theory test · Dec 8' },
     { name: 'Shark Scale 1-50 Low Rush', src: 'THIAGO BEYGEEK · low attack/stamina test · Dec 11' },
     { name: 'Aero Pegasus 1-50 Rush', src: 'BeyWatchUK · tested vs Wizard Rod · Dec 7' },
     { name: 'Sieg Superion 7-60 Kick', src: 'BeyWatchUK · tested vs Wizard Rod · Dec 7' },
@@ -280,19 +287,12 @@
     { name: 'Meteor Dragoon 9-60 Elevate', src: 'BeyWatchUK · tested vs Wizard Rod · Dec 7' },
     { name: 'Hover Wyvern 1-60 Rush', src: 'Snidmist · attack test vs meta · Dec 7' },
     { name: 'Sieg Superion 6-60 Kick', src: 'evianyx · tournament deck · Dec 6' },
-    { name: 'Shark Scale 3-60 Narrow', src: 'HobbyTalk Haru Ren · "Shark Scale on Narrow is broken" · Nov 23' },
     { name: 'Shark Scale 3-60 Rush', src: 'MBBC · launch-power theory · Nov 26' },
-    { name: 'Wizard Rod 1-60 Hexa', src: 'MBBC · Nov 26' },
     { name: 'Unicorn Delta Flow Heavy 1-60 Low Rush', src: 'MBBC · Nov 26' },
     { name: 'Hover Wyvern 1-60 Kick', src: 'MBBC · Nov 26' },
-    { name: 'Cobalt Dragoon 9-60 Elevate', src: 'MBBC · Nov 26' },
     { name: 'Sieg Superion 9-60 Hexa', src: 'Jacob Pomegranate · "Awakened" combo · Nov 25' },
-    { name: 'Sol Volt Heavy 7-60 Rush', src: 'LeftSpinBeys · 77% win rate in testing · Nov 8' },
-    { name: 'Knight Shield 1-60 Free Ball', src: 'HobbyTalk Haru Ren · Nov 2' },
-    { name: 'Knight Shield 6-70 Hexa', src: 'HobbyTalk Haru Ren · Nov 2' },
     { name: 'Phoenix Wing 1-60 Rush', src: 'jaxtyy · off-meta tournament deck · Nov 24' },
     { name: 'Hover Wyvern 7-60 Kick', src: 'jaxtyy · off-meta tournament deck · Nov 24' },
-    { name: 'Tyranno Beat 3-60 Level', src: 'jaxtyy · off-meta tournament deck · Nov 24' },
   ];
 
   // Battle types for CX main/metal blades and a few blades, from BEYWATCH's type column
