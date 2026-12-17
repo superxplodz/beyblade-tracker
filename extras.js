@@ -22,6 +22,7 @@
     'Mummy Curse': 'MmCr', 'Bullet Griffon': 'BlGr', 'Glory Valkyrie': 'GlVl', 'Hells Nether': 'HlNt_official',
     'Vanish Lucifer': 'VnLc-v2', 'Bison Burrow': 'BsBr-v2', 'Orochi Cluster': 'OrCl', 'Aero Pegasus': 'ArPg', 'Wyvern Hover': 'WyHv',
     'Dranzer Spiral': 'DrSp', 'Driger Slash': 'DrSl', 'Lightning L-Drago': 'LtLdU', 'Draciel Shield': 'DrSh', 'Xeno Xcalibur': 'XnXc',
+    'Dran Sword 2.0': 'DrSw2', 'Wizard Arrow 2.0': 'WzAr2', 'Knight Shield 2.0': 'KnSh2', 'Hells Scythe 2.0': 'HlSc',
     'Rock Leone': 'RkLn', 'Storm Spriggan': 'S2', 'Dragoon Storm': 'DgSt', 'Storm Pegasis': 'StPg', 'Victory Valkyrie': 'V2',
   };
   const LOCK_IMG = { Dran: 'Dr', Wizard: 'Wz', Perseus: 'Pr', Hells: 'Hl', Rhino: 'Rh', Fox: 'Fx', Pegasus: 'Pg', Cerberus: 'Cr', Whale: 'Wh',
@@ -88,7 +89,28 @@
     'CX-10': 'combos/CX10', 'CX-11': 'combos/CX11', 'CX-12': 'combos/CX12', 'CX-13': 'combos/CX13', 'CX-14': 'combos/CX14',
     'CX-15': 'combos/CX15', 'CX-16': 'combos/CX-16', 'CX-17': 'combos/CX17', 'CX-18': 'combos/CX18', 'CX-19': 'combos/CX19',
     'CX-20': 'combos/CX20-phoenixforce',
+    // Added 2026-12-17 from BeybladeHub product pages (main product photo)
+    'BX-01': 'combos/BX-01/raw/BX01', 'BX-02': 'combos/BX-02/raw/BX02', 'BX-03': 'combos/BX-03/raw/BX03', 'BX-04': 'combos/BX-04/raw/BX04',
+    'BX-13': 'combos/BX-13/raw/BX13', 'BX-15': 'combos/BX-15/raw/BX15', 'BX-20': 'combos/BX-20/raw/main', 'BX-21': 'combos/BX-21/raw/main',
+    'BX-27': 'combos/BX-27/variants/01', 'BX-31': 'combos/BX-31/variants/01', 'BX-33': 'combos/BX-33/raw/BX33', 'BX-34': 'combos/BX-34/raw/BX34',
+    'BX-35': 'combos/BX-35/variants/01', 'BX-36': 'combos/BX-36/variants/01', 'BX-38': 'combos/BX-38/raw/BX38', 'BX-39': 'combos/BX-39/variants/01',
+    'BX-44': 'combos/BX-44/raw/BX44', 'BX-45': 'combos/BX-45/raw/BX45', 'BX-49': 'combos/BX-49/raw/01', 'BX-52': 'combos/BX-52/raw/BX52_z5m',
+    'BX-54': 'combos/BX-54/raw/BX54', 'UX-01': 'combos/UX-01/raw/UX01', 'UX-02': 'combos/UX-02/raw/UX02', 'UX-03': 'combos/UX-03/raw/UX03',
+    'UX-05': 'combos/UX-05-v01', 'UX-06': 'combos/UX-06/raw/UX06', 'UX-07': 'combos/UX-07/raw/main', 'UX-08': 'combos/UX-08/raw/UX08',
+    'UX-09': 'combos/UX-09/raw/UX09', 'UX-10': 'combos/UX-10/raw/main', 'UX-11': 'combos/UX-11/raw/UX11', 'UX-13': 'combos/UX-13/raw/UX13',
+    'UX-14': 'combos/UX-14/raw/UX14', 'UX-15': 'combos/UX-15/raw/main', 'UX-16': 'combos/UX-16-v01', 'UX-17': 'combos/UX-17/raw/UX17',
+    'UX-19': 'combos/UX-19/raw/UX19', 'UX-20': 'combos/UX-20/raw/UX20', 'UX-21': 'combos/UX-21/raw/UX21_set', 'UX-22': 'combos/UX-22/raw/UX22',
   };
+  // One photo per random-booster pull, in our pull order (index 0 = pull 01). Matched to BeybladeHub's pull pages by bey name,
+  // since their numbering differs from ours for BX-31 (03/04 swapped). UX-12 and UX-18 have an extra angled shot at -v01.
+  const PULL_IMG = (() => { const m = {}, seq = (code, f, n, from = 1) => { m[code] = Array.from({ length: n }, (_, i) => f(String(i + from).padStart(2, '0'))); };
+    for (const c of ['BX-27', 'BX-36', 'BX-39']) seq(c, n => `combos/${c}/variants/${n}`, 3);
+    for (const c of ['BX-35', 'BX-50', 'BX-55']) seq(c, n => `combos/${c}/variants/${n}`, 6);
+    m['BX-31'] = ['01', '02', '04', '03', '05', '06'].map(n => `combos/BX-31/variants/${n}`);
+    seq('UX-05', n => `combos/UX-05-v${n}`, 3); seq('UX-16', n => `combos/UX-16-v${n}`, 3);
+    seq('UX-12', n => `combos/UX-12-v${n}`, 6, 2); seq('UX-18', n => `combos/UX-18-v${n}`, 6, 2);
+    for (const [c, n] of [['CX-05', 6], ['CX-06', 3], ['CX-08', 6], ['CX-17', 6], ['CX-18', 3], ['CX-19', 3]]) seq(c, x => `combos/${c.replace('-', '')}-v${x}`, n);
+    return m; })();
   // Known colourways of a pull (brand|code#index). Others can be named in the app.
   const BEY_COLOR = {
     // Random booster pulls (index 0 = 01). Cross-checked across Otakumart, BeysAndBricks, Mall of Toys,
@@ -103,24 +125,24 @@
     'tt|BX-36#0': 'Teal', 'tt|BX-36#1': 'Black', 'tt|BX-36#2': 'White',
     'tt|BX-39#1': 'Yellow', 'tt|BX-39#2': 'Green',
     'tt|BX-48#0': 'Black', 'tt|BX-48#1': 'Blue', 'tt|BX-48#2': 'Black', 'tt|BX-48#3': 'Gold', 'tt|BX-48#4': 'Red',
-    'tt|BX-50#1': 'Black', 'tt|BX-50#2': 'White / green', 'tt|BX-50#3': 'Red', 'tt|BX-50#4': 'Yellow', 'tt|BX-50#5': 'Purple',
-    'tt|BX-55#0': 'Silver / clear green',
+    'tt|BX-50#1': 'Black', 'tt|BX-50#2': 'White / green', 'tt|BX-50#3': 'Red', 'tt|BX-50#4': 'Gold', 'tt|BX-50#5': 'Purple',
+    'tt|BX-55#0': 'Silver / clear green', 'tt|BX-55#1': 'Silver?', 'tt|BX-55#2': 'Gold?', 'tt|BX-55#3': 'Blue?', 'tt|BX-55#4': 'Red?', 'tt|BX-55#5': 'Lime green?',
     'tt|UX-05#0': 'Purple', 'tt|UX-05#1': 'Black', 'tt|UX-05#2': 'Yellow',
     'tt|UX-12#0': 'Pink / purple', 'tt|UX-12#1': 'Green', 'tt|UX-12#2': 'Blue', 'tt|UX-12#3': 'Yellow', 'tt|UX-12#4': 'Black', 'tt|UX-12#5': 'Red',
-    'tt|UX-16#0': 'Cyan', 'tt|UX-16#1': 'Grey / white', 'tt|UX-16#2': 'Pink / yellow',
-    'tt|UX-18#1': 'Lime green', 'tt|UX-18#2': 'Blue', 'tt|UX-18#3': 'White', 'tt|UX-18#4': 'Violet', 'tt|UX-18#5': 'Red',
-    'tt|CX-05#2': 'Blue', 'tt|CX-05#3': 'White', 'tt|CX-05#4': 'Black', 'tt|CX-05#5': 'Yellow',
+    'tt|UX-16#0': 'Teal / green', 'tt|UX-16#1': 'Black / silver', 'tt|UX-16#2': 'Pink / yellow',
+    'tt|UX-18#1': 'Lime green', 'tt|UX-18#2': 'Purple?', 'tt|UX-18#3': 'Red?', 'tt|UX-18#4': 'Blue?', 'tt|UX-18#5': 'White / pink?',
+    'tt|CX-05#2': 'Blue', 'tt|CX-05#3': 'Silver / orange', 'tt|CX-05#4': 'Black', 'tt|CX-05#5': 'Yellow',
     'tt|CX-06#1': 'Black', 'tt|CX-06#2': 'Gold',
-    'tt|CX-08#2': 'Green', 'tt|CX-08#3': 'Purple', 'tt|CX-08#4': 'Magenta', 'tt|CX-08#5': 'Yellow',
+    'tt|CX-08#2': 'Green', 'tt|CX-08#3': 'Blue / purple', 'tt|CX-08#4': 'Magenta', 'tt|CX-08#5': 'Yellow',
     'tt|CX-17#0': 'Blue / purple', 'tt|CX-17#1': 'White / pink', 'tt|CX-17#2': 'Red', 'tt|CX-17#3': 'Yellow / blue', 'tt|CX-17#4': 'Pink', 'tt|CX-17#5': 'Green',
     'tt|CX-18#0': 'Purple', 'tt|CX-18#1': 'Gold', 'tt|CX-18#2': 'Black',
-    'tt|CX-19#0': 'Gold / green', 'tt|CX-19#1': 'Red / blue', 'tt|CX-19#2': 'Black / red',
+    'tt|CX-19#0': 'Gold / green', 'tt|CX-19#1': 'Red / blue', 'tt|CX-19#2': 'Grey / red',
     'tt|BX-16#0': 'Red / blue',
-    'tt|BX-27#0': 'Orange',
+    'tt|BX-27#0': 'Gold / cyan',
     'tt|BX-39#0': 'Red',
     'tt|BX-50#0': 'Yellow',
     'tt|UX-18#0': 'Bronze',
-    'tt|CX-05#0': 'Pink',
+    'tt|CX-05#0': 'Red / pink',
     'tt|CX-05#1': 'Turquoise / green?',
     'tt|CX-06#0': 'White',
     'tt|CX-08#0': 'Red / orange',
@@ -249,6 +271,7 @@
     prod.beys.forEach((bey, i) => {
       let img = '';
       if (prod.brand === 'tt' && BEY_IMG[`${prod.code}#${i}`]) img = IMG + BEY_IMG[`${prod.code}#${i}`] + '.webp';
+      else if (prod.brand === 'tt' && PULL_IMG[prod.code]?.[i]) img = IMG + PULL_IMG[prod.code][i] + '.webp';
       else if (prod.random && prodImg && /-v0\d\.webp$/.test(prodImg)) img = prodImg.replace(/-v0\d\.webp$/, `-v0${i + 1}.webp`);
       bey.img = img || prodImg;
       for (const pid of bey.parts) {

@@ -278,7 +278,7 @@ window.CATALOG = (() => {
     ['CX-03', 'Booster Perseus Dark B6-80W', ['@Perseus/Dark/B|6-80|W']],
     ['CX-04', 'Battle Entry Set C', ['@Dran/Brave/S|6-60|V', '@Perseus/Dark/B|6-80|W'], ['acc:Xtreme Stadium', 'acc:Winder Launcher', 'acc:Winder Launcher']],
     ['CX-05', 'Random Booster Vol.6', ['@Hells/Reaper/T|4-70|K', '@Rhino/Reaper/C|4-55|D', '@Hells/Arc/T|3-85|O', 'Leon Crest|9-80|K', 'Phoenix Rudder|4-70|LF', 'Whale Wave|7-60|K'], null, { random: true }],
-    ['CX-06', 'Random Booster Fox Brush Select', ['@Fox/Brush/J|9-70|GR', '@Fox/Brush/J|0-80|DB', '@Fox/Brush/J|2-70|U'], null, { random: true }],
+    ['CX-06', 'Random Booster Fox Brush Select', ['@Fox/Brush/J|9-70|GR', '@Fox/Brush/J|0-80|DB', '@Fox/Brush/J|2-60|U'], null, { random: true }],
     ['CX-07', 'Starter Pegasus Blast ATr', ['@Pegasus/Blast/A||Tr']],
     ['CX-08', 'Random Booster Vol.7', ['@Cerberus/Flame/W|5-80|WB', '@Whale/Flame/M|3-85|HT', '@Cerberus/Dark/W|1-60|F', 'Dran Buster|5-80|MN', 'Black Shell|7-70|WB', 'Cobalt Dragoon|4-55|WB'], null, { random: true }],
     ['CX-09', 'Starter Sol Eclipse D5-70TK', ['@Sol/Eclipse/D|5-70|TK']],

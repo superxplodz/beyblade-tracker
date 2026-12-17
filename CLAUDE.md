@@ -80,6 +80,15 @@ Read this first. It is the compacted history of the project so a new session can
 - Random-booster colours describe the whole bey. On ratchets and bits they read "<colour> pull" (`pullOnly()`) until he sets the part's real colour. Per-part colours for standard releases are not in the catalogue (no source lists bit/ratchet colours per set).
 - Catalogue audit 2026-12-11: all 248 TT beys match their names (blade, ratchet, bit). CX-20 fixed: Hells Scythe is Version 2.0 (new part `Hells Scythe 2.0`, BeyCrate slug `hells-scythe-2`), Wizard Rod is Metal coat blue (`EX_COLOR` in extras.js). Mall of Toys and BeysAndBricks agree; toy-people names the blades only.
 
+## Photos, colours, prices (2026-12-17)
+- **img.beybladehub.app now refuses photos sent with a Referer.** index.html has `<meta name="referrer" content="no-referrer">`. Without it every photo breaks.
+- New photos: 2.0 blades (`DrSw2`, `WzAr2`, `KnSh2`; Hells Scythe 2.0 reuses `HlSc`), product photos for ~40 sets in `PROD_IMG`, and one photo per random-booster pull in `PULL_IMG` (extras.js). BeybladeHub product pages: `beybladehub.app/parts/combos/<CODE>` list `combos/<CODE>/variants/0N` or `combos/<CODE>-v0N` with names and colour notes (Chinese). Crawl them from the built-in browser; the shell can't reach beybladehub.
+- Pull images are matched by bey name. BeybladeHub numbers BX-31 03/04 the other way round. UX-12 and UX-18 have an extra angled shot at -v01, so pulls start at -v02.
+- Colour check against those photos: changed BX-27 01 Gold / cyan, BX-50 05 Gold, UX-16 01 Teal / green and 02 Black / silver, CX-05 01 Red / pink and 04 Silver / orange, CX-08 04 Blue / purple, CX-19 03 Grey / red. UX-18 03-06 now Purple?, Red?, Blue?, White / pink? (photo order only). BX-55 02-06 filled with `?` from BeybladeHub (unreleased).
+- CX-06 03 is Fox Brush J2-60U (was 2-70; BeybladeHub and a retailer listing agree).
+- Still no photo: EVA lock chips, Evangelion storage box, Xtreme Stadium Red, most -00 limiteds (they show the blade photo).
+- Prices 17 Dec: Tokopedia scan list (41 part rows, 13 set rows) + 1 FB row. FB group search finds few prices (most are in photos).
+
 ## UI cleanup (2026-12-03 evening)
 - Parts: search, category chips, then a toolbar of 3 selects (Show, Type, Sort) stored in `ui.pf.show/type/sort` (localStorage `beyvault-pf`), then a "Filters" panel. `toolSelect()` builds toolbar selects; toolbar changes don't pop the panel open; "Clear filters" keeps show/type/sort.
 - `PART_SORTS` (16): meta, heat, cuts, first (10+ cuts only), value (cuts per Rp), price lo/hi, A–Z, kind+name, newest (latest set position via `partNewness`), weight heavy/light, atk/def/sta stats, most owned.
