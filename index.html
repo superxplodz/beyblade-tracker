@@ -230,6 +230,26 @@
   /* Combos */
   .combo { display: flex; align-items: center; gap: var(--s-3); padding: 10px var(--s-3); border-top: 1px solid var(--border); }
   .combo:first-child { border-top: 0; }
+  /* Phones: tighter rows so names and facts fit on 1-2 lines (2026-12-17) */
+  @media (max-width: 480px) {
+    .item { gap: 10px; padding: 10px 12px; min-height: 60px; }
+    .item > img, .item > .thumb, .item > .pthumb { width: 44px; height: 44px; }
+    .item .name { font-size: .95rem; }
+    .item .sub { gap: 2px 8px; font-size: .72rem; }
+    .stepper button { width: 30px; height: 32px; font-size: 18px; }
+    .stepper span { min-width: 16px; }
+    .star { width: 26px; height: 32px; font-size: 17px; }
+    .section-head { margin: var(--s-5) 0 var(--s-2); }
+    .section-head h2 { font-size: 1.08rem; }
+    .section-head h2::before { height: 15px; width: 8px; margin-right: 8px; }
+    .section-head .btn-sm { min-height: 30px; padding: 2px 10px; white-space: nowrap; }
+    .combo { gap: 10px; padding: 9px 12px; }
+    .combo .parts .thumb-sm { width: 30px; height: 30px; } .combo .parts > * { margin-left: -10px; }
+    .combo .parts > *:first-child { margin-left: 0; }
+    .cname { font-size: .95rem; }
+    .hero h2 { font-size: 1.3rem; }
+    .listhead .muted { font-size: .72rem; }
+  }
   .combo .parts { display: flex; flex: none; }
   .combo .parts > * { margin-left: -8px; border: 2px solid var(--surface); }
   .combo .parts > *:first-child { margin-left: 0; }
@@ -1058,7 +1078,7 @@
     ].filter(Boolean);
     h += `<div class="shortcuts">${shortcuts.join('')}</div>`;
     if (owned.length) {
-      h += `<div class="section-head"><h2>Best deck you can build</h2><button class="btn btn-sm" data-tab="decks">Open in Decks</button></div>
+      h += `<div class="section-head"><h2>Best deck you own</h2><button class="btn btn-sm" data-tab="decks">Decks</button></div>
         <div class="card stack">${deck.slots.some(s => Object.keys(s.p).length) ? deck.slots.map((s, i) => `<div class="row"><span class="rank">${i + 1}</span>
           <div class="row" style="gap:0">${slotIds(s).map(id => img(part(id).img, '', 'thumb-sm')).join('')}</div><b style="flex:1;min-width:0">${nb(esc(slotName(s) || '—'))}</b>
           ${s.src ? `<span class="tag">${esc(s.src)}</span>` : ''}</div>`).join('') : '<span class="muted">Not enough parts yet.</span>'}
