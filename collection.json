@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updatedAt": 1797431529947,
+ "updatedAt": 1797495967408,
  "owned": {
   "tt:lock:emperor@tt:p:cx-11-emperor-might-deck-set#0": 1,
   "tt:main:might@tt:p:cx-11-emperor-might-deck-set#0": 1,
@@ -500,7 +500,9 @@
  "decks": [],
  "seen": {},
  "target": {},
- "vcolor": {},
+ "vcolor": {
+  "tt:blade:cobalt-dragoon@tt:p:bx-48-random-booster-vol-9#0": "Black"
+ },
  "cvars": [],
  "sales": [],
  "results": []
