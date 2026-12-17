@@ -230,6 +230,7 @@
   /* Combos */
   .combo { display: flex; align-items: center; gap: var(--s-3); padding: 10px var(--s-3); border-top: 1px solid var(--border); }
   .combo:first-child { border-top: 0; }
+  .bdthumbs > * + * { margin-left: -8px; }
   /* Phones: tighter rows so names and facts fit on 1-2 lines (2026-12-17) */
   @media (max-width: 480px) {
     .item { gap: 10px; padding: 10px 12px; min-height: 60px; }
@@ -1080,8 +1081,7 @@
     if (owned.length) {
       h += `<div class="section-head"><h2>Best deck you own</h2><button class="btn btn-sm" data-tab="decks">Decks</button></div>
         <div class="card stack">${deck.slots.some(s => Object.keys(s.p).length) ? deck.slots.map((s, i) => `<div class="row"><span class="rank">${i + 1}</span>
-          <div class="row" style="gap:0">${slotIds(s).map(id => img(part(id).img, '', 'thumb-sm')).join('')}</div><b style="flex:1;min-width:0">${nb(esc(slotName(s) || '—'))}</b>
-          ${s.src ? `<span class="tag">${esc(s.src)}</span>` : ''}</div>`).join('') : '<span class="muted">Not enough parts yet.</span>'}
+          <div class="row bdthumbs" style="gap:0">${slotIds(s).map(id => img(part(id).img, '', 'thumb-sm')).join('')}</div><div style="flex:1;min-width:0"><b>${nb(esc(slotName(s) || '—'))}</b>${s.src ? `<div class="small muted">${esc(s.src)}</div>` : ''}</div></div>`).join('') : '<span class="muted">Not enough parts yet.</span>'}
           <div class="note">${deck.note}</div></div>`;
       h += nextBuyHtml();
       h += metaWatchHtml();
