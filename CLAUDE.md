@@ -89,6 +89,10 @@ Read this first. It is the compacted history of the project so a new session can
 - Still no photo: EVA lock chips, Evangelion storage box, Xtreme Stadium Red, most -00 limiteds (they show the blade photo).
 - Prices 17 Dec: Tokopedia scan list (41 part rows, 13 set rows) + 1 FB row. FB group search finds few prices (most are in photos).
 
+## Phone layout (2026-12-17)
+- `@media (max-width: 480px)` block after `.combo:first-child`: smaller list rows, thumbs 44px, steppers 30px, star 26px, section heads 1.08rem, combo thumbs 30px overlapped, hero title 1.3rem.
+- Home "Best deck you own" (button "Decks"): thumbs overlap (`.bdthumbs`), source line sits under the name.
+
 ## UI cleanup (2026-12-03 evening)
 - Parts: search, category chips, then a toolbar of 3 selects (Show, Type, Sort) stored in `ui.pf.show/type/sort` (localStorage `beyvault-pf`), then a "Filters" panel. `toolSelect()` builds toolbar selects; toolbar changes don't pop the panel open; "Clear filters" keeps show/type/sort.
 - `PART_SORTS` (16): meta, heat, cuts, first (10+ cuts only), value (cuts per Rp), price lo/hi, A–Z, kind+name, newest (latest set position via `partNewness`), weight heavy/light, atk/def/sta stats, most owned.
