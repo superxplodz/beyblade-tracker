@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updatedAt": 1797700917865,
+ "updatedAt": 1797700929364,
  "owned": {
   "tt:lock:emperor@tt:p:cx-11-emperor-might-deck-set#0": 1,
   "tt:main:might@tt:p:cx-11-emperor-might-deck-set#0": 1,
@@ -133,12 +133,28 @@
   "tt:bit:lr@tt:p:cx-20-customize-set-c#x": 1,
   "tt:bit:hn@tt:p:cx-20-customize-set-c#x": 1,
   "tt:bit:lo@tt:p:cx-20-customize-set-c#x": 1,
-  "tt:bit:uf@tt:p:cx-20-customize-set-c#x": 1
+  "tt:bit:uf@tt:p:cx-20-customize-set-c#x": 1,
+  "tt:blade:sieg-superion@tt:p:bx-54-booster-sieg-superion-0-70lp#0": 1,
+  "tt:ratchet:0-70@tt:p:bx-54-booster-sieg-superion-0-70lp#0": 1,
+  "tt:bit:lp@tt:p:bx-54-booster-sieg-superion-0-70lp#0": 1
  },
  "wish": {},
  "want": {},
  "notes": {},
  "purchases": [
+  {
+   "id": "umxuopums",
+   "pid": "tt:p:bx-54-booster-sieg-superion-0-70lp",
+   "bey": "all",
+   "parts": [
+    "tt:blade:sieg-superion@tt:p:bx-54-booster-sieg-superion-0-70lp#0",
+    "tt:ratchet:0-70@tt:p:bx-54-booster-sieg-superion-0-70lp#0",
+    "tt:bit:lp@tt:p:bx-54-booster-sieg-superion-0-70lp#0"
+   ],
+   "date": "2026-12-19",
+   "price": 225000,
+   "note": ""
+  },
   {
    "id": "umxuoplrd",
    "pid": "tt:p:cx-20-customize-set-c",
