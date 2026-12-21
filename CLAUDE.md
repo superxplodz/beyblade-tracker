@@ -102,6 +102,14 @@ Read this first. It is the compacted history of the project so a new session can
 - Coverage after accessories: 175 of 1639 copies without a colour (mostly Hasbro ripcord launchers the sheet doesn't list, BX-55, some -00 limiteds).
 - Photos 21 Dec: all 481 photo URLs load. Fixed Force metal blade (`metal-Fc-v2`) and EVA chips (BeybladeHub files: EVA-01 = `chip-Ev-02`, EVA-00 = `chip-Ev-01`, EVA-02 = `chip-Eva02`, per alt text). `LIM_IMG` in extras.js gives 69 -00 releases their own BeybladeHub product photo (G1 prizes, Gunmetal Valkyrie Volt, metal coats, gold prize sets). Still blade-photo only: Mammoth Tusk, Croc Crunch, Orochi Cluster (BeybladeHub has no product photo).
 
+## Collection vs Parts, set progress, launchers (2026-12-21)
+- Parts tab is view-only: `partRow(p, edit = false)` shows a green `×N` (`.ownq`) instead of a stepper. The part dialog is read-only unless `tab === 'home'`, with an "Add or remove in Collection" button (`data-editcopies`) that switches tab and reopens it editable.
+- Collection (home) has "My parts" (`myPartsHtml()`): search any part (`ui.homeQ`, owned first), rows with steppers, "Show all" (`ui.homeAll`).
+- Set progress and the "Your parts" set filter count only that set's own copies (`setSlots(p)`: `${pid}@${prod.id}#i` / `#x`), so the same part bought elsewhere does not make a set look partly owned.
+- `STARTER_LAUNCHER` in data.js: 10 starters ship with a non-default launcher (BX-23, UX-11, UX-20 String; BX-34 and Cobalt Dragoon black String L; UX-17, BX-52 Winder L; UX-09 and Xeno Xcalibur Hold Launcher; Glory Valkyrie metal blue String). UX-19 is Long Winder. New part `Hold Launcher`. `migrate()` moves old `#x` copies to the part of the same kind the set now lists (in memory; saved on next change).
+- Photos: `XIMG` (extras.js) gives the launcher, grip or stadium inside a set its own BeybladeHub photo; accessory boxes use `accessories/<code>`. UX-18 pulls fixed by BeybladeHub alt text (v06 Pegasus Brush, v07 Sol Brave, v04 Dran Dagger, v05 Weiss Tiger). All other random boosters checked against alt text and match.
+- Footer "Sources and credits" is a list by topic.
+
 ## Phone layout (2026-12-17)
 - `@media (max-width: 480px)` block after `.combo:first-child`: smaller list rows, thumbs 44px, steppers 30px, star 26px, section heads 1.08rem, combo thumbs 30px overlapped, hero title 1.3rem.
 - Home "Best deck you own" (button "Decks"): thumbs overlap (`.bdthumbs`), source line sits under the name.
