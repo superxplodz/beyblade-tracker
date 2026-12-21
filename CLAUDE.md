@@ -98,6 +98,9 @@ Read this first. It is the compacted history of the project so a new session can
 - extras.js: `PART_COLORS` beats `pullColor()`; such variants get `partColor: true`, so `pullOnly()` no longer says "<colour> pull". `BEY_COLOR` is now only a fallback (BX-55, most -00 items, Hasbro gaps).
 - Coverage 21 Dec: 1184 of 1421 bey parts. Missing: BX-55 (out 26 Dec), most -00 limiteds, a few Hasbro multi-packs (G1844, G4706, G1898), collab blades.
 - Swatch map gained lavender, pearl, tan, mint, metal, steel.
+- Loose parts and accessories (variant bey `x`) use keys `<code or -00 id>#x|<part id>`. Launchers get "<body colours>, <c> winder" from the sheet's launcher + winder rows; two options are joined with "or". Mapping table `ACC` in build.js. `EX_COLOR` still wins for CX-20 Wizard Rod.
+- Coverage after accessories: 175 of 1639 copies without a colour (mostly Hasbro ripcord launchers the sheet doesn't list, BX-55, some -00 limiteds).
+- Photos 21 Dec: all 481 photo URLs load. Fixed Force metal blade (`metal-Fc-v2`) and EVA chips (BeybladeHub files: EVA-01 = `chip-Ev-02`, EVA-00 = `chip-Ev-01`, EVA-02 = `chip-Eva02`, per alt text). `LIM_IMG` in extras.js gives 69 -00 releases their own BeybladeHub product photo (G1 prizes, Gunmetal Valkyrie Volt, metal coats, gold prize sets). Still blade-photo only: Mammoth Tusk, Croc Crunch, Orochi Cluster (BeybladeHub has no product photo).
 
 ## Phone layout (2026-12-17)
 - `@media (max-width: 480px)` block after `.combo:first-child`: smaller list rows, thumbs 44px, steppers 30px, star 26px, section heads 1.08rem, combo thumbs 30px overlapped, hero title 1.3rem.

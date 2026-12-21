@@ -27,7 +27,9 @@
   };
   const LOCK_IMG = { Dran: 'Dr', Wizard: 'Wz', Perseus: 'Pr', Hells: 'Hl', Rhino: 'Rh', Fox: 'Fx', Pegasus: 'Pg', Cerberus: 'Cr', Whale: 'Wh',
     Sol: 'Sl', Wolf: 'Wl', Emperor: 'Em', Phoenix: 'Ph', Bahamut: 'Bh', Knight: 'Kn', Valkyrie: 'Vl', Ragna: 'Rg', Unicorn: 'Un',
-    Brachio: 'Br', Croco: 'Co', Kid: 'Kd', Leon: 'Ln', Tiga: 'Tg' };
+    Brachio: 'Br', Croco: 'Co', Kid: 'Kd', Leon: 'Ln', Tiga: 'Tg',
+    // BeybladeHub file names for the EVA chips do not follow the unit numbers (checked by alt text 2026-12-21)
+    'EVA-01': 'Ev-02', 'EVA-00': 'Ev-01', 'EVA-02': 'Eva02' };
   // Parts BeybladeHub has no photo for: Fandom part-page images (checked 2026-11-30). Path after .../beyblade/images/
   const FW = 'https://static.wikia.nocookie.net/beyblade/images/', FS = '/revision/latest/scale-to-width-down/200';
   const FANDOM_IMG = {
@@ -56,7 +58,7 @@
   };
   const MAIN_IMG = { Brave: 'Br', Courage: 'Br', Arc: 'Ar', Dark: 'Dr', Reaper: 'Rp', Brush: 'Bs', Blast: 'Bl', Flame: 'Fl', Eclipse: 'Ec',
     Hunt: 'Hn', Might: 'Mg', Flare: 'Fr', Volt: 'Vl', Fang: 'Fn' };
-  const METAL_IMG = { Blitz: 'Bl', Fortress: 'Fr', Rage: 'Rg', Delta: 'Dl', Whip: 'Wh', Tread: 'Tr-v2', Force: 'Fc' };
+  const METAL_IMG = { Blitz: 'Bl', Fortress: 'Fr', Rage: 'Rg', Delta: 'Dl', Whip: 'Wh', Tread: 'Tr-v2', Force: 'Fc-v2' };
 
   // Hasbro blade name -> Takara Tomy name (images and stats come from the Takara Tomy part)
   const H2T = {};
@@ -64,7 +66,7 @@
 
   function partImage(p) {
     const n = p.brand === 'hb' && (p.kind === 'blade' || p.kind === 'rblade') ? (H2T[p.name] || p.name) : p.name;
-    const lockName = n.replace(' (Metal)', '');
+    const lockName = n.replace(' (Metal)', '').trim();
     switch (p.kind) {
       case 'blade': case 'rblade': return BLADE_IMG[n] ? `${IMG}blades-db/${BLADE_IMG[n]}.webp` : '';
       case 'ratchet': return `${IMG}ratchets/${p.name === '8-80' ? '8-80-v2' : p.name}.webp`;
@@ -264,10 +266,82 @@
   // Colours of single loose parts inside a set, when the set name doesn't say. CX-20: Mall of Toys and BeysAndBricks both list
   // "WizardRod (Metal Coat: Blue)" and "HellsScythe (Version 2.0)".
   const EX_COLOR = { 'CX-20|tt:blade:wizard-rod': 'Metal coat blue' };
+  // Photos of limited -00 releases from their BeybladeHub product pages (matched by name, colour and combo, 2026-12-21)
+  const LIM_IMG = {
+    'tt:p:bx-00-booster-dranzer-spiral-3-80t': 'combos/BXG-01/raw/BXG01',
+    'tt:p:bx-00-booster-driger-slash-4-80p': 'combos/BXG-04/raw/BXG04',
+    'tt:p:bx-00-booster-draciel-shield-7-60d': 'combos/BXG-11/raw/BXG11',
+    'tt:p:bx-00-random-booster-lightning-l-drago-1-60f': 'combos/BXG-07/raw/01-set',
+    'tt:p:bx-00-booster-rock-leone-6-80gn': 'combos/BXG20',
+    'tt:p:bx-00-starter-xeno-xcalibur-3-60gf': 'combos/BXG13',
+    'tt:p:bx-00-booster-dragoon-storm-4-60ra': 'combos/BXG-22/raw/01-main',
+    'tt:p:bx-00-starter-storm-spriggan-2-70m': 'combos/BX-00-ss/raw/01',
+    'tt:p:bx-00-starter-storm-pegasis-3-70ra': 'combos/BX-00-bxg47/raw/BXG47',
+    'tt:p:ux-00-wyvern-hover-2-80gn': 'combos/UX00-wyvern-hover',
+    'tt:p:ux-00-bison-burrow-db': 'combos/UX-00-bison-db/raw/BISON_01',
+    'tt:p:ux-00-bison-burrow-db-metal-coat-white-dmm-last-prize': 'combos/UX-00-bison-db-white/raw/BISONW_01',
+    'tt:p:ux-00-samurai-saber-5-60k-metal-coat-samurai-blue-japan-national-team': 'combos/BXG54-top',
+    'tt:p:ux-00-booster-scorpio-spear-0-70z-metal-coat-magenta': 'combos/UX-00-bxg61/raw/BXG61_xzh',
+    'tt:p:bx-00-gold-ver-prize-knight-shield-blade-metal-coat-gold': 'combos/BX-00-b4g3-2023/raw/01',
+    'tt:p:bx-00-gold-ver-prize-ratchet-3-80-gold-ver': 'combos/BX-00-b4g3-2023/raw/01',
+    'tt:p:bx-00-gold-ver-prize-bit-needle-gold-ver': 'combos/BX-00-b4g3-2023/raw/01',
+    'tt:p:bx-00-booster-cobalt-drake-4-60f-metal-coat-blue': 'combos/BX-00-cobalt-drake-blue/raw/01',
+    'tt:p:bx-00-booster-hells-scythe-4-60t-metal-coat-gold': 'combos/BX-00-bxg03/raw/BXG03_g7b',
+    'tt:p:bx-00-g1-prize-dran-sword-3-60f-metal-coat-bronze': 'combos/BX-00-g1-2023-bronze/raw/g1_6',
+    'tt:p:bx-00-g1-prize-dran-sword-3-60f-metal-coat-silver': 'combos/BX-00-g1-2023-silver/raw/g1_5',
+    'tt:p:bx-00-g1-prize-dran-sword-3-60f-metal-coat-gold': 'combos/BX-00-g1-2023-gold/raw/g1_4',
+    'tt:p:bx-00-b4-limited-dran-sword-3-60f-version-2-0': 'combos/BX-00-bxg49/raw/BXG49_00',
+    'tt:p:bx-00-booster-dran-sword-3-60f-version-2-0': 'combos/BX-00-bxg49/raw/BXG49_00',
+    'tt:p:bx-00-booster-hells-scythe-3-80f-sp-x-bey': 'combos/BX-00-hells-scythe-spx/raw/01',
+    'tt:p:bx-00-booster-leon-claw-5-60p-metal-coat-gold': 'combos/BX-00-bxg05/raw/BXG05_9mx',
+    'tt:p:bx-00-booster-shark-edge-5-60gf-metal-coat-blue': 'combos/BXG06',
+    'tt:p:bx-00-booster-hells-chain-5-60ht-metal-coat-black': 'combos/BX-00-bxg08/raw/BXG08_vzx',
+    'tt:p:bx-00-corocoro-dran-sword-blade-metal-coat-blue': 'combos/BX-00-dran-sword-blue-corocoro/raw/01',
+    'tt:p:bx-00-bit-set-f-t-b-n-gold-black': 'combos/BX-00-bit01/raw/BXG_bit01_2ys',
+    'tt:p:bx-00-bit-set-f-t-b-n-silver-white': 'combos/BX-00-bit02/raw/BX00_bit_silver_white_v3w',
+    'tt:p:bx-00-starter-dran-dagger-2-80gp-metal-coat-black-giants-ver': 'combos/BX-00-bxg09/raw/BXG09_7hc',
+    'tt:p:bx-00-booster-dranzer-spiral-3-80t-black-ver': 'combos/BX-00-bxg15/raw/BXG15_8yq',
+    'tt:p:bx-00-starter-cobalt-dragoon-2-60c-metal-coat-black': 'combos/BX-00-bxg14/raw/BXG14_qx6',
+    'tt:p:bx-00-booster-shinobi-knife-4-60lf-metal-coat-blue': 'combos/BX-00-shinobi-knife-blue/raw/01',
+    'tt:p:bx-00-booster-cobalt-drake-4-60f-clear-ver': 'combos/BX-00-bxg23/raw/BXG23_nsp',
+    'tt:p:bx-00-starter-phoenix-wing-9-60gf-metal-coat-black-tatsuya-kitani-ver': 'combos/BX-00-bxg35/raw/BXG35_4v6',
+    'tt:p:bx-00-booster-shark-edge-2-60gp-metal-coat-black-fishing-spirits': 'combos/BX-00-shark-edge-tsurispi/raw/01',
+    'tt:p:bx-00-booster-whale-wave-1-80gf-metal-coat-blue-fishing-spirits': 'combos/BX-00-whale-wave-tsurispi/raw/01',
+    'tt:p:bx-00-starter-dran-sword-1-60v-metal-coat-black-j-league-ver': 'combos/BX-00-bxg52/raw/BXG52_qpv',
+    'tt:p:bx-00-starter-cobalt-dragoon-9-60f-metal-coat-white-j-league-ver': 'combos/BX-00-bxg53/raw/BXG53_xrb',
+    'tt:p:ux-00-booster-dran-buster-1-60a-metal-coat-red': 'combos/UX-00-dran-buster-red/raw/01',
+    'tt:p:ux-00-gold-ver-prize-wizard-rod-blade-metal-coat-gold': 'combos/UX-00-b4g3-2024/raw/01',
+    'tt:p:ux-00-gold-ver-prize-ratchet-5-70-gold-ver': 'combos/UX-00-b4g3-2024/raw/01',
+    'tt:p:ux-00-gold-ver-prize-bit-disc-ball-gold-ver': 'combos/UX-00-b4g3-2024/raw/01',
+    'tt:p:ux-00-dran-buster-1-60a-color-choice-booster': 'combos/UX-00-bxg31/raw/BXG31_e6p',
+    'tt:p:ux-00-starter-dran-buster-1-60a-metal-coat-blue-fc-barcelona-ver': 'combos/UX-00-bxg18/raw/BXG18_96k',
+    'tt:p:ux-00-booster-knight-mail-3-85bs-metal-coat-navy': 'combos/UX-00-bxg42/raw/BXG42_nzv',
+    'tt:p:ux-00-booster-wyvern-hover-2-80gn-metal-coat-violet': 'combos/UX-00-dmm-wyvern-violet/raw/01',
+    'tt:p:ux-00-booster-aero-pegasus-3-70a-red-ver': 'combos/BXG24-top',
+    'tt:p:ux-00-starter-glory-valkyrie-lf-metal-coat-blue': 'combos/UX-00-bxg63/raw/BXG63_00',
+    'tt:p:cx-00-valkyrie-volt-s4-70v': 'combos/CX00-valkyrievolt',
+    'tt:p:cx-00-valkyrie-volt-s4-70v-gunmetal-ver': 'combos/CX-00-bxg65/raw/BXG65',
+    'tt:p:cx-00-starter-tiga-rage-ft3-60t': 'combos/cx-00-tiga/raw/01',
+    'tt:p:cx-00-evangelion-deck-set-collab': 'combos/CX-00-eva/raw/main',
+    'tt:p:cx-00-leon-fang-t4-60a-red-ver': 'combos/CX-00-leon-fang-red/raw/01',
+    'tt:p:cx-00-kid-hunt-k4-70tk': 'combos/CX-00-kidhunt/raw/KIDHUNT_01',
+    'tt:p:cx-00-gold-ver-prize-perseus-dark-b-metal-coat-gold': 'combos/CX-00-b4g3-2025/raw/01',
+    'tt:p:cx-00-gold-ver-prize-ratchet-6-80-gold-ver': 'combos/CX-00-b4g3-2025/raw/01',
+    'tt:p:cx-00-gold-ver-prize-bit-wedge-gold-ver': 'combos/CX-00-b4g3-2025/raw/01',
+    'tt:p:cx-00-prize-assist-blade-jaggy': 'combos/CX-00-assist-j-corocoro/raw/JAGGY_01_977',
+    'tt:p:cx-00-starter-pegasus-blast-atr-metal-coat-red': 'combos/CX-00-bxg45/raw/BXG45_n73',
+    'tt:p:cx-00-booster-wizard-arc-r4-55lo-metal-coat-black': 'combos/CX-00-bxg43/raw/BXG43_8xr',
+    'tt:p:cx-00-booster-dran-brave-s6-60v-metal-coat-black': 'combos/BXG51-top',
+    'tt:p:cx-00-booster-bucks-antlers-b2-60d-metal-coat-orange': 'combos/BXG81',
+    'tt:p:cx-00-booster-hornet-fort-r7-60t-metal-coat-yellow': 'combos/BXG79',
+    'tt:p:cx-00-booster-kraken-wriggle-s3-70o-metal-coat-blue': 'combos/BXG80',
+    'tt:p:cx-00-booster-drake-brave-g4-70i-metal-coat-blue': 'combos/CX-00-bxh23/raw/BXH23',
+    'tt:p:cx-00-starter-bahamut-blitz-bk1-50i-metal-coat-black': 'combos/CX-00-bxg64/raw/BXG64',
+  };
   const PART_COLORS = window.PART_COLORS || {};
   C.variants = {};
   for (const prod of C.products) {
-    const prodImg = prod.brand === 'tt' && PROD_IMG[prod.code] ? IMG + PROD_IMG[prod.code] + '.webp' : '';
+    const prodImg = prod.brand === 'tt' && LIM_IMG[prod.id] ? IMG + LIM_IMG[prod.id] + '.webp' : prod.brand === 'tt' && PROD_IMG[prod.code] ? IMG + PROD_IMG[prod.code] + '.webp' : '';
     prod.img = prodImg || (prod.beys[0] && C.parts[prod.beys[0].parts[0]]?.img) || '';
     prod.beys.forEach((bey, i) => {
       let img = '';
@@ -289,7 +363,7 @@
     const exColor = coat ? `Metal coat ${coat[1].trim().toLowerCase()}` : two ? `${two[1]} / ${two[2].toLowerCase()}` : ver ? ver[1] : '';
     prod.extra.forEach(pid => {
       const vid = `${pid}@${prod.id}#x`;
-      C.variants[vid] = { id: vid, part: pid, product: prod.id, bey: 'x', label: `${prod.code} · loose part`, img: prodImg || C.parts[pid].img, color: EX_COLOR[`${prod.code}|${pid}`] || exColor };
+      C.variants[vid] = { id: vid, part: pid, product: prod.id, bey: 'x', label: `${prod.code} · loose part`, img: prodImg || C.parts[pid].img, color: EX_COLOR[`${prod.code}|${pid}`] || PART_COLORS[`${/-00H?$/.test(prod.code) ? prod.id : prod.code}#x|${pid}`] || exColor, partColor: !!PART_COLORS[`${/-00H?$/.test(prod.code) ? prod.id : prod.code}#x|${pid}`] };
     });
   }
   C.partVariants = {};
