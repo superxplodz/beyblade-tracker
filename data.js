@@ -109,9 +109,12 @@ window.CATALOG = (() => {
   const TT_METALS = { Blitz: 'Blitz', Fortress: '', Rage: 'Rage', Delta: '', Whip: '', Tread: 'Tread', Force: '' };
 
   // ---------- Accessories (launchers, stadiums, other gear) ----------
+  const STARTER_LAUNCHER = { 'BX-23': 'String Launcher', 'UX-11': 'String Launcher', 'UX-20': 'String Launcher', 'BX-34': 'String Launcher L (left spin)',
+    'UX-17': 'Winder Launcher L', 'BX-52': 'Winder Launcher L', 'UX-09': 'Hold Launcher', 'Starter Xeno Xcalibur 3-60GF': 'Hold Launcher',
+    'Starter Cobalt Dragoon 2-60C Metal Coat: Black': 'String Launcher L (left spin)', 'Starter Glory Valkyrie LF Metal Coat: Blue': 'String Launcher' };
   // name -> [kind, Hasbro name]
   const ACCESSORIES = {
-    'Winder Launcher': ['launcher'], 'Long Winder Launcher': ['launcher'], 'String Launcher': ['launcher'], 'String Launcher L (left spin)': ['launcher'],
+    'Winder Launcher': ['launcher'], 'Long Winder Launcher': ['launcher'], 'Hold Launcher': ['launcher'], 'String Launcher': ['launcher'], 'String Launcher L (left spin)': ['launcher'],
     'Ripcord Launcher': ['launcher'], 'Launcher Grip': ['gear'], 'Xtreme Stadium': ['stadium'], 'Xtreme Stadium (Red)': ['stadium'],
     'Wide Xtreme Stadium': ['stadium'], 'Infinity Stadium': ['stadium'], 'Double Xtreme Stadium': ['stadium'], 'Storage Box (Evangelion)': ['gear'], 'Clash and Carry Stadium': ['stadium'], 'Drop Attack Stadium': ['stadium'], 'Double Xtreme Motorized Stadium': ['stadium'],
     '3on3 Deck Case': ['gear'], '3on3 Deck Case (Black)': ['gear'], 'Bey Battle Pass': ['gear'],
@@ -554,7 +557,9 @@ window.CATALOG = (() => {
           : k === 'ratchet' ? ratchet(brand, v) : k === 'bit' ? bit(brand, v) : null;
       }).filter(Boolean);
       // Starters come with a launcher
-      if (!extraIds.some(x => parts[x].acc) && /starter|deluxe launcher/i.test(name)) extraIds.push(acc(brand, brand === 'tt' ? (/UX-14|UX-22|CX-07|CX-09/.test(code) ? 'Long Winder Launcher' : 'Winder Launcher') : 'Ripcord Launcher'));
+      // Starters that ship with a different launcher (Available Colors sheet and BeybladeHub product photos agree, Dec 2026)
+      const ttLauncher = STARTER_LAUNCHER[code] || STARTER_LAUNCHER[name] || (/UX-14|UX-19|UX-22|CX-07|CX-09/.test(code) ? 'Long Winder Launcher' : 'Winder Launcher');
+      if (!extraIds.some(x => parts[x].acc) && /starter|deluxe launcher/i.test(name)) extraIds.push(acc(brand, brand === 'tt' ? ttLauncher : 'Ripcord Launcher'));
       const p = { id, brand, code, name, beys: beyList, extra: extraIds, random: !!(flags && flags.random), partial: !!(flags && flags.partial), limited: !!(flags && flags.limited) || /-00/.test(code), collab: !!(flags && flags.collab), acc: !beyList.length && extraIds.length > 0 && extraIds.every(x => parts[x].acc), order: i };
       products.push(p);
       for (const bey of beyList) for (const pid of bey.parts) if (!parts[pid].products.includes(id)) parts[pid].products.push(id);

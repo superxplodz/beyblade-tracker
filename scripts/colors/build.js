@@ -78,7 +78,7 @@ const fixc=c=>[...new Set(c.map(x=>x.split(' ').map(w=>FIXCOL[w]||w).join(' ')))
 const ACC={tt:{'Winder Launcher R':['Winder Launcher','Winder'],'String Launcher R':['String Launcher'],'Launcher Grip':['Launcher Grip'],'Xtreme Stadium':['Xtreme Stadium'],
   'Battlepass':['Bey Battle Pass'],'3on3 Deck Case':['3on3 Deck Case|3on3 Deck Case (Black)'],'Gear Case':['Gear Case'],'Xtreme Stadium Wide Ver.':['Wide Xtreme Stadium'],
   'String Launcher L':['String Launcher L (left spin)'],'Double Xtreme Stadium':['Double Xtreme Stadium'],'Winder Launcher L':['Winder Launcher L','Dragon Winder'],
-  'Infinity Stadium':['Infinity Stadium'],'Beyblade Storage Box':['Storage Box (Evangelion)'],'Hold Launcher':['Long Winder Launcher','Long Winder']},
+  'Infinity Stadium':['Infinity Stadium'],'Beyblade Storage Box':['Storage Box (Evangelion)'],'Hold Launcher':['Hold Launcher','Long Winder']},
   hb:{'Entry Launcher R':['Ripcord Launcher|Entry Launcher','Entry Winder'],'Winder Launcher R':['Winder Launcher','Winder'],'String Launcher R':['String Launcher'],
   'String Launcher L':['String Launcher L (left spin)'],'Left String Launcher':['String Launcher L (left spin)'],'Hasbro Xtreme Stadium':['Beystadium'],'Original Bucket Stadium':['Beystadium'],
   'Bucket Stadium 26':['Beystadium'],'Tournament Stadium':['Tournament Beystadium'],'Clash and Carry Stadium':['Clash and Carry Stadium'],'Drop Attack Stadium':['Drop Attack Stadium'],

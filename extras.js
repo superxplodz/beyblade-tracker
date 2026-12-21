@@ -110,7 +110,7 @@
     for (const c of ['BX-35', 'BX-50', 'BX-55']) seq(c, n => `combos/${c}/variants/${n}`, 6);
     m['BX-31'] = ['01', '02', '04', '03', '05', '06'].map(n => `combos/BX-31/variants/${n}`);
     seq('UX-05', n => `combos/UX-05-v${n}`, 3); seq('UX-16', n => `combos/UX-16-v${n}`, 3);
-    seq('UX-12', n => `combos/UX-12-v${n}`, 6, 2); seq('UX-18', n => `combos/UX-18-v${n}`, 6, 2);
+    seq('UX-12', n => `combos/UX-12-v${n}`, 6, 2); m['UX-18'] = ['02', '03', '06', '07', '04', '05'].map(n => `combos/UX-18-v${n}`); // BeybladeHub alt text: v06 Pegasus Brush, v07 Sol Brave, v04 Dran Dagger, v05 Weiss Tiger
     for (const [c, n] of [['CX-05', 6], ['CX-06', 3], ['CX-08', 6], ['CX-17', 6], ['CX-18', 3], ['CX-19', 3]]) seq(c, x => `combos/${c.replace('-', '')}-v${x}`, n);
     return m; })();
   // Known colourways of a pull (brand|code#index). Others can be named in the app.
@@ -336,7 +336,62 @@
     'tt:p:cx-00-booster-hornet-fort-r7-60t-metal-coat-yellow': 'combos/BXG79',
     'tt:p:cx-00-booster-kraken-wriggle-s3-70o-metal-coat-blue': 'combos/BXG80',
     'tt:p:cx-00-booster-drake-brave-g4-70i-metal-coat-blue': 'combos/CX-00-bxh23/raw/BXH23',
+    'tt:p:bx-00-custom-grip-clear-black-ver': 'accessories/BX-00-cg', 'tt:p:bx-00-xtreme-stadium-light-package-takara-tomy-mall': 'accessories/BXG-02',
     'tt:p:cx-00-starter-bahamut-blitz-bk1-50i-metal-coat-black': 'combos/CX-00-bxg64/raw/BXG64',
+  };
+  // Accessory boxes, and the launcher / grip / stadium inside a set, from BeybladeHub's accessory page (alt text names colour and set, 2026-12-21)
+  Object.assign(PROD_IMG, { 'BX-09': 'accessories/BX-09', 'BX-10': 'accessories/BX-10', 'BX-11': 'accessories/BX-11', 'BX-12': 'accessories/BX-12', 'BX-18': 'accessories/BX-18', 'BX-25': 'accessories/BX-25', 'BX-28': 'accessories/BX-28', 'BX-29': 'accessories/BX-29', 'BX-30': 'accessories/BX-30', 'BX-32': 'accessories/BX-32', 'BX-40': 'accessories/BX-40', 'BX-41': 'accessories/BX-41', 'BX-42': 'accessories/BX-42', 'BX-43': 'accessories/BX-43', 'BX-47': 'accessories/BX-47', 'BX-51': 'accessories/BX-51', 'BX-56': 'accessories/BX-56', 'BX-57': 'accessories/BX-57' });
+  const XIMG = {
+    'BX-01|launcher': 'combos/BX-01/raw/BX01_05',
+    'BX-02|launcher': 'combos/BX-02/raw/BX02_05',
+    'BX-03|launcher': 'combos/BX-03/raw/BX03_05',
+    'BX-04|launcher': 'combos/BX-04/raw/BX04_05',
+    'BX-15|launcher': 'combos/BX-15/raw/BX15_05',
+    'BX-17|launcher': 'combos/BX-17/raw/BX17_05',
+    'UX-01|launcher': 'combos/UX-01/raw/UX01_05',
+    'UX-02|launcher': 'combos/UX-02/raw/UX02_05',
+    'UX-04|launcher': 'combos/UX-04/raw/UX04_05',
+    'UX-08|launcher': 'combos/UX-08/raw/UX08_05',
+    'BX-37|launcher': 'combos/BX-37/raw/BX37_07',
+    'CX-04|launcher': 'combos/CX-04/raw/CX04_04',
+    'CX-01|launcher': 'combos/CX-01/raw/08',
+    'CX-02|launcher': 'combos/CX-02/raw/08',
+    'CX-09|launcher': 'combos/CX-09/raw/CX09_12',
+    'CX-13|launcher': 'combos/CX-13/raw/09',
+    'CX-14|launcher': 'combos/CX-14/raw/09',
+    'BX-49|launcher': 'combos/BX-49/raw/06',
+    'UX-17|launcher': 'combos/UX-17/raw/UX17_05',
+    'UX-14|launcher': 'combos/UX-14/raw/UX14_05',
+    'CX-07|launcher': 'combos/CX-07/raw/07',
+    'UX-19|launcher': 'combos/UX-19/raw/UX19_06',
+    'UX-22|launcher': 'combos/UX-22/raw/UX22_06',
+    'BX-52|launcher': 'combos/BX-52/raw/BX52_05_z5m',
+    'BX-07|launcher': 'combos/BX-07/raw/BX07_06',
+    'BX-23|launcher': 'combos/BX-23/raw/BX23_05',
+    'UX-11|launcher': 'combos/UX-11/raw/UX11_05',
+    'UX-20|launcher': 'combos/UX-20/raw/UX20_04',
+    'BX-34|launcher': 'combos/BX-34/raw/BX34_05',
+    'UX-09|launcher': 'combos/UX-09/raw/UX09_05',
+    'tt:p:bx-00-starter-dran-dagger-2-80gp-metal-coat-black-giants-ver|launcher': 'combos/BX-00-bxg09/raw/BXG09_06_7hc',
+    'tt:p:ux-00-starter-dran-buster-1-60a-metal-coat-blue-fc-barcelona-ver|launcher': 'combos/UX-00-bxg18/raw/BXG18_05_96k',
+    'tt:p:bx-00-starter-phoenix-wing-9-60gf-metal-coat-black-tatsuya-kitani-ver|launcher': 'combos/BX-00-bxg35/raw/BXG35_05_4v6',
+    'tt:p:bx-00-starter-dran-sword-1-60v-metal-coat-black-j-league-ver|launcher': 'combos/BX-00-bxg52/raw/BXG52_05_qpv',
+    'tt:p:bx-00-starter-cobalt-dragoon-9-60f-metal-coat-white-j-league-ver|launcher': 'combos/BX-00-bxg53/raw/BXG53_05_xrb',
+    'tt:p:cx-00-starter-tiga-rage-ft3-60t|launcher': 'combos/cx-00-tiga/raw/12',
+    'tt:p:cx-00-starter-bahamut-blitz-bk1-50i-metal-coat-black|launcher': 'combos/CX-00-bxg64/raw/BXG64_09',
+    'tt:p:cx-00-starter-pegasus-blast-atr-metal-coat-red|launcher': 'combos/CX-00-bxg45/raw/BXG45_07_n73',
+    'tt:p:cx-00-evangelion-deck-set-collab|launcher': 'combos/CX-00-eva/raw/22',
+    'tt:p:ux-00-starter-glory-valkyrie-lf-metal-coat-blue|launcher': 'combos/UX-00-bxg63/raw/BXG63_04',
+    'tt:p:bx-00-starter-cobalt-dragoon-2-60c-metal-coat-black|launcher': 'combos/BX-00-bxg14/raw/BXG14_05_qx6',
+    'tt:p:bx-00-starter-xeno-xcalibur-3-60gf|launcher': 'accessories/bundled-hold-bxg-13',
+    'BX-07|gear': 'combos/BX-07/raw/BX07_05',
+    'CX-16|gear': 'combos/CX-16/raw/CX16_10',
+    'BX-07|stadium': 'combos/BX-07/raw/BX07_07',
+    'BX-17|stadium': 'combos/BX-17/raw/BX17_07',
+    'UX-04|stadium': 'combos/UX-04/raw/UX04_07',
+    'CX-04|stadium': 'combos/CX-04/raw/CX04_05',
+    'CX-16|stadium': 'accessories/bundled-xtreme-stadium-cx-16',
+    'BX-37|stadium': 'combos/BX-37/raw/BX37_02',
   };
   const PART_COLORS = window.PART_COLORS || {};
   C.variants = {};
@@ -363,7 +418,8 @@
     const exColor = coat ? `Metal coat ${coat[1].trim().toLowerCase()}` : two ? `${two[1]} / ${two[2].toLowerCase()}` : ver ? ver[1] : '';
     prod.extra.forEach(pid => {
       const vid = `${pid}@${prod.id}#x`;
-      C.variants[vid] = { id: vid, part: pid, product: prod.id, bey: 'x', label: `${prod.code} · loose part`, img: prodImg || C.parts[pid].img, color: EX_COLOR[`${prod.code}|${pid}`] || PART_COLORS[`${/-00H?$/.test(prod.code) ? prod.id : prod.code}#x|${pid}`] || exColor, partColor: !!PART_COLORS[`${/-00H?$/.test(prod.code) ? prod.id : prod.code}#x|${pid}`] };
+      const xi = prod.brand === 'tt' && (XIMG[`${prod.code}|${C.parts[pid].kind}`] || XIMG[`${prod.id}|${C.parts[pid].kind}`]);
+      C.variants[vid] = { id: vid, part: pid, product: prod.id, bey: 'x', label: `${prod.code} · loose part`, img: xi ? IMG + xi + '.webp' : prodImg || C.parts[pid].img, color: EX_COLOR[`${prod.code}|${pid}`] || PART_COLORS[`${/-00H?$/.test(prod.code) ? prod.id : prod.code}#x|${pid}`] || exColor, partColor: !!PART_COLORS[`${/-00H?$/.test(prod.code) ? prod.id : prod.code}#x|${pid}`] };
     });
   }
   C.partVariants = {};

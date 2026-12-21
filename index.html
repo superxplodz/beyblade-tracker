@@ -547,6 +547,20 @@
       for (const v of vids) { const pid = v.split('@')[0]; if (S.owned[pid]) { S.owned[pid]--; if (!S.owned[pid]) delete S.owned[pid]; } S.owned[v] = (S.owned[v] || 0) + 1; }
       x.parts = vids;
     }
+    // A set's loose part can change when the catalogue is corrected (e.g. a starter's launcher type, Dec 2026).
+    // Point old copies at the part of the same kind the set now lists. In memory only; it is saved with the next change.
+    const fix = {};
+    for (const id of Object.keys(S.owned)) {
+      const m = id.match(/^([^@]+)@(.+)#x$/); if (!m || C.variants[id]) continue;
+      const prod = productById(m[2]), kind = m[1].split(':')[1]; if (!prod) continue;
+      const to = prod.extra.map(pid => `${pid}@${prod.id}#x`).find(v => C.variants[v] && part(C.variants[v].part)?.kind === kind && !S.owned[v]);
+      if (to) fix[id] = to;
+    }
+    if (Object.keys(fix).length) {
+      const sw = id => fix[id] || id;
+      for (const [a, b] of Object.entries(fix)) { S.owned[b] = (S.owned[b] || 0) + S.owned[a]; delete S.owned[a]; if (S.vcolor[a]) { S.vcolor[b] = S.vcolor[a]; delete S.vcolor[a]; } }
+      for (const x of [...S.purchases, ...S.sales]) if (x.parts) x.parts = x.parts.map(sw);
+    }
   }
   const brandParts = () => Object.values(C.parts).filter(p => p.brand === brand);
   const brandProducts = () => C.products.filter(p => p.brand === brand);
