@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updatedAt": 1797837748338,
+ "updatedAt": 1797837754926,
  "owned": {
   "tt:lock:emperor@tt:p:cx-11-emperor-might-deck-set#0": 1,
   "tt:main:might@tt:p:cx-11-emperor-might-deck-set#0": 1,
@@ -137,7 +137,7 @@
   "tt:rblade:bullet-griffon@tt:p:ux-19-starter-bullet-griffon-h#0": 1,
   "tt:blade:impact-drake@tt:p:bx-50-random-booster-vol-11#2": 1,
   "tt:ratchet:5-70@tt:p:cx-18-random-booster-brachio-whip-select#2": 1,
-  "tt:ratchet:1-60@tt:p:ux-01-starter-dran-buster-1-60a#0": 2
+  "tt:ratchet:1-60@tt:p:ux-01-starter-dran-buster-1-60a#0": 1
  },
  "wish": {},
  "want": {},
