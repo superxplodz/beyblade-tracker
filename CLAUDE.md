@@ -109,6 +109,7 @@ Read this first. It is the compacted history of the project so a new session can
 - `STARTER_LAUNCHER` in data.js: 10 starters ship with a non-default launcher (BX-23, UX-11, UX-20 String; BX-34 and Cobalt Dragoon black String L; UX-17, BX-52 Winder L; UX-09 and Xeno Xcalibur Hold Launcher; Glory Valkyrie metal blue String). UX-19 is Long Winder. New part `Hold Launcher`. `migrate()` moves old `#x` copies to the part of the same kind the set now lists (in memory; saved on next change).
 - Photos: `XIMG` (extras.js) gives the launcher, grip or stadium inside a set its own BeybladeHub photo; accessory boxes use `accessories/<code>`. UX-18 pulls fixed by BeybladeHub alt text (v06 Pegasus Brush, v07 Sol Brave, v04 Dran Dagger, v05 Weiss Tiger). All other random boosters checked against alt text and match.
 - Footer "Sources and credits" is a list by topic.
+- Script tags carry `?v=<date><letter>` (index.html). Bump it whenever data.js, colors.js or extras.js change, or browsers keep the old file for up to 10 minutes.
 
 ## Phone layout (2026-12-17)
 - `@media (max-width: 480px)` block after `.combo:first-child`: smaller list rows, thumbs 44px, steppers 30px, star 26px, section heads 1.08rem, combo thumbs 30px overlapped, hero title 1.3rem.
