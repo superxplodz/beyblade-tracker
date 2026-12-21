@@ -117,6 +117,14 @@ Read this first. It is the compacted history of the project so a new session can
 - Shortcuts are one swipeable row (`.shortcuts.swipe`). Log a set and Loose parts moved to a floating + (`fabHtml()`, `ui.fabOpen`, `data-logset` / `data-loglot`).
 - `foldSections()` turns every Collection section head into a tap-to-open `details.fold`. Open state per section title in localStorage `beyvault-fold` (`ui.fold`). All start closed.
 
+## Parts and Sets polish (2026-12-21 evening)
+- Parts: "✓ Owned" chip first in the chip row (`data-ownonly`, toggles `ui.pf.show` owned/all). List/grid toggle next to Sort (`viewToggle()`, `ui.pview`, localStorage `beyvault-pview`); grid uses `partCard()` (`.pgrid`, 2 across on phones, 4 on desktop).
+- Swipe a Parts row left (touch, owned rows only, `data-swipe`) past 70px to remove one copy via `removeOne()` (same rule as the − button: unspecified copy first, else open the dialog to pick a colour; returns true only if it removed).
+- Parts and Sets search bars are sticky under the header (`top: var(--hdr-h)`, set by `setHdr()` in `render()`).
+- Set cards: contents fold into one line (`details.contents`, e.g. "6 pulls + 1 extra"); progress reads "X of Y parts owned".
+- Phones (<560px): chips 42px, sort 42px, seg buttons 40px, Filters 46px tall.
+- Auto theme is dark on phones: the light palette only applies with `prefers-color-scheme: light` and width ≥ 700px. Settings explains this under Theme.
+
 ## Phone layout (2026-12-17)
 - `@media (max-width: 480px)` block after `.combo:first-child`: smaller list rows, thumbs 44px, steppers 30px, star 26px, section heads 1.08rem, combo thumbs 30px overlapped, hero title 1.3rem.
 - Home "Best deck you own" (button "Decks"): thumbs overlap (`.bdthumbs`), source line sits under the name.

@@ -30,7 +30,7 @@
     --line-BX: #2f7bff; --line-UX: #ff3d4f; --line-CX: #9b5cff; --line-other: #f5b83d;
     --nav-h: 64px;
   }
-  @media (prefers-color-scheme: light) { :root:not([data-theme]) {
+  @media (prefers-color-scheme: light) and (min-width: 700px) { :root:not([data-theme]) {
     color-scheme: light; --bg: #f3f5f9; --ring: rgba(20,30,60,.04); --surface: #fff; --surface-2: #eef1f6; --border: #dfe3ea;
     --text: #121620; --muted: #5a6475; --subtle: #8b94a3; --accent: #e8283b; --accent-soft: rgba(232,40,59,.1);
     --pos: #12936a; --pos-soft: rgba(18,147,106,.1); --neg: #d23f3f; --neg-soft: rgba(210,63,63,.1); --gold: #b7791f; --focus: #2563eb;
@@ -306,6 +306,30 @@
   .fillrow { flex-wrap: wrap; }
   .sellbtn { min-height: 32px; margin-left: 4px; }
   .findbar { display: flex; gap: 8px; align-items: stretch; } .findbar .search { flex: 1; min-width: 0; }
+  #tab-parts .findbar, #tab-sets .findbar { position: sticky; top: var(--hdr-h, 68px); z-index: 15; background: var(--bg); padding: 8px 0; margin-top: -8px; }
+  details.contents summary { list-style: none; cursor: pointer; font-size: var(--fs-xs); color: var(--muted); display: flex; align-items: center; gap: 4px; }
+  details.contents summary::-webkit-details-marker { display: none; } details.contents[open] summary svg { transform: rotate(90deg); }
+  details.contents .beys { margin-top: 4px; }
+  /* Phones: bigger tap targets for chips, sort and view buttons */
+  @media (max-width: 560px) { .chip { min-height: 42px; padding: 8px 14px; } .sortpick select { min-height: 42px; } .vtoggle button, .seg button { min-height: 40px; } .fbtn { min-height: 46px; } }
+  .chip-own[aria-pressed="true"] { background: var(--pos-soft); border-color: var(--pos); color: var(--pos); }
+  .chipsep { flex: none; width: 1px; background: var(--border); margin: 6px 2px; }
+  .vtoggle button { min-width: 36px; font-size: 15px; }
+  .pgrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  @media (min-width: 700px) { .pgrid { grid-template-columns: repeat(4, 1fr); } }
+  .pcard { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); overflow: hidden; display: flex; flex-direction: column; }
+  .pcard.owned { border-color: color-mix(in srgb, var(--pos) 45%, var(--border)); }
+  .pcard-img { position: relative; aspect-ratio: 1; background: var(--surface-2); display: grid; place-items: center; cursor: pointer; }
+  .pcard-img .pimg { width: 82%; height: 82%; object-fit: contain; }
+  .pc-q { position: absolute; top: 8px; right: 8px; }
+  .pcard-body { padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 6px; }
+  .pcard-body .name { font-weight: 700; font-size: .92rem; cursor: pointer; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .pcard-body .sub { display: flex; gap: 4px; flex-wrap: wrap; font-size: var(--fs-xs); }
+  .prow { position: relative; overflow: hidden; touch-action: pan-y; }
+  .prow > * { transform: translateX(var(--sx, 0px)); transition: transform .2s; }
+  .prow.swiping > * { transition: none; }
+  .prow::after { content: "− 1"; position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-weight: 800; color: var(--neg); opacity: 0; pointer-events: none; }
+  .prow.swiping::after { opacity: .6; } .prow.armed::after { opacity: 1; } .prow.armed { background: var(--neg-soft); }
   .fbtn { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; min-height: 44px; border-radius: var(--r-md); }
   .fbtn svg { width: 18px; height: 18px; } .fbtn[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
   .fbtn .count { background: var(--accent); color: #fff; border-radius: 999px; font-size: 12px; min-width: 20px; height: 20px; display: inline-grid; place-items: center; padding: 0 6px; }
@@ -486,6 +510,7 @@
   let brand = 'tt', tab = 'home';
   const ui = { partsQ: '', partsCat: 'all', partsShow: 'all', partsSort: 'meta', partsType: 'any', ovWin: null, setsQ: '', setsLine: 'all', setsShow: 'all',
     metaCat: 'blade', metaView: 'combos', comboFilter: 'all', deck: null, win: '14d', comboType: 'all' };
+  try { ui.pview = localStorage.getItem('beyvault-pview') || 'list'; } catch (x) { ui.pview = 'list'; }
   try { ui.fold = JSON.parse(localStorage.getItem('beyvault-fold') || '{}') || {}; } catch (x) { ui.fold = {}; }
   try { brand = localStorage.getItem('beyvault-brand') || 'tt'; ui.win = localStorage.getItem('beyvault-win2') || '14d'; if (ui.win === '6mo') ui.win = '90d'; ui.bcRegion = localStorage.getItem('beyvault-bcregion') || 'wbo'; } catch (e) {}
   ui.metaSrc = 'mix'; ui.bcRegion = 'all'; // one unified meta: BEYWATCH + BeyCrate (all regions)
@@ -820,6 +845,8 @@
     scheduleSync();
     render();
   }
+  // Take one copy off: an unspecified copy first; if every copy has a colour, ask which one
+  function removeOne(id) { if (vqty(id)) { setQty(id, vqty(id) - 1); return true; } if (qty(id)) { partDialog(id); toast('Pick which colour to remove'); } return false; }
   function setQty(id, n) { n = Math.max(0, n); if (n) S.owned[id] = n; else delete S.owned[id]; save(); }
 
   let toastT;
@@ -959,10 +986,19 @@
     const deal = S.target?.[p.id] && marketOf(p.id)?.low <= S.target[p.id];
     const ht = BC && ui.metaSrc !== 'bw' ? bcHeat().get(p.id) : null;
     const sub = [upTag(p), typeTag(partType(p)), tierTag(p), p.spin === 'L' ? '<span>Left spin</span>' : '', ht ? '<span class="tag tag-up">Heating up</span>' : '', deal ? '<span class="tag tag-own">Deal</span>' : '', S.wish[p.id] ? '<span class="wishmark" title="On your wishlist">★</span>' : ''].filter(Boolean).join('');
-    return `<div class="item prow ${q ? 'owned' : ''}">${img(p.img)}
+    return `<div class="item prow ${q ? 'owned' : ''}"${q ? ` data-swipe="${esc(p.id)}"` : ''}>${img(p.img)}
       <div class="main" data-open="${esc(p.id)}"><div class="name">${esc(label(p))}</div><div class="sub">${sub}</div></div>
       ${q ? `<button class="ownq" data-open="${esc(p.id)}" aria-label="You own ${q}. Show copies">×${q}</button>` : ''}
       <button class="addbtn" data-inc="${esc(p.id)}" aria-label="Add one ${esc(label(p))}">+</button>
+    </div>`;
+  }
+  // Grid view card: photo first, for browsing by look and colour
+  function partCard(p) {
+    const q = qty(p.id), t = partType(p);
+    return `<div class="pcard ${q ? 'owned' : ''}">
+      <div class="pcard-img" data-open="${esc(p.id)}">${img(p.img, '', 'pimg', p.name)}${q ? `<span class="ownq pc-q">×${q}</span>` : ''}</div>
+      <div class="pcard-body"><div class="name" data-open="${esc(p.id)}">${esc(label(p))}</div>
+        <div class="row between"><span class="sub">${typeTag(t)}${tierTag(p)}</span><button class="addbtn" data-inc="${esc(p.id)}" aria-label="Add one ${esc(label(p))}">+</button></div></div>
     </div>`;
   }
   const byName = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true });
@@ -1250,6 +1286,7 @@
   const activeCount = (defs, state) => defs.filter(([k, , opts]) => state[k] && state[k] !== opts[0][0]).length;
   const FICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>';
   // Search box with a Filters button beside it; n = active filters (shown as a badge)
+  const viewToggle = () => `<div class="seg vtoggle" role="group" aria-label="View"><button data-pview="list" aria-pressed="${ui.pview !== 'grid'}" aria-label="List view">☰</button><button data-pview="grid" aria-pressed="${ui.pview === 'grid'}" aria-label="Grid view">▦</button></div>`;
   const findBar = (id, ph, val, group, n) => `<div class="findbar"><div class="search"><input class="input" id="${id}" placeholder="${ph}" value="${esc(val)}" autocomplete="off" enterkeyhint="search"></div>
     <button class="btn fbtn" data-ftoggle="${group}" aria-expanded="${!!ui[group + 'Open']}">${FICON}<span>Filters</span>${n ? `<span class="count">${n}</span>` : ''}</button></div>`;
   // Filter sheet: pre = [key, label, opts] rows shown first (Show, Type); defs = the rest
@@ -1300,10 +1337,10 @@
     const cats = [['all', 'All'], ...CATS.filter(([c]) => brandParts().some(p => catOf(p.kind) === c))];
     $('tab-parts').innerHTML = `<div class="stack">
       ${findBar('partsQ', 'Search parts: Wizard Rod, 1-60, Hexa…', ui.partsQ, 'pf', nOn)}
-      <div class="chips">${cats.map(([k, n]) => `<button class="chip" data-pcat="${k}" aria-pressed="${ui.partsCat === k}">${n}</button>`).join('')}</div>
+      <div class="chips"><button class="chip chip-own" data-ownonly="1" aria-pressed="${show === 'owned'}">✓ Owned</button><span class="chipsep"></span>${cats.map(([k, n]) => `<button class="chip" data-pcat="${k}" aria-pressed="${ui.partsCat === k}">${n}</button>`).join('')}</div>
       ${filterSheet('pf', [['show', 'Show', PART_SHOWS], ['type', 'Type', PART_TYPES], ...defs], nOn)}
-      <div class="listhead"><span class="muted small">${list.length} shown · ${inCat.filter(p => qty(p.id)).length} owned${nOn && !ui.pfOpen ? ` · <button class="linkbtn" data-fclear="pf">clear ${nOn} filter${nOn > 1 ? 's' : ''}</button>` : ''}</span>${sortPick('pf', PART_SORTS, ui.pf.sort || ui.partsSort)}</div>
-      ${list.length ? `<div class="list">${list.slice(0, ui.partsLimit || 40).map(p => partRow(p)).join('')}</div>
+      <div class="listhead"><span class="muted small">${list.length} shown · ${inCat.filter(p => qty(p.id)).length} owned${nOn && !ui.pfOpen ? ` · <button class="linkbtn" data-fclear="pf">clear ${nOn} filter${nOn > 1 ? 's' : ''}</button>` : ''}</span><span class="row" style="gap:6px">${viewToggle()}${sortPick('pf', PART_SORTS, ui.pf.sort || ui.partsSort)}</span></div>
+      ${list.length ? `${ui.pview === 'grid' ? `<div class="pgrid">${list.slice(0, ui.partsLimit || 40).map(partCard).join('')}</div>` : `<div class="list">${list.slice(0, ui.partsLimit || 40).map(p => partRow(p)).join('')}</div>`}
         ${list.length > (ui.partsLimit || 40) ? `<button class="btn" data-more="parts" style="width:100%">Show more (${list.length - (ui.partsLimit || 40)} left)</button>` : ''}` : '<div class="card empty">No parts match.</div>'}
       <button class="btn btn-ghost addcustom" id="addCustom">Part not listed? Add a custom part</button>
     </div>`;
@@ -1369,10 +1406,13 @@
         <div class="box-title">${esc(p.name)}</div>
       </div>
       <div class="box-body">
-        <ul class="beys">${p.beys.map(b => `<li>${esc(b.name)}</li>`).join('')}${p.extra.length ? `<li>+ ${[...new Set(p.extra)].map(id => { const n = p.extra.filter(x => x === id).length; return esc(part(id).name) + (n > 1 ? ' ×' + n : ''); }).join(', ')}</li>` : ''}</ul>
+        ${(() => { const nb = p.beys.length, nx = p.extra.length;
+          const sum = [nb ? (nb === 1 ? esc(p.beys[0].name) : `${nb} ${p.random ? 'pulls' : 'beys'}`) : '', nx ? (nb ? `+ ${nx} extra${nx > 1 ? 's' : ''}` : [...new Set(p.extra)].map(id => esc(part(id).name)).join(', ')) : ''].filter(Boolean).join(' ');
+          const list = `<ul class="beys">${p.beys.map(b => `<li>${esc(b.name)}</li>`).join('')}${nx ? `<li>+ ${[...new Set(p.extra)].map(id => { const n = p.extra.filter(x => x === id).length; return esc(part(id).name) + (n > 1 ? ' ×' + n : ''); }).join(', ')}</li>` : ''}</ul>`;
+          return nb + (nx ? 1 : 0) > 1 ? `<details class="contents"><summary>${sum} ${chev}</summary>${list}</details>` : `<div class="small muted">${sum}</div>`; })()}
         ${p.partial ? '<div class="note">Some contents not confirmed yet.</div>' : ''}
         ${(() => { const m = marketOf(p.brand + '|' + p.code); return m ? `<div class="small muted" data-setprice="${esc(p.id)}" style="cursor:pointer">Market ≈ <b style="color:var(--text)">${rp(m.mid)}</b>${m.low < m.mid ? ` · from ${rp(m.low)}` : ''}</div>` : `<button class="btn btn-sm btn-ghost" data-setprice="${esc(p.id)}" style="align-self:flex-start;padding-left:0">Check price →</button>`; })()}
-        <div style="margin-top:auto"><div class="row between small muted"><span>Own ${have} of ${ids.length} parts from this set</span></div><div class="bar"><i style="width:${ids.length ? Math.round(have / ids.length * 100) : 0}%"></i></div></div>
+        <div style="margin-top:auto"><div class="row between small muted"><span>${have} of ${ids.length} parts owned</span></div><div class="bar"><i style="width:${ids.length ? Math.round(have / ids.length * 100) : 0}%"></i></div></div>
         <div class="row between">
           <button class="star" data-want="${esc(p.id)}" aria-pressed="${!!S.want[p.id]}" aria-label="Want to buy" title="Want to buy">★</button>
           <div class="row" style="gap:8px"><span class="muted small buylbl">Bought</span>
@@ -2298,6 +2338,7 @@
     const theme = document.documentElement.dataset.theme || 'auto';
     openDlg(`<div class="dlg-head"><h2>Settings</h2><button class="btn icon-btn" data-close aria-label="Close">✕</button></div>
       <div class="row between set-row"><h3>Theme</h3>      <div class="seg">${['auto', 'dark', 'light'].map(t => `<button data-theme="${t}" aria-pressed="${theme === t}">${t[0].toUpperCase() + t.slice(1)}</button>`).join('')}</div></div>
+      <div class="note">Auto is dark on phones and follows your system on bigger screens.</div>
       <h3>Sync across devices</h3>
       <p class="muted" style="margin:0;font-size:14px">${tok ? 'Connected. Changes save to <b>collection.json</b> in your repo. Sign-in is off, so anyone who opens the repo can see it.' :
         'Changes are saved on this device. To sync them, connect a GitHub token that can only edit <b>beyblade-tracker</b>.'}</p>
@@ -2329,14 +2370,33 @@
   }
 
   // ---------- Render ----------
+  // Height of the sticky top bar, so the Parts and Sets search bar sticks right under it
+  function setHdr() { const h = document.querySelector('header'); if (h && h.offsetHeight) document.documentElement.style.setProperty('--hdr-h', h.offsetHeight + 'px'); }
+  addEventListener('resize', setHdr);
   function render() {
     document.querySelectorAll('.seg [data-brand]').forEach(b => b.setAttribute('aria-pressed', b.dataset.brand === brand));
     document.querySelectorAll('nav [data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab));
     for (const t of TABS) $('tab-' + t).hidden = t !== tab;
     ({ home: renderHome, parts: renderParts, sets: renderSets, meta: renderMeta, decks: renderDecks })[tab]();
+    setHdr();
     if (ui.scanPending && metaReady() && PRICES) { ui.scanPending = false; scanListDialog(); }
   }
   const go = t => { tab = t; render(); window.scrollTo(0, 0); };
+
+  // Swipe a Parts row left to remove one copy (phones). Short swipes snap back.
+  (() => {
+    let row = null, x0 = 0, y0 = 0, dx = 0, horiz = null;
+    document.addEventListener('touchstart', e => { row = e.target.closest('[data-swipe]'); if (!row) return; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; horiz = null; }, { passive: true });
+    document.addEventListener('touchmove', e => {
+      if (!row) return; const mx = e.touches[0].clientX - x0, my = e.touches[0].clientY - y0;
+      if (horiz === null && Math.abs(mx) + Math.abs(my) > 8) horiz = Math.abs(mx) > Math.abs(my);
+      if (!horiz) return; dx = Math.max(-110, Math.min(0, mx)); row.style.setProperty('--sx', dx + 'px'); row.classList.toggle('swiping', dx < -10); row.classList.toggle('armed', dx < -70);
+    }, { passive: true });
+    document.addEventListener('touchend', () => {
+      if (!row) return; const id = row.dataset.swipe, go = dx < -70; row.style.setProperty('--sx', '0px'); row.classList.remove('swiping', 'armed');
+      row = null; if (go && removeOne(id)) toast('Removed one ' + label(part(id)));
+    });
+  })();
 
   // ---------- Events ----------
   document.addEventListener('click', async e => {
@@ -2349,7 +2409,7 @@
     else if (d.tab) { if (dlg.open) dlg.close(); go(d.tab); }
     else if (d.win) { ui.win = d.win; try { localStorage.setItem('beyvault-win2', ui.win); } catch (x) {} render(); }
     else if (d.inc) setQty(d.inc, vqty(d.inc) + 1);
-    else if (d.dec) { if (vqty(d.dec)) setQty(d.dec, vqty(d.dec) - 1); else if (qty(d.dec)) { partDialog(d.dec); toast('Pick which colour to remove'); } }
+    else if (d.dec) removeOne(d.dec);
     else if (d.syncbuy) { const x = S.purchases.find(y => y.id === d.syncbuy); const n = x ? syncBuy(x) : 0; if (n) save(`Added ${n} missing part${n === 1 ? '' : 's'}`); }
     else if (d.syncall) { const n = S.purchases.filter(x => purchaseBrand(x) === brand).reduce((t, x) => t + syncBuy(x), 0); if (n) save(`Added ${n} missing part${n === 1 ? '' : 's'}`); }
     else if (d.movecopy) { const [from, to] = d.movecopy.split('|'); doMove(from, to); }
@@ -2391,6 +2451,8 @@
     else if (d.editbuy) editBuyDialog(d.editbuy);
     else if (d.gotoset) { if (dlg.open) dlg.close(); ui.setsQ = d.gotoset; go('sets'); }
     else if (d.pcat) { ui.partsCat = d.pcat; renderParts(); }
+    else if (d.ownonly) { ui.pf.show = ui.pf.show === 'owned' ? 'all' : 'owned'; try { localStorage.setItem('beyvault-pf', JSON.stringify(ui.pf)); } catch (x) {} renderParts(); }
+    else if (d.pview) { ui.pview = d.pview; try { localStorage.setItem('beyvault-pview', d.pview); } catch (x) {} renderParts(); }
     else if (d.pshow) { ui.partsShow = d.pshow; renderParts(); }
     else if (d.ptype) { ui.partsType = d.ptype; renderParts(); }
     else if (d.psort) { ui.partsSort = d.psort; renderParts(); }
