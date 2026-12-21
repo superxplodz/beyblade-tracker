@@ -110,6 +110,13 @@ Read this first. It is the compacted history of the project so a new session can
 - Footer "Sources and credits" is a list by topic.
 - Script tags carry `?v=<date><letter>` (index.html). Bump it whenever data.js, colors.js or extras.js change, or browsers keep the old file for up to 10 minutes.
 
+## Simpler Parts and Collection (2026-12-21 afternoon)
+- Parts rows (`partRow`, class `prow`): one-line name, then battle type, tier, left spin, Heating up, Deal and a ★ if wishlisted. Right side: green `×N` (`button.ownq`, opens the part dialog) and one round `+` (`.addbtn`, `data-inc`). Removing a copy happens in the dialog. Weight, price and podium count live in the dialog only. `useLine()` removed.
+- Wishlist star moved into the part dialog (`.wishbtn`, updates itself on click).
+- Collection hero (`.hero-c`): 3 count boxes (`.hstat`; `.stat` is taken by the deck stat bars), then a `details.moneyrow` "Spent · Worth" that opens the money tiles, then Completion.
+- Shortcuts are one swipeable row (`.shortcuts.swipe`). Log a set and Loose parts moved to a floating + (`fabHtml()`, `ui.fabOpen`, `data-logset` / `data-loglot`).
+- `foldSections()` turns every Collection section head into a tap-to-open `details.fold`. Open state per section title in localStorage `beyvault-fold` (`ui.fold`). All start closed.
+
 ## Phone layout (2026-12-17)
 - `@media (max-width: 480px)` block after `.combo:first-child`: smaller list rows, thumbs 44px, steppers 30px, star 26px, section heads 1.08rem, combo thumbs 30px overlapped, hero title 1.3rem.
 - Home "Best deck you own" (button "Decks"): thumbs overlap (`.bdthumbs`), source line sits under the name.

@@ -176,6 +176,13 @@
   .pickrow { cursor: pointer; min-height: 44px; } .pickrow:hover { background: var(--surface-2); }
   .pickrow[aria-current="true"] { outline: 2px solid var(--accent); outline-offset: -2px; }
   .tag-own { background: var(--pos-soft); color: var(--pos); }
+  .prow .sub { flex-wrap: nowrap; overflow: hidden; }
+  .prow .name { -webkit-line-clamp: 1; }
+  button.ownq { border: 0; cursor: pointer; }
+  .addbtn { flex: none; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 20px; line-height: 1; cursor: pointer; }
+  .addbtn:hover { border-color: var(--accent); color: var(--accent); }
+  .wishmark { color: var(--warn, #f2b33d); font-size: 13px; }
+  .wishbtn[aria-pressed="true"] { border-color: var(--warn, #f2b33d); color: var(--warn, #f2b33d); }
   footer .sources { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 4px; }
   .ownq { flex: none; min-width: 34px; text-align: center; padding: 4px 8px; border-radius: var(--r-pill); background: var(--pos-soft); color: var(--pos); font-weight: 800; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
   .tag-up { background: rgba(245,184,61,.16); color: var(--gold); }
@@ -317,6 +324,26 @@
     border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); color: var(--text); font: inherit; }
   .shortcut b { font-size: var(--fs-sm); } .shortcut span { font-size: var(--fs-xs); color: var(--muted); }
   .shortcut.hot { border-color: var(--accent); }
+  .shortcuts.swipe { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
+  .shortcuts.swipe::-webkit-scrollbar { display: none; }
+  .shortcuts.swipe .shortcut { flex: 0 0 auto; min-width: 140px; scroll-snap-align: start; }
+  .hero-c { padding: var(--s-4); }
+  .hero-c h2 { font-size: 1.3rem; }
+  .statline { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+  .hstat { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; background: var(--surface-2); border: 0; border-radius: var(--r-md); padding: 8px 12px; color: var(--text); font: inherit; text-align: left; }
+  button.hstat { cursor: pointer; }
+  .hstat b { font-size: 1.25rem; font-variant-numeric: tabular-nums; line-height: 1.2; } .hstat span { font-size: var(--fs-xs); color: var(--muted); }
+  .moneyrow { margin-top: 10px; } .moneyrow summary, details.fold > summary { list-style: none; cursor: pointer; }
+  .moneyrow summary::-webkit-details-marker, details.fold > summary::-webkit-details-marker { display: none; }
+  .moneyrow[open] summary svg, details.fold[open] .foldchev svg { transform: rotate(90deg); }
+  details.fold > summary.section-head { border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 8px; }
+  details.fold > summary h2 { flex: 1; }
+  .foldchev { color: var(--muted); display: inline-flex; }
+  .fab { position: fixed; right: 16px; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 40; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+  .fab-btn { width: 56px; height: 56px; border-radius: 50%; border: 0; background: var(--accent); color: #fff; font-size: 30px; line-height: 1; box-shadow: 0 6px 18px rgba(0,0,0,.3); cursor: pointer; }
+  .fab-item { display: flex; flex-direction: column; align-items: flex-end; padding: 10px 14px; border-radius: var(--r-md); border: 1px solid var(--border); background: var(--surface); color: var(--text); box-shadow: 0 6px 18px rgba(0,0,0,.25); cursor: pointer; font: inherit; }
+  .fab-item b { font-size: var(--fs-sm); } .fab-item span { font-size: var(--fs-xs); color: var(--muted); }
+  @media (min-width: 900px) { .fab { bottom: 24px; } }
   .shortcut.primary { background: var(--accent); border-color: var(--accent); } .shortcut.primary b, .shortcut.primary span { color: #fff; }
   .tile-btn { text-align: left; border: 0; font: inherit; color: inherit; cursor: pointer; }
   .complete { margin-top: var(--s-3); } .complete summary { list-style: none; cursor: pointer; display: flex; flex-direction: column; gap: 6px; }
@@ -459,6 +486,7 @@
   let brand = 'tt', tab = 'home';
   const ui = { partsQ: '', partsCat: 'all', partsShow: 'all', partsSort: 'meta', partsType: 'any', ovWin: null, setsQ: '', setsLine: 'all', setsShow: 'all',
     metaCat: 'blade', metaView: 'combos', comboFilter: 'all', deck: null, win: '14d', comboType: 'all' };
+  try { ui.fold = JSON.parse(localStorage.getItem('beyvault-fold') || '{}') || {}; } catch (x) { ui.fold = {}; }
   try { brand = localStorage.getItem('beyvault-brand') || 'tt'; ui.win = localStorage.getItem('beyvault-win2') || '14d'; if (ui.win === '6mo') ui.win = '90d'; ui.bcRegion = localStorage.getItem('beyvault-bcregion') || 'wbo'; } catch (e) {}
   ui.metaSrc = 'mix'; ui.bcRegion = 'all'; // one unified meta: BEYWATCH + BeyCrate (all regions)
 
@@ -924,21 +952,17 @@
     if (st?.tier && st.tier !== '?') return tierBadge(st.tier, `${SRC_NAME[effSrc()]} tier, ${WIN_NAME[ui.win]}`);
     return p.meta ? tierBadge(CONS_TIER[p.meta.tier] || p.meta.tier, 'Consensus tier') : '';
   }
-  function useLine(p) {
-    const st = pStat(p); if (!st) return '';
-    const cuts = st.cuts || st.comboCuts;
-    const ht = BC && ui.metaSrc !== 'bw' ? bcHeat().get(p.id) : null;
-    return `${ht ? `<span class="tag tag-up">Heating up</span>` : ''}<span>#${st.rank} ${esc((CAT_NAME[catOf(p.kind)] || '').toLowerCase().replace(/s$/, ''))}${cuts ? ` · ${cuts.toLocaleString()} ${CUT()}` : ''}</span>`;
-  }
+  // Compact row: name and owned count, then battle type and tier only. Details live in the part dialog.
+  // One + adds a copy; tap the count (or the row) to see colours and remove one.
   function partRow(p) {
     const q = qty(p.id);
-    const nv = (C.partVariants[p.id] || []).filter(v => S.owned[v.id]).length;
-    const sub = [upTag(p), typeTag(partType(p)), tierTag(p), useLine(p), nv > 1 ? `<span>${nv} colours</span>` : '',
-      p.spin === 'L' ? '<span>Left spin</span>' : '', p.weight ? `<span>${p.weight} g</span>` : '', (() => { const m = marketOf(p.id); return m ? `<span>≈ ${rp(m.mid)}</span>` : ''; })(), S.target?.[p.id] && marketOf(p.id)?.low <= S.target[p.id] ? '<span class="tag tag-own">Deal</span>' : ''].filter(Boolean).join('');
-    return `<div class="item ${q ? 'owned' : ''}">${img(p.img)}
+    const deal = S.target?.[p.id] && marketOf(p.id)?.low <= S.target[p.id];
+    const ht = BC && ui.metaSrc !== 'bw' ? bcHeat().get(p.id) : null;
+    const sub = [upTag(p), typeTag(partType(p)), tierTag(p), p.spin === 'L' ? '<span>Left spin</span>' : '', ht ? '<span class="tag tag-up">Heating up</span>' : '', deal ? '<span class="tag tag-own">Deal</span>' : '', S.wish[p.id] ? '<span class="wishmark" title="On your wishlist">★</span>' : ''].filter(Boolean).join('');
+    return `<div class="item prow ${q ? 'owned' : ''}">${img(p.img)}
       <div class="main" data-open="${esc(p.id)}"><div class="name">${esc(label(p))}</div><div class="sub">${sub}</div></div>
-      <button class="star" data-wish="${esc(p.id)}" aria-pressed="${!!S.wish[p.id]}" aria-label="Wishlist">★</button>
-      <div class="stepper ${q ? '' : 'zero'}"><button data-dec="${esc(p.id)}" aria-label="Remove one">−</button><span>${q}</span><button data-inc="${esc(p.id)}" aria-label="Add one">+</button></div>
+      ${q ? `<button class="ownq" data-open="${esc(p.id)}" aria-label="You own ${q}. Show copies">×${q}</button>` : ''}
+      <button class="addbtn" data-inc="${esc(p.id)}" aria-label="Add one ${esc(label(p))}">+</button>
     </div>`;
   }
   const byName = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true });
@@ -1069,19 +1093,21 @@
     // Estimated market value: copies owned × typical (median) price, for parts that have a price
     let worth = 0, priced = 0;
     for (const p of owned) { const m = marketOf(p.id); if (m) { worth += qty(p.id) * m.mid; priced++; } }
-    let h = `<div class="hero">
-      <h2>${owned.length ? 'Your vault' : 'Start your vault'}</h2>
-      <div class="muted small">${brandName(brand)} · ${owned.length ? `${pieces} pieces from ${purchases.length} purchase${purchases.length === 1 ? '' : 's'}` : 'Add a set from Sets, or single parts from Parts'}</div>
-      <div class="tiles hero-tiles">
-        <button class="tile tile-btn" data-showowned="1"><div class="k">Unique parts</div><div class="v">${battleOwned.length}</div></button>
-        <div class="tile"><div class="k">Pieces</div><div class="v">${pieces}</div></div>
-        <div class="tile"><div class="k">A-tier+</div><div class="v">${metaOwned}</div></div>
-        <div class="tile money"><div class="k">Total spent</div><div class="v">${spentAll ? rp(spentAll) : '—'}</div>
-          ${noPrice.length ? `<div class="small muted">${noPrice.length} without price</div>` : ''}</div>
-        <div class="tile money"><div class="k">Market value</div><div class="v">${worth ? '~' + rp(worth) : '—'}</div>
-          <div class="small muted">${owned.length ? `${priced} of ${owned.length} parts priced` : 'Nothing owned yet'}</div></div>
-        ${sales.length ? `<div class="tile money"><div class="k">Net spent</div><div class="v">${rp(spentAll - soldAll)}</div><div class="small muted">Sold ${rp(soldAll)}</div></div>` : ''}
+    let h = `<div class="hero hero-c">
+      <div class="row between"><h2>${owned.length ? 'Your vault' : 'Start your vault'}</h2><span class="muted small">${brandName(brand)}</span></div>
+      ${owned.length ? `<div class="statline">
+        <button class="hstat" data-showowned="1"><b>${battleOwned.length}</b><span>parts</span></button>
+        <div class="hstat"><b>${pieces}</b><span>pieces</span></div>
+        <div class="hstat"><b>${metaOwned}</b><span>A-tier+</span></div>
       </div>
+      <details class="moneyrow"><summary><span class="row between small"><span>Spent <b>${spentAll ? rp(spentAll) : '—'}</b> · Worth <b>${worth ? '~' + rp(worth) : '—'}</b></span>${chev}</span></summary>
+        <div class="tiles hero-tiles" style="margin-top:10px">
+          <div class="tile money"><div class="k">Total spent</div><div class="v">${spentAll ? rp(spentAll) : '—'}</div>
+            <div class="small muted">${purchases.length} purchase${purchases.length === 1 ? '' : 's'}${noPrice.length ? ` · ${noPrice.length} without price` : ''}</div></div>
+          <div class="tile money"><div class="k">Market value</div><div class="v">${worth ? '~' + rp(worth) : '—'}</div>
+            <div class="small muted">${priced} of ${owned.length} parts priced</div></div>
+          ${sales.length ? `<div class="tile money"><div class="k">Net spent</div><div class="v">${rp(spentAll - soldAll)}</div><div class="small muted">Sold ${rp(soldAll)}</div></div>` : ''}
+        </div></details>` : `<div class="muted small">Add a set from Sets, or single parts from Parts.</div>`}
       ${owned.length ? (() => { const doneN = all.filter(p => qty(p.id)).length, pct = Math.round(doneN / Math.max(1, all.length) * 100);
         return `<details class="complete"><summary><span class="row between small"><b>Completion</b><span class="muted">${doneN} of ${all.length} · ${pct}% ${chev}</span></span><div class="bar"><i style="width:${pct}%"></i></div></summary>
         <div class="stack" style="margin-top:10px">${CATS.map(([c, n]) => { const t = all.filter(p => catOf(p.kind) === c); if (!t.length) return '';
@@ -1091,15 +1117,13 @@
     const alerts = priceAlerts(), dealN = alerts.filter(r => r.hit).length, wishN = all.filter(p => S.wish[p.id] && !S.target?.[p.id]).length;
     const spares = spareList(), spareN = spares.reduce((t, s) => t + s.n, 0), sv = spares.reduce((t, s) => t + s.value, 0);
     const shortcuts = [
-      `<button class="shortcut primary" id="logSet"><b>+ Log a set</b><span>Box you bought</span></button>`,
-      `<button class="shortcut" id="logLot"><b>+ Loose parts</b><span>Lot or single parts</span></button>`,
       dealN ? `<button class="shortcut hot" data-alerts="1"><b>🔔 ${dealN} deal${dealN === 1 ? '' : 's'}</b><span>At your target price</span></button>`
         : (alerts.length || wishN) ? `<button class="shortcut" data-alerts="1"><b>Price alerts</b><span>Watching ${alerts.length}</span></button>` : '',
       spares.length ? `<button class="shortcut" data-spares="1"><b>Spares · ${spareN}</b><span>${sv ? '~' + rp(sv) : spares.length + ' parts'}</span></button>` : '',
       noPrice.length ? `<button class="shortcut hot" data-fillprices="1"><b>${noPrice.length} need a price</b><span>Purchases</span></button>` : '',
       `<button class="shortcut" id="scanListBtn"><b>Scan list</b><span>Parts to price-check</span></button>`,
     ].filter(Boolean);
-    h += `<div class="shortcuts">${shortcuts.join('')}</div>`;
+    h += `<div class="shortcuts swipe">${shortcuts.join('')}</div>`;
     if (owned.length) {
       h += `<div class="section-head"><h2>Best deck you own</h2><button class="btn btn-sm" data-tab="decks">Decks</button></div>
         <div class="card stack">${deck.slots.some(s => Object.keys(s.p).length) ? deck.slots.map((s, i) => `<div class="row"><span class="rank">${i + 1}</span>
@@ -1155,8 +1179,22 @@
       <div class="list">${sales.map(s => `<div class="item"><div class="main" style="cursor:default"><div class="name">${esc(saleTitle(s))}</div>
         <div class="sub"><span class="tag">${s.price ? 'Sold' : 'Trade'}</span><span>${esc(s.date)}</span><span>${s.parts.length} part${s.parts.length === 1 ? '' : 's'}</span>${s.price ? `<span>${rp(s.price)}</span>` : ''}${s.note ? `<span>${esc(s.note)}</span>` : ''}</div></div>
         <button class="btn btn-sm" data-unsale="${esc(s.id)}">Undo</button></div>`).join('')}</div>`;
-    $('tab-home').innerHTML = h;
+    $('tab-home').innerHTML = foldSections(h) + fabHtml();
+    document.querySelectorAll('#tab-home details.fold').forEach(d => d.ontoggle = () => { ui.fold[d.dataset.fold] = d.open; try { localStorage.setItem('beyvault-fold', JSON.stringify(ui.fold)); } catch (x) {} });
   }
+  // Collection sections start folded: each section head becomes a tap-to-open summary. Open state is remembered.
+  function foldSections(html) {
+    const parts = html.split(/(?=<div class="section-head")/);
+    return parts.map((chunk, n) => {
+      if (!n) return chunk;
+      const m = chunk.match(/^<div class="section-head"([^>]*)>([\s\S]*?)<\/div>/); if (!m) return chunk;
+      const key = (m[2].match(/<h2>([^<]+)<\/h2>/) || [])[1] || 'section' + n;
+      return `<details class="fold" data-fold="${esc(key)}"${ui.fold[key] ? ' open' : ''}><summary class="section-head"${m[1]}>${m[2]}<span class="foldchev">${chev}</span></summary>${chunk.slice(m[0].length)}</details>`;
+    }).join('');
+  }
+  const fabHtml = () => `<div class="fab ${ui.fabOpen ? 'open' : ''}">
+      ${ui.fabOpen ? `<button class="fab-item" data-logset="1"><b>Log a set</b><span>Box you bought</span></button><button class="fab-item" data-loglot="1"><b>Loose parts</b><span>Lot or single parts</span></button>` : ''}
+      <button class="fab-btn" data-fab="1" aria-label="${ui.fabOpen ? 'Close' : 'Add to collection'}">${ui.fabOpen ? '×' : '+'}</button></div>`;
 
   // ---------- Tab: parts ----------
   // ---- Extra filters (Parts and Sets). Each: [key, label, [[value, label, test(x)]...]]; first option = no filter
@@ -1775,7 +1813,8 @@
           ${p.alt ? `<div class="muted small">${p.brand === 'tt' ? 'Hasbro' : 'Takara Tomy'} name: ${esc(p.alt.replace(/^(Hasbro|Takara Tomy):\s*/, ''))}</div>` : ''}
           <div class="row wrap" style="gap:6px;margin-top:8px">${upTag(p)}${t ? `<span class="typebig t-${esc(t)}">${TYPE_ICON[t] || ''} ${esc(t)}</span>` : '<span class="tag">No battle type</span>'}${tierTag(p)}
             ${p.weight ? `<span class="tag">${p.weight} g</span>` : ''}${p.spin === 'L' ? '<span class="tag">Left spin</span>' : ''}${st ? `<span class="tag">#${st.rank} ${esc((CAT_NAME[cat] || '').toLowerCase().replace(/s$/, ''))}</span>` : ''}
-            ${qty(id) ? `<span class="tag tag-own">You own ${qty(id)}</span>` : ''}</div>
+            ${qty(id) ? `<span class="tag tag-own">You own ${qty(id)}</span>` : ''}
+            <button class="btn btn-sm wishbtn" data-wish="${esc(id)}" aria-pressed="${!!S.wish[id]}">★ ${S.wish[id] ? 'On wishlist' : 'Wishlist'}</button></div>
         </div>
       </div>
       <div class="row between wrap"><h3>Tournament stats</h3><div class="seg">${WINS.map(([k]) => `<button data-ovwin="${k}:${esc(id)}" aria-pressed="${win === k}">${k === 'all' ? 'All' : k}</button>`).join('')}</div></div>
@@ -2326,7 +2365,7 @@
     else if (d.lotnew) { const name = $('lotNewCol')?.value || ''; const vid = newColorCopy(d.lotnew.split('@')[0], name); if (vid) lotMove(d.lotnew, vid); }
     else if (d.vinc) { S.owned[d.vinc] = vqty(d.vinc) + 1; save(); partDialog(C.variants[d.vinc]?.part || d.vinc.split('@')[0]); }
     else if (d.vdec) { const n = vqty(d.vdec) - 1; if (n > 0) S.owned[d.vdec] = n; else delete S.owned[d.vdec]; save(); partDialog(C.variants[d.vdec]?.part || d.vdec.split('@')[0]); }
-    else if (d.wish) { if (S.wish[d.wish]) delete S.wish[d.wish]; else S.wish[d.wish] = 1; save(); }
+    else if (d.wish) { if (S.wish[d.wish]) delete S.wish[d.wish]; else S.wish[d.wish] = 1; save(); if (t.classList.contains('wishbtn')) { t.setAttribute('aria-pressed', !!S.wish[d.wish]); t.textContent = S.wish[d.wish] ? '★ On wishlist' : '★ Wishlist'; } }
     else if (d.want) { if (S.want[d.want]) delete S.want[d.want]; else S.want[d.want] = 1; save(S.want[d.want] ? 'Added to shopping list' : 'Removed from shopping list'); }
     else if (d.open) { ui.ovWin = null; ui.priceCtx = { part: d.open }; partDialog(d.open); }
     else if (d.setprice) setPriceDialog(d.setprice);
@@ -2382,8 +2421,9 @@
       try { d.theme === 'auto' ? localStorage.removeItem('beyvault-theme') : localStorage.setItem('beyvault-theme', d.theme); } catch (x) {} settingsDialog(); }
     else if (t.id === 'settingsBtn') settingsDialog();
     else if (t.id === 'addCustom') customDialog();
-    else if (t.id === 'logSet') logSetDialog();
-    else if (t.id === 'logLot') { if (!ui.lot || ui.lot.brand !== brand) ui.lot = { brand, name: '', date: today(), price: '', note: '', q: '', cat: 'all', items: {} }; lotDialog(); }
+    else if (d.fab) { ui.fabOpen = !ui.fabOpen; renderHome(); }
+    else if (t.id === 'logSet' || d.logset) { ui.fabOpen = false; renderHome(); logSetDialog(); }
+    else if (t.id === 'logLot' || d.loglot) { ui.fabOpen = false; renderHome(); if (!ui.lot || ui.lot.brand !== brand) ui.lot = { brand, name: '', date: today(), price: '', note: '', q: '', cat: 'all', items: {} }; lotDialog(); }
     else if (d.ftoggle) { const g = d.ftoggle; ui[g + 'Open'] = !ui[g + 'Open']; (g === 'pf' ? renderParts : renderSets)(); }
     else if (d.fclear) { const g = d.fclear; ui[g] = ui[g].sort ? { sort: ui[g].sort } : {}; try { localStorage.setItem('beyvault-' + g, JSON.stringify(ui[g])); } catch (x) {} (g === 'pf' ? renderParts : renderSets)(); }
     else if (d.fillprices) fillPricesDialog();
