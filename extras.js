@@ -430,6 +430,13 @@
   // Creator picks: combos named in YouTube videos from Nov 2026 (video descriptions and chapter titles), plus older picks that still hold up
   C.picksUpdated = 'December 2026';
   C.creatorPicks = [
+    { name: 'Sieg Superion 9-60 Kick', src: 'LeftSpinBeys · main since release, tested vs meta · Dec 20' },
+    { name: 'Hells Scythe 2.0 3-60 Free Ball', src: 'jaxtyy · ranked tournament deck · Dec 18' },
+    { name: 'Shark Scale 1-60 Narrow', src: 'jaxtyy · ranked tournament deck · Dec 18' },
+    { name: 'Wizard Rod 1-60 Free Ball', src: 'Emperor Kaji · 80-player tournament deck · Dec 16' },
+    { name: 'Shark Scale 9-60 Narrow', src: 'Emperor Kaji · 80-player tournament deck · Dec 16' },
+    { name: 'Cobalt Dragoon 5-60 Elevate', src: 'Emperor Kaji · 80-player tournament deck · Dec 16' },
+    { name: 'Golem Rock 6-60 Narrow', src: 'BurstLabsX · tournament deck · Dec 14' },
     { name: 'Ragna Rage Flow Heavy 1-50 Point', src: 'HobbyTalk Haru Ren · favourite Ragna Rage combo · Dec 15' },
     { name: 'Ragna Rage Flow Free 9-60 Low Orb', src: 'HobbyTalk Haru Ren · favourite Ragna Rage combo · Dec 15' },
     { name: 'Ragna Rage Flow Heavy 1-60 Low Point', src: 'HobbyTalk Haru Ren · favourite Ragna Rage combo · Dec 15' },
@@ -443,13 +450,6 @@
     { name: 'Emperor Delta Peak Heavy 9-60 Narrow', src: 'BeyWatchUK · tested vs Wizard Rod · Dec 7' },
     { name: 'Meteor Dragoon 9-60 Elevate', src: 'BeyWatchUK · tested vs Wizard Rod · Dec 7' },
     { name: 'Hover Wyvern 1-60 Rush', src: 'Snidmist · attack test vs meta · Dec 7' },
-    { name: 'Sieg Superion 6-60 Kick', src: 'evianyx · tournament deck · Dec 6' },
-    { name: 'Shark Scale 3-60 Rush', src: 'MBBC · launch-power theory · Nov 26' },
-    { name: 'Unicorn Delta Flow Heavy 1-60 Low Rush', src: 'MBBC · Nov 26' },
-    { name: 'Hover Wyvern 1-60 Kick', src: 'MBBC · Nov 26' },
-    { name: 'Sieg Superion 9-60 Hexa', src: 'Jacob Pomegranate · "Awakened" combo · Nov 25' },
-    { name: 'Phoenix Wing 1-60 Rush', src: 'jaxtyy · off-meta tournament deck · Nov 24' },
-    { name: 'Hover Wyvern 7-60 Kick', src: 'jaxtyy · off-meta tournament deck · Nov 24' },
   ];
 
   // Battle types for CX main/metal blades and a few blades, from BEYWATCH's type column
