@@ -404,6 +404,7 @@
 
 <footer class="container">
   <details><summary>Data sources and credits</summary>
+  Part colours per release: <a href="https://docs.google.com/spreadsheets/d/1WThlEwh0r5HhnjixXQ7TmN_4BRToVweYaiiFVT1UaKY/" target="_blank" rel="noopener">Beyblade X Available Colors</a> by Fabel'd Beyblades.
   Parts catalog from the official Takara Tomy lineup, byybladebuilder.com, the Beyblade Wiki and retailer listings. Hasbro list is partial.
   Set photos: <a href="https://beyblade.takaratomy.co.jp/beyblade-x/lineup/" target="_blank" rel="noopener">Takara Tomy</a>. Part photos: <a href="https://beybladehub.app" target="_blank" rel="noopener">BeybladeHub</a>.<br>
   Meta: <a href="https://beywatch.gg" target="_blank" rel="noopener">BEYWATCH.GG</a> tournament top cuts (Mondays) and <a href="https://meta.beycrate.com" target="_blank" rel="noopener">BeyCrate Meta</a> podium rankings (Saturdays). Creator picks: JacobPomegranate, HaruRen Hobbies, MBBC, Anti Wizard Wizard Club (via Beyblade X Combo Finder). Consensus tiers: BBX Weekly, Beyblade Kingdom, note.com. Indonesian prices: Tokopedia, Shopee and FB buy/sell group snapshots plus prices you log.
@@ -425,6 +426,7 @@
   function imgFail(el) { const fb = (el.dataset.fb || '').split('|').filter(Boolean); if (fb.length) { el.src = fb.shift(); el.dataset.fb = fb.join('|'); } else { el.removeAttribute('src'); el.classList.add('noimg'); } }
 </script>
 <script src="data.js"></script>
+<script src="colors.js"></script>
 <script src="extras.js"></script>
 <script>
 (() => {
@@ -472,7 +474,7 @@
   // Colour swatch from a colour name ("Black / pink" -> two-tone dot)
   const SW = { black: '#1c1d22', white: '#f2f3f5', grey: '#9aa0a8', gray: '#9aa0a8', silver: '#c4c9d0', gold: '#d9a93a', yellow: '#f2d23c',
     orange: '#f08a2c', red: '#e0393e', pink: '#f07db4', magenta: '#d63aa8', purple: '#8a4fd8', violet: '#8a4fd8', blue: '#3d7be0',
-    cyan: '#2cc4d8', green: '#3bb662', lime: '#a6d93b', chartreuse: '#a6d93b', clear: 'rgba(200,220,255,.5)', navy: '#22356b', teal: '#1f9e95', turquoise: '#30c5b5', aqua: '#30c5b5', copper: '#b8673a', bronze: '#a8743a', brown: '#8a5a3a' };
+    cyan: '#2cc4d8', green: '#3bb662', lime: '#a6d93b', chartreuse: '#a6d93b', clear: 'rgba(200,220,255,.5)', lavender: '#b9a3e8', pearl: '#eee8dc', tan: '#c9a77a', mint: '#8fe3c0', metal: '#b8bcc4', steel: '#7a92b0', navy: '#22356b', teal: '#1f9e95', turquoise: '#30c5b5', aqua: '#30c5b5', copper: '#b8673a', bronze: '#a8743a', brown: '#8a5a3a' };
   function swatch(name) {
     const cols = String(name || '').toLowerCase().split(/[\/,&]| and /).map(w => { const k = Object.keys(SW).find(c => w.includes(c)); return k && SW[k]; }).filter(Boolean);
     if (!cols.length) return '<span class="sw sw-none" aria-hidden="true"></span>';
@@ -481,7 +483,7 @@
   }
   const unsure = v => v.colorUnsure && !(S.vcolor && S.vcolor[v.id]) ? ' <span class="tag" title="Retailers disagree on this colour">unconfirmed</span>' : '';
   // Random-booster colours describe the whole bey (its blade). On a ratchet or bit say so, until you set the part's real colour.
-  const pullOnly = v => !v.custom && !(S.vcolor && S.vcolor[v.id]) && v.color && productById(v.product)?.random && /ratchet|bit/.test(part(v.part)?.kind || '');
+  const pullOnly = v => !v.custom && !v.partColor && !(S.vcolor && S.vcolor[v.id]) && v.color && productById(v.product)?.random && /ratchet|bit/.test(part(v.part)?.kind || '');
   const colLabel = v => (vColor(v) && pullOnly(v) ? vColor(v) + ' pull' : '') || vColor(v) || (v.custom ? v.label : isPrize(v) ? 'Prize colour' : productById(v.product)?.random ? 'Colour not listed' : 'Standard colour');
   const isPrize = v => !v.custom && v.bey === 0 && productById(v.product)?.random && productById(v.product).beys.length > 1;
   function newColorCopy(pid, color) {

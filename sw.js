@@ -2,8 +2,8 @@
 // - App files and data (html, js, json): network first, cached copy when offline or slow (4 s).
 // - Part and set photos: cache first, refreshed in the background.
 // - GitHub API (sync) is never cached.
-const SHELL = 'bv-shell-v3', IMGS = 'bv-img-v1';
-const CORE = ['./', 'index.html', 'data.js', 'extras.js', 'meta.json', 'meta-beycrate.json', 'prices.json', 'manifest.webmanifest', 'icon.svg'];
+const SHELL = 'bv-shell-v4', IMGS = 'bv-img-v1';
+const CORE = ['./', 'index.html', 'data.js', 'colors.js', 'extras.js', 'meta.json', 'meta-beycrate.json', 'prices.json', 'manifest.webmanifest', 'icon.svg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(SHELL).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));

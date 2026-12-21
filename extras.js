@@ -264,6 +264,7 @@
   // Colours of single loose parts inside a set, when the set name doesn't say. CX-20: Mall of Toys and BeysAndBricks both list
   // "WizardRod (Metal Coat: Blue)" and "HellsScythe (Version 2.0)".
   const EX_COLOR = { 'CX-20|tt:blade:wizard-rod': 'Metal coat blue' };
+  const PART_COLORS = window.PART_COLORS || {};
   C.variants = {};
   for (const prod of C.products) {
     const prodImg = prod.brand === 'tt' && PROD_IMG[prod.code] ? IMG + PROD_IMG[prod.code] + '.webp' : '';
@@ -276,7 +277,10 @@
       bey.img = img || prodImg;
       for (const pid of bey.parts) {
         const vid = `${pid}@${prod.id}#${i}`;
-        C.variants[vid] = { id: vid, part: pid, product: prod.id, bey: i, label: `${prod.code} · ${bey.name}`, img: bey.img || C.parts[pid].img, color: pullColor(prod, i).replace(/\?$/, ''), colorUnsure: /\?$/.test(pullColor(prod, i)) };
+        // Real part colour from the Available Colors sheet (colors.js) beats the whole-bey pull colour
+        const real = PART_COLORS[`${/-00H?$/.test(prod.code) ? prod.id : prod.code}#${i}|${pid}`];
+        const col = real || pullColor(prod, i);
+        C.variants[vid] = { id: vid, part: pid, product: prod.id, bey: i, label: `${prod.code} · ${bey.name}`, img: bey.img || C.parts[pid].img, color: col.replace(/\?$/, ''), colorUnsure: /\?$/.test(col), partColor: !!real };
       }
     });
     // Loose parts (launchers, grips, prize parts) take their colour from the product name:

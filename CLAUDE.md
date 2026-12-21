@@ -89,6 +89,16 @@ Read this first. It is the compacted history of the project so a new session can
 - Still no photo: EVA lock chips, Evangelion storage box, Xtreme Stadium Red, most -00 limiteds (they show the blade photo).
 - Prices 17 Dec: Tokopedia scan list (41 part rows, 13 set rows) + 1 FB row. FB group search finds few prices (most are in photos).
 
+## Real part colours (2026-12-21)
+- `colors.js` (`window.PART_COLORS`, loaded before extras.js, cached by sw.js) holds the real colour of each part per release: key `<code or -00 product id>#<bey index>|<part id>`, value main colour first ("Blue / orange / black").
+- Source: Fabel'd Beyblades "Beyblade X Available Colors" Google Sheet (https://docs.google.com/spreadsheets/d/1WThlEwh0r5HhnjixXQ7TmN_4BRToVweYaiiFVT1UaKY/). Colour names only; its images are not ours to reuse. Credited in the footer.
+- Rebuild: export the sheet as text, `python3 scripts/colors/parse.py <export>` (writes sheet.json in cwd), then `node scripts/colors/build.js` (writes colors.js, plus lim.txt / miss2.txt reports in cwd).
+- build.js fixes known sheet typos (`FIXREL`: Shark Edge CX-14 → BX-14, Quake UX-31 → BX-31, Rush BX-34-5 → BX-35-4, Trans Point BX-37 → BX-38, Samurai Saber BX-17-3 → CX-17-3). When the sheet's pull number holds a different bey than ours (BX-31 03/04, BX-50 05/06, UX-12 ratchets/bits), the colour moves to the only pull of ours that has that part.
+- -00 limiteds: one sheet release is picked for the bey's blade/lock (word overlap with our product name, colour must match "Metal Coat: X" / "X Ver."), then reused for its ratchet and bit.
+- extras.js: `PART_COLORS` beats `pullColor()`; such variants get `partColor: true`, so `pullOnly()` no longer says "<colour> pull". `BEY_COLOR` is now only a fallback (BX-55, most -00 items, Hasbro gaps).
+- Coverage 21 Dec: 1184 of 1421 bey parts. Missing: BX-55 (out 26 Dec), most -00 limiteds, a few Hasbro multi-packs (G1844, G4706, G1898), collab blades.
+- Swatch map gained lavender, pearl, tan, mint, metal, steel.
+
 ## Phone layout (2026-12-17)
 - `@media (max-width: 480px)` block after `.combo:first-child`: smaller list rows, thumbs 44px, steppers 30px, star 26px, section heads 1.08rem, combo thumbs 30px overlapped, hero title 1.3rem.
 - Home "Best deck you own" (button "Decks"): thumbs overlap (`.bdthumbs`), source line sits under the name.
