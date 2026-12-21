@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updatedAt": 1797700929364,
+ "updatedAt": 1797835391278,
  "owned": {
   "tt:lock:emperor@tt:p:cx-11-emperor-might-deck-set#0": 1,
   "tt:main:might@tt:p:cx-11-emperor-might-deck-set#0": 1,
@@ -24,8 +24,6 @@
   "tt:main:blast@tt:p:cx-07-starter-pegasus-blast-atr#0": 1,
   "tt:assist:a@tt:p:cx-07-starter-pegasus-blast-atr#0": 1,
   "tt:rbit:tr@tt:p:cx-07-starter-pegasus-blast-atr#0": 1,
-  "tt:rblade:bullet-griffon": 1,
-  "tt:blade:impact-drake": 1,
   "tt:ratchet:5-70": 2,
   "tt:lock:brachio@tt:p:cx-18-random-booster-brachio-whip-select#2": 1,
   "tt:over:o@tt:p:cx-18-random-booster-brachio-whip-select#2": 1,
@@ -136,7 +134,9 @@
   "tt:bit:uf@tt:p:cx-20-customize-set-c#x": 1,
   "tt:blade:sieg-superion@tt:p:bx-54-booster-sieg-superion-0-70lp#0": 1,
   "tt:ratchet:0-70@tt:p:bx-54-booster-sieg-superion-0-70lp#0": 1,
-  "tt:bit:lp@tt:p:bx-54-booster-sieg-superion-0-70lp#0": 1
+  "tt:bit:lp@tt:p:bx-54-booster-sieg-superion-0-70lp#0": 1,
+  "tt:rblade:bullet-griffon@tt:p:ux-19-starter-bullet-griffon-h#0": 1,
+  "tt:blade:impact-drake@tt:p:bx-50-random-booster-vol-11#2": 1
  },
  "wish": {},
  "want": {},
@@ -490,8 +490,8 @@
    "brand": "tt",
    "name": "Facebook Auction",
    "parts": [
-    "tt:rblade:bullet-griffon",
-    "tt:blade:impact-drake"
+    "tt:rblade:bullet-griffon@tt:p:ux-19-starter-bullet-griffon-h#0",
+    "tt:blade:impact-drake@tt:p:bx-50-random-booster-vol-11#2"
    ],
    "date": "2026-11-19",
    "price": 190000,
