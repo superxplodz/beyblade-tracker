@@ -168,3 +168,15 @@ Read this first. It is the compacted history of the project so a new session can
 4. Done 2026-11-29: limited releases were already variants of the base part (same part id). Fixed a bug where every BX-00 product showed "Upper Form". `pullColor()` in extras.js now keys -00 products by product id (`'tt:p:<slug>#i'`) and reads "Metal Coat: X" / "X Ver." from the name.
 5. Done 2026-11-29: Metal Taper (MT) set to Balance (Fandom bit infobox; official TT page and Mall of Toys call PhoenixForce WHM-65MT Balance). Weight left null: only Fandom gives 3.3 g.
 6. Shopee price scan paused at a CAPTCHA. Never solve CAPTCHAs; ask him to clear it in the browser. FB groups scanned: Beyblade Indonesia Marketplace, Beyblade X Indonesia Community, FJBBI. Read-only, never post or message.
+
+## Meta, MSRP, prices (2026-12-22)
+- **QueueX** (queuex.co, the Indonesian tournament app) is the local meta source. `scripts/fetch-queuex.mjs` + `.github/workflows/queuex.yml` (Tuesdays 05:17 UTC) write `meta-queuex.json`: views `ID|30`, `ID|90`, `ID|all`, `all|30`, `all|90`, each with blade, ratchet, bit, combos (pick, win, rounds). robots.txt allows the pages, not `/api/`.
+- Meta tab has an "Indonesia" view (`qxBody()`, tabs combos/blade/ratchet/bit, Indonesia/All QueueX toggle). Part dialog has `qxBlock(p)`. `qxResolve()` maps slugs (`QX_ALIAS`: diskball → discball).
+- Dispatch workflows with REST: `gh api -X POST repos/superxplodz/beyblade-tracker/actions/workflows/queuex.yml/dispatches -f ref=main` (`gh workflow run` fails, GraphQL is blocked).
+- BeyTrackr (beytrackr.com) checked and rejected: meta from 37 community decks only, data in Firestore.
+- `C.msrp` (extras.js): official Takara Tomy price in yen, tax included, for 147 products (source: Takara Tomy lineup pages). `C.msrpRate = 110` IDR per yen (Wise, Revolut, Pluang showed 110-112). Set cards show "Official price ¥X · about RpY". BeybladeHub launch prices are older and lower; official wins.
+- New 23 Dec limiteds: Cyclops Eye 7-55FB Metal Coat Green (new blade `Cyclops Eye`), Meteor Dragoon 3-70J Metal Coat Orange, String Launcher White×Gold.
+- Creator picks: 3 BeyBase picks (5 Dec) added, 23 total.
+- Prices 22 Dec: Tokopedia, 44 keys (36 sets, 8+ parts). Rows filtered: no Hasbro/KW/bundles, one set code per listing, outliers outside 0.4x-2.5x median dropped, max 4 per key. Shell can't reach Tokopedia; scan runs in the built-in browser with hidden iframes, then results are copied over.
+- Colour sheet re-checked 22 Dec: still no BX-55, UX-22 or Cyclops Eye. 167 copies still have no colour.
+- Takara Tomy set photos load slowly (5-10 s). They are not broken.
