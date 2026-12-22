@@ -482,9 +482,9 @@
 <script>
   function imgFail(el) { const fb = (el.dataset.fb || '').split('|').filter(Boolean); if (fb.length) { el.src = fb.shift(); el.dataset.fb = fb.join('|'); } else { el.removeAttribute('src'); el.classList.add('noimg'); } }
 </script>
-<script src="data.js?v=20261221b"></script>
-<script src="colors.js?v=20261221b"></script>
-<script src="extras.js?v=20261221b"></script>
+<script src="data.js?v=20261222a"></script>
+<script src="colors.js?v=20261222a"></script>
+<script src="extras.js?v=20261222a"></script>
 <script>
 (() => {
   const C = window.CATALOG;
@@ -1411,6 +1411,7 @@
           const list = `<ul class="beys">${p.beys.map(b => `<li>${esc(b.name)}</li>`).join('')}${nx ? `<li>+ ${[...new Set(p.extra)].map(id => { const n = p.extra.filter(x => x === id).length; return esc(part(id).name) + (n > 1 ? ' ×' + n : ''); }).join(', ')}</li>` : ''}</ul>`;
           return nb + (nx ? 1 : 0) > 1 ? `<details class="contents"><summary>${sum} ${chev}</summary>${list}</details>` : `<div class="small muted">${sum}</div>`; })()}
         ${p.partial ? '<div class="note">Some contents not confirmed yet.</div>' : ''}
+        ${C.msrp?.[p.id] ? `<div class="small muted" title="Takara Tomy price in Japan, tax included">Official price <b style="color:var(--text)">¥${C.msrp[p.id].toLocaleString('en-US')}</b> · about ${rp(Math.round(C.msrp[p.id] * (C.msrpRate || 110) / 1000) * 1000)}</div>` : ''}
         ${(() => { const m = marketOf(p.brand + '|' + p.code); return m ? `<div class="small muted" data-setprice="${esc(p.id)}" style="cursor:pointer">Market ≈ <b style="color:var(--text)">${rp(m.mid)}</b>${m.low < m.mid ? ` · from ${rp(m.low)}` : ''}</div>` : `<button class="btn btn-sm btn-ghost" data-setprice="${esc(p.id)}" style="align-self:flex-start;padding-left:0">Check price →</button>`; })()}
         <div style="margin-top:auto"><div class="row between small muted"><span>${have} of ${ids.length} parts owned</span></div><div class="bar"><i style="width:${ids.length ? Math.round(have / ids.length * 100) : 0}%"></i></div></div>
         <div class="row between">
