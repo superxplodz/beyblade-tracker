@@ -40,7 +40,7 @@ function parse(html, tab) {
     const pick = num(strip(tds[1]).match(/[\d.]+%/)?.[0]);
     if (tab === 'combos') {
       const id = +(href.match(/combo\/(\d+)/) || [])[1];
-      const icons = [...tds[0].matchAll(/icons\/([a-z]+\/[a-z0-9-]+)\.webp/g)].map(m => m[1]);
+      const icons = [...tds[0].matchAll(/icons\/([a-z0-9/-]+)\.webp/g)].map(m => m[1]);
       const code = strip((tds[0].match(/class="qdb-nb">([\s\S]*?)<\/span>/) || [])[1] || '');
       const w = strip(tds[2]); const rng = w.match(/(\d+)[–-](\d+)%/);
       out.push({ id, name, icons, code, pick, win: num(w.match(/[\d.]+%/)?.[0]), lo: rng ? +rng[1] : null, hi: rng ? +rng[2] : null,

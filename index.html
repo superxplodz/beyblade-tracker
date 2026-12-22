@@ -632,7 +632,7 @@
   const WIN_NAME = Object.fromEntries(WINS);
   const TIERV = { X: 6, S: 5, A: 4, B: 3, C: 2, D: 1, '?': .5 };
   const CONS_TIER = { 'S+': 'X', S: 'S', A: 'A', B: 'B' };
-  let META = null, BC = null, metaCache = {};
+  let META = null, BC = null, QX = null, metaCache = {};
   // ---------- BeyCrate Meta (meta-beycrate.json, refreshed Saturdays by a GitHub Action) ----------
   const SRC_NAME = { bw: 'BEYWATCH', bc: 'BeyCrate', mix: 'BEYWATCH + BeyCrate' };
   const BC_REGIONS = [['wbo', 'WBO'], ['de', 'Germany'], ['uk', 'UK']];
@@ -824,6 +824,9 @@
 
   async function loadMeta() {
     try { const r = await fetch('meta.json?t=' + Math.floor(Date.now() / 36e5), { cache: 'no-cache' }); if (r.ok) { META = await r.json(); metaCache = {}; if (!$('app').hidden) render(); } } catch (e) {}
+  }
+  async function loadQueueX() {
+    try { const r = await fetch('meta-queuex.json?t=' + Math.floor(Date.now() / 36e5), { cache: 'no-cache' }); if (r.ok) { QX = await r.json(); if (!$('app').hidden && tab === 'meta') render(); } } catch (e) {}
   }
   async function loadBeyCrate() {
     try { const r = await fetch('meta-beycrate.json?t=' + Math.floor(Date.now() / 36e5), { cache: 'no-cache' }); if (r.ok) { BC = await r.json(); metaCache = {}; if (!$('app').hidden) render(); } } catch (e) {}
@@ -1454,11 +1457,69 @@
       ${opts.add !== false && c.known ? `<button class="btn btn-sm" data-usecombo="${esc(c.slug)}" title="Put into your deck">Use</button>` : ''}
     </div>`;
   }
+  // ---- QueueX: pick and win rate from rounds scored at QueueX events (mostly Indonesia) ----
+  // Slugs look like blade/sharkscale, blade/main/blast, ratchet/1-60, bit/low-rush. Match on the name with spaces and hyphens removed,
+  // against the TT name, the Hasbro name and the bit code.
+  let qxIdx = null;
+  const QX_ALIAS = { diskball: 'discball', diskspike: 'diskspike' };
+  function qxResolve(slug, name) {
+    if (!qxIdx) { qxIdx = {}; const add = (k, id) => (qxIdx[k] = qxIdx[k] || []).includes(id) || qxIdx[k].push(id);
+      for (const p of Object.values(C.parts)) { const cat = catOf(p.kind);
+        for (const n of [p.name, (p.alt || '').replace(/^Hasbro:\s*/, ''), p.tt, p.code].filter(Boolean)) add(`${p.brand}|${cat}|${String(n).toLowerCase().replace(/\(metal\)/, '').replace(/[^a-z0-9]/g, '')}`, p.id); } }
+    const seg = slug.split('/'), raw = seg[seg.length - 1].replace(/[^a-z0-9]/g, ''), key = QX_ALIAS[raw] || raw;
+    const cats = seg[0] === 'ratchet' ? ['ratchet'] : seg[0] === 'bit' ? ['bit'] : seg[1] === 'main' ? ['main'] : seg[1] === 'metal' ? ['metal'] : ['blade', 'main', 'metal'];
+    const hit = cats.flatMap(c => qxIdx[`${brand}|${c}|${key}`] || []);
+    if (hit.length || !name) return hit;
+    // Some slugs use another word order (bisonvalor); the shown name is the Hasbro name, which we know too
+    const nk = name.toLowerCase().replace(/[^a-z0-9]/g, '');
+    return cats.flatMap(c => qxIdx[`${brand}|${c}|${QX_ALIAS[nk] || nk}`] || []);
+  }
+  const QX_DAYS = { '14d': 30, '30d': 30, '90d': 90, all: 'all' };
+  const qxView = () => { if (!QX) return null; const c = ui.qxAll ? 'all' : 'ID', d = QX_DAYS[ui.win] || 30; return QX.views[`${c}|${d}`] || QX.views[`${c}|90`] || QX.views[`${c}|30`]; };
+  // A QueueX combo as one of ours: blade from its icon, ratchet and bit from the code (or the last word for ratchet-integrated blades)
+  function qxCombo(x) {
+    const blade = qxResolve(x.icons[0] || '', x.name.replace(/\s+\S+$/, ''));
+    const code = x.code || x.name.split(' ').pop();
+    const m = code.match(/^((?:[A-Z]{0,2})?\d+-\d+|M-\d+)?(.+)$/i) || [];
+    const bits = Object.values(C.parts).filter(p => p.brand === brand && (p.kind === 'bit' || p.kind === 'rbit') && String(p.code || '').toLowerCase() === String(m[2] || '').toLowerCase()).map(p => p.id);
+    const rat = m[1] ? qxResolve('ratchet/' + m[1].replace(/^[A-Z]+/i, '')) : [];
+    const bp = part(blade[0]);
+    const slots = [{ slug: 'qx-' + x.icons[0], ids: blade }, ...(m[1] ? [{ slug: 'ratchet-' + m[1], ids: rat }] : []), { slug: 'bit-' + m[2], ids: bits }];
+    const name = bp ? `${bp.name} ${code}` : x.name;
+    return { slug: 'qx-' + x.id, name, cuts: 0, first: null, slots, type: bp?.type || '', known: slots.every(s => s.ids.length) && !!bp };
+  }
+  const pct = n => n == null ? '—' : (Math.round(n * 10) / 10) + '%';
+  function qxStatLine(x) { return `<b class="num" style="color:var(--text)">${pct(x.pick)}</b> picked · <b class="num" style="color:var(--text)">${pct(x.win)}</b> wins${x.lo != null ? ` (${x.lo}–${x.hi}%)` : ''} · ${Number(x.rounds || 0).toLocaleString()} rounds`; }
+  function qxBody() {
+    const V = qxView();
+    if (!V) return '<div class="card empty">Loading QueueX data…</div>';
+    const t = ui.qxTab || 'combos';
+    const head = `<div class="infobox">Pick rate and win rate from rounds scored live at QueueX events. Most QueueX events are in Indonesia, so this is the closest thing to local meta. Win rate counts every round, not just top cuts.</div>
+      <div class="row between wrap" style="gap:8px"><div class="chips" style="margin:0">${[['combos', 'Combos'], ['blade', 'Blades'], ['ratchet', 'Ratchets'], ['bit', 'Bits']].map(([k, n]) => `<button class="chip" data-qxtab="${k}" aria-pressed="${t === k}">${n}</button>`).join('')}</div>
+        <div class="seg" role="group" aria-label="Region"><button data-qxall="0" aria-pressed="${!ui.qxAll}">Indonesia</button><button data-qxall="1" aria-pressed="${!!ui.qxAll}">All QueueX</button></div></div>
+      ${ui.win === '14d' ? '<div class="note">QueueX has no 14-day window. Showing 30 days.</div>' : ''}`;
+    if (t === 'combos') {
+      const list = V.combos.map(x => ({ x, c: qxCombo(x) }));
+      const lim = ui.comboLimit || 20;
+      return head + `<div class="list">${list.slice(0, lim).map(({ x, c }, i) => comboRow(c, i, { src: `${pct(x.pick)} picked · ${pct(x.win)} wins${x.lo != null ? ` (${x.lo}–${x.hi}%)` : ''} · ${Number(x.rounds || 0).toLocaleString()} rounds`, add: c.known })).join('')}</div>
+        ${list.length > lim ? `<button class="btn" data-more="combos" style="width:100%">Show more (${list.length - lim} left)</button>` : ''}`;
+    }
+    const rows = V[t].map(x => ({ x, p: part(qxResolve(x.slug, x.name)[0]) }));
+    return head + `<div class="list">${rows.slice(0, 40).map(({ x, p }, i) => `<div class="item ${p && qty(p.id) ? 'owned' : ''}"><span class="rank">${i + 1}</span>${p ? img(p.img) : ''}
+        <div class="main" ${p ? `data-open="${esc(p.id)}"` : ''}><div class="name">${esc(p ? label(p) : x.name)}</div><div class="sub">${p ? typeTag(partType(p)) : '<span class="tag">not in catalog</span>'}${p && qty(p.id) ? '<span class="tag tag-own">Own</span>' : ''}<span>${qxStatLine(x)}</span></div></div></div>`).join('')}</div>`;
+  }
+  function qxBlock(p) {
+    const V = QX && (QX.views['ID|90'] || QX.views['ID|30']); if (!V) return '';
+    const cat = catOf(p.kind), tabs = cat === 'ratchet' ? ['ratchet'] : cat === 'bit' ? ['bit'] : ['blade'];
+    const x = tabs.flatMap(t => V[t] || []).find(r => qxResolve(r.slug, r.name).includes(p.id)); if (!x) return '';
+    return `<h3>Indonesian events (QueueX, 90 days)</h3><div class="small muted">${qxStatLine(x)}</div>`;
+  }
   function renderMeta() {
     const M = metaFor();
-    const views = [['combos', 'Top combos'], ['matchup', 'Matchup helper'], ['parts', 'Best parts'], ['gems', 'Off-meta gems'], ['creators', 'Creator picks']];
+    const views = [['combos', 'Top combos'], ['local', '🇮🇩 Indonesia'], ['matchup', 'Matchup helper'], ['parts', 'Best parts'], ['gems', 'Off-meta gems'], ['creators', 'Creator picks']];
     let body = '';
-    if (!metaReady()) body = '<div class="card empty">Loading live meta…</div>';
+    if (ui.metaView === 'local') body = qxBody();
+    else if (!metaReady()) body = '<div class="card empty">Loading live meta…</div>';
     else if (ui.metaView === 'combos') {
       const pre = M.combos.filter(c => ui.comboFilter === 'all' || (ui.comboFilter === 'can' && c.known && !comboMissing(c).length) || (ui.comboFilter === 'near' && c.known && comboMissing(c).length === 1)).slice(0, 80);
       const list = sortCombos(byType(pre)), lim = ui.comboLimit || 20, ranked = (ui.cf.sort || 'rank') === 'rank';
@@ -1872,6 +1933,7 @@
       ${combos.length ? `<h3>Best combos</h3><div class="list">${combos.slice(0, 8).map(c => comboRow(c)).join('')}</div>` : ''}
       ${combos.length ? `<div class="grid grid-2">${pairCats.map(([ttl, cs]) => pairTable(ttl, pairStats(combos, cs, id))).join('')}</div>` : ''}
       ${isTop ? beycrateBlock(p) : ''}
+      ${qxBlock(p)}
       ${recentHtml(id)}
       <h3>Overview</h3>
       <div class="card stack" style="padding:14px"><p style="margin:0">${overviewText(p, st, combos, win, trend)}</p>
@@ -2459,7 +2521,9 @@
     else if (d.psort) { ui.partsSort = d.psort; renderParts(); }
     else if (d.sline) { ui.setsLine = d.sline; renderSets(); }
     else if (d.sshow) { ui.setsShow = d.sshow; renderSets(); }
-    else if (d.mview) { ui.metaView = d.mview; renderMeta(); }
+    else if (d.mview) { ui.metaView = d.mview; ui.comboLimit = 20; renderMeta(); }
+    else if (d.qxtab) { ui.qxTab = d.qxtab; renderMeta(); }
+    else if (d.qxall != null) { ui.qxAll = d.qxall === '1'; renderMeta(); }
     else if (d.mcat) { ui.metaCat = d.mcat; renderMeta(); }
     else if (d.cfilter) { ui.comboFilter = d.cfilter; ui.comboLimit = 0; renderMeta(); }
     else if (d.ctype) { ui.comboType = d.ctype; ui.comboLimit = 0; (tab === 'decks' ? renderDecks : renderMeta)(); }
@@ -2468,7 +2532,7 @@
     else if (d.confirmbuy) { const sel = $('buyBey'); addPurchase(d.confirmbuy, sel ? (sel.value === 'all' ? 'all' : +sel.value) : 'all', $('buyNote').value.trim(), { date: $('buyDate').value || today(), price: parsePrice($('buyPrice').value), details: readDetails('buy', {}) }); dlg.close(); }
     else if (d.unbuy) { if (dlg.open) dlg.close(); if (confirm('Remove this purchase and its parts from your collection?')) removePurchase(d.unbuy); }
     else if (d.usecombo) {
-      const c = metaFor().combos.find(x => x.slug === d.usecombo) || (C.creatorPicks || []).map(x => comboFromName(x.name)).find(x => x?.slug === d.usecombo);
+      const c = metaFor().combos.find(x => x.slug === d.usecombo) || (C.creatorPicks || []).map(x => comboFromName(x.name)).find(x => x?.slug === d.usecombo) || (qxView()?.combos || []).map(qxCombo).find(x => x.slug === d.usecombo);
       if (!c) return;
       if (!ui.deck || ui.deck.brand !== brand) ui.deck = newDeck();
       let i = ui.deck.slots.findIndex(s => !Object.keys(s.p).length); if (i < 0) i = 2;
@@ -2595,7 +2659,7 @@
     S = blank(); enterApp();
   }
   boot();
-  loadMeta(); loadBeyCrate(); loadPrices();
+  loadMeta(); loadBeyCrate(); loadQueueX(); loadPrices();
   // Offline mode: cache the app, data and photos; show when the phone is offline; offer "Install app"
   if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
   const netState = () => { const off = !navigator.onLine; document.documentElement.classList.toggle('offline', off); if (off) setSync('Offline. Changes are saved on this device'); else scheduleSync(); };
