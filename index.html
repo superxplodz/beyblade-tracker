@@ -226,6 +226,11 @@
     background: radial-gradient(circle at 50% 45%, #fff 0%, #eef1f7 70%, #dfe4ee 100%); box-shadow: inset 0 0 0 3px rgba(255,255,255,.25), 0 6px 18px rgba(0,0,0,.35); }
   .box-art img { position: absolute; inset: 6px; width: calc(100% - 12px); height: calc(100% - 12px); object-fit: contain; }
   .box-art img.noimg { background: none; }
+  .box-art::before { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.55) 50%, transparent 70%); background-size: 250% 100%; animation: bvshim 1.3s linear infinite; }
+  .box-art:has(img.ld)::before, .box-art:has(.noimg)::before { display: none; }
+  .box-art img { opacity: 0; transition: opacity .25s; } .box-art img.ld, .box-art img.noimg { opacity: 1; }
+  @keyframes bvshim { from { background-position: 150% 0; } to { background-position: -100% 0; } }
+  @media (prefers-reduced-motion: reduce) { .box-art::before { animation: none; } }
   .box-title { position: relative; z-index: 2; padding: 8px 10px 10px; font-size: 13px; font-weight: 800; line-height: 1.25;
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: calc(2 * 1.25em + 18px); }
   .box-x { position: absolute; right: 8px; bottom: 4px; z-index: 1; font-weight: 900; font-size: 40px; font-style: italic; line-height: 1; color: rgba(255,255,255,.1); }
@@ -274,6 +279,8 @@
 
   /* Deck builder */
   .slot { display: flex; flex-direction: column; gap: var(--s-2); position: relative; overflow: hidden; }
+  .slot-add { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; cursor: pointer; border: 1px dashed var(--border); background: transparent; color: var(--text); font: inherit; min-height: 64px; justify-content: center; }
+  .slot-add b { color: var(--accent); }
   .slot::after { content: attr(data-n); position: absolute; right: 10px; top: -6px; font-size: 64px; font-weight: 900; font-style: italic; color: var(--ring); pointer-events: none; }
   .slot label { font-size: var(--fs-xs); color: var(--muted); display: grid; grid-template-columns: 62px 1fr; align-items: center; gap: 8px; font-weight: 600; }
   .slot select { min-height: 40px; padding-top: 6px; padding-bottom: 6px; }
@@ -364,6 +371,12 @@
   details.fold > summary.section-head { border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 8px; }
   details.fold > summary h2 { flex: 1; }
   .foldchev { color: var(--muted); display: inline-flex; }
+  details.fold > summary.section-head { flex-wrap: wrap; }
+  .listhead.mhead { flex-wrap: wrap; justify-content: flex-start; gap: 8px; }
+  .listhead.mhead > .muted { flex: 1 0 100% !important; order: 3; }
+  .listhead.mhead .sortpick { margin-left: auto; }
+  .foldprev { flex-basis: 100%; order: 9; color: var(--muted); font-size: .82rem; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+  details.fold[open] .foldprev { display: none; }
   .fab { position: fixed; right: 16px; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 40; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
   .fab-btn { width: 56px; height: 56px; border-radius: 50%; border: 0; background: var(--accent); color: #fff; font-size: 30px; line-height: 1; box-shadow: 0 6px 18px rgba(0,0,0,.3); cursor: pointer; }
   .fab-item { display: flex; flex-direction: column; align-items: flex-end; padding: 10px 14px; border-radius: var(--r-md); border: 1px solid var(--border); background: var(--surface); color: var(--text); box-shadow: 0 6px 18px rgba(0,0,0,.25); cursor: pointer; font: inherit; }
@@ -976,7 +989,7 @@
   const partType = p => p.type || pStat(p)?.type || '';
   const TYPE_ICON = { Attack: '⚔', Defense: '🛡', Stamina: '∞', Balance: '◎' };
   const typeTag = t => t ? `<span class="tag t-${esc(t)}"><span class="tdot"></span>${esc(t)}</span>` : '';
-  const img = (src, fb, cls = 'thumb', alt = '') => src ? `<img class="${cls}" src="${esc(src)}" data-fb="${esc(fb || '')}" loading="lazy" referrerpolicy="no-referrer" alt="${esc(alt)}" onerror="imgFail(this)">` : `<span class="${cls} noimg"></span>`;
+  const img = (src, fb, cls = 'thumb', alt = '') => src ? `<img class="${cls}" src="${esc(src)}" data-fb="${esc(fb || '')}" loading="lazy" referrerpolicy="no-referrer" alt="${esc(alt)}" onload="this.classList.add('ld')" onerror="imgFail(this)">` : `<span class="${cls} noimg"></span>`;
   const tierBadge = (t, title = '') => t ? `<span class="tier tier-${t === '?' ? 'q' : esc(t.replace('+', 'p'))}" title="${esc(title)}">${esc(t)}</span>` : '';
   function tierTag(p) {
     const st = pStat(p);
@@ -1229,7 +1242,13 @@
       if (!n) return chunk;
       const m = chunk.match(/^<div class="section-head"([^>]*)>([\s\S]*?)<\/div>/); if (!m) return chunk;
       const key = (m[2].match(/<h2>([^<]+)<\/h2>/) || [])[1] || 'section' + n;
-      return `<details class="fold" data-fold="${esc(key)}"${ui.fold[key] ? ' open' : ''}><summary class="section-head"${m[1]}>${m[2]}<span class="foldchev">${chev}</span></summary>${chunk.slice(m[0].length)}</details>`;
+      const body = chunk.slice(m[0].length);
+      const strip = t => t.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim();
+      const names = [...body.matchAll(/class="name">([\s\S]*?)<\/div>|<b>([^<]{3,60})<\/b>/g)].map(x => strip(x[1] || x[2] || '')).filter(x => x && x !== '—' && !/^Rp/.test(x));
+      const cnt = (body.match(/class="item\b/g) || []).length;
+      const uniqN = [...new Set(names)];
+      const prev = uniqN.length ? (cnt > 2 ? `${cnt} items · ` : '') + uniqN.slice(0, 2).join(', ') + (uniqN.length > 2 ? '…' : '') : strip(body).slice(0, 70);
+      return `<details class="fold" data-fold="${esc(key)}"${ui.fold[key] ? ' open' : ''}><summary class="section-head"${m[1]}>${m[2]}<span class="foldchev">${chev}</span>${prev ? `<span class="foldprev">${esc(prev)}</span>` : ''}</summary>${body}</details>`;
     }).join('');
   }
   const fabHtml = () => `<div class="fab ${ui.fabOpen ? 'open' : ''}">
@@ -1524,9 +1543,13 @@
     else if (ui.metaView === 'combos') {
       const pre = M.combos.filter(c => ui.comboFilter === 'all' || (ui.comboFilter === 'can' && c.known && !comboMissing(c).length) || (ui.comboFilter === 'near' && c.known && comboMissing(c).length === 1)).slice(0, 80);
       const list = sortCombos(byType(pre)), lim = ui.comboLimit || 20, ranked = (ui.cf.sort || 'rank') === 'rank';
-      body = `<div class="chips">${[['all', 'All'], ['can', 'I can build'], ['near', '1 part away']].map(([k, n]) => `<button class="chip" data-cfilter="${k}" aria-pressed="${ui.comboFilter === k}">${n}</button>`).join('')}</div>
-        ${typeChips(pre)}
-        <div class="listhead"><span class="muted small">${list.length} combo${list.length === 1 ? '' : 's'}</span>${sortPick('cf', comboSorts(), ui.cf.sort || 'rank')}</div>
+      const nf = (ui.comboFilter !== 'all') + (ui.comboType !== 'all');
+      const fdesc = [ui.comboFilter === 'can' ? 'I can build' : ui.comboFilter === 'near' ? '1 part away' : '', ui.comboType !== 'all' ? ui.comboType : ''].filter(Boolean).join(' · ');
+      body = `<div class="listhead mhead"><span class="muted small">${list.length} combo${list.length === 1 ? '' : 's'}${fdesc ? ` · ${esc(fdesc)} <button class="linkbtn" data-mfclear="1">clear</button>` : ''}</span>
+          <button class="btn btn-sm fbtn" data-ftoggle="mf" aria-expanded="${!!ui.mfOpen}">${FICON}<span>Filters</span>${nf ? `<span class="count">${nf}</span>` : ''}</button>${sortPick('cf', comboSorts(), ui.cf.sort || 'rank')}</div>
+        ${ui.mfOpen ? `<div class="card fsheet"><div class="muted small">Show</div><div class="chips">${[['all', 'All'], ['can', 'I can build'], ['near', '1 part away']].map(([k, n]) => `<button class="chip" data-cfilter="${k}" aria-pressed="${ui.comboFilter === k}">${n}</button>`).join('')}</div>
+          <div class="muted small">Battle type</div>${typeChips(pre)}
+          <div class="fsheet-foot">${nf ? '<button class="btn btn-sm btn-ghost" data-mfclear="1">Clear all</button>' : ''}<button class="btn btn-sm btn-primary" data-ftoggle="mf">Done</button></div></div>` : ''}
         ${list.length ? `<div class="list">${list.slice(0, lim).map((c, i) => comboRow(c, ranked ? i : null)).join('')}</div>
           ${list.length > lim ? `<button class="btn" data-more="combos" style="width:100%">Show more (${list.length - lim} left)</button>` : ''}` : '<div class="card empty">No combos match.</div>'}`;
     } else if (ui.metaView === 'matchup') {
@@ -1743,14 +1766,22 @@
       </div>
       ${dupes.length ? `<div class="warnbox">Repeated part: ${esc([...new Set(dupes)].join(', '))}. 3on3 rules allow each part once.</div>` : ''}
       ${!dupes.length && Object.keys(used).length ? `<div class="okbox">Legal 3on3 deck.${notOwned.length ? ' Still need: ' + esc(notOwned.join(', ')) : ' You own every part.'}</div>` : ''}
-      <div class="grid grid-3">${d.slots.map((s, i) => `<div class="card slot" data-n="${i + 1}">
+      <div class="grid grid-3">${d.slots.map((s, i) => {
+        const empty = !slotIds(s).length && !(ui.slotOpen || {})[i];
+        if (empty) {
+          const emptyIdx = d.slots.map((x, j) => !slotIds(x).length && !(ui.slotOpen || {})[j] ? j : -1).filter(j => j >= 0);
+          if (emptyIdx[0] !== i) return '';
+          const left = emptyIdx.length;
+          return `<button class="card slot-add" data-slotopen="${i}"><b>+ Add a bey</b><span class="muted small">${left === 3 ? 'All 3 slots empty' : left === 1 ? 'Last slot' : left + ' slots left'} · or use ⚡ above</span></button>`;
+        }
+        return `<div class="card slot" data-n="${i + 1}">
         <div class="row between"><div class="seg"><button data-mode="${i}:bx" aria-pressed="${s.mode === 'bx'}">BX / UX</button><button data-mode="${i}:cx" aria-pressed="${s.mode === 'cx'}">CX</button></div></div>
         ${slotIds(s).length ? `<div class="row" style="gap:0;min-height:30px">${slotIds(s).map(id => img(part(id).img, '', 'thumb-sm')).join('')}</div>` : ''}
         <div class="bey">${esc(slotName(s)) || '<span class="muted">Empty slot</span>'}</div>
         <div class="muted small">${esc(weight(s))}${s.src ? ' · ' + esc(s.src) : ''}</div>
         ${SLOT_FIELDS[s.mode].filter(([f]) => !slotHidden(s, f)).map(([f, kinds]) =>
           `<label>${FIELD_NAME[f]}<select class="input" data-slot="${i}:${f}">${options(kinds, s.p[f], i)}</select></label>`).join('')}
-      </div>`).join('')}</div>
+      </div>`; }).join('')}</div>
       <div class="section-head"><h2>Combos you can build</h2><button class="btn btn-sm" data-tab="meta">All</button></div>
       ${typeChips([...buildable, ...near])}
       <div class="listhead"><span class="muted small">${byType(buildable).length} you can build</span>${sortPick('cf', comboSorts(), ui.cf.sort || 'rank')}</div>
@@ -2522,6 +2553,7 @@
     else if (d.psort) { ui.partsSort = d.psort; renderParts(); }
     else if (d.sline) { ui.setsLine = d.sline; renderSets(); }
     else if (d.sshow) { ui.setsShow = d.sshow; renderSets(); }
+    else if (d.slotopen != null) { ui.slotOpen = { ...(ui.slotOpen || {}), [d.slotopen]: true }; renderDecks(); }
     else if (d.mview) { ui.metaView = d.mview; ui.comboLimit = 20; renderMeta(); }
     else if (d.qxtab) { ui.qxTab = d.qxtab; renderMeta(); }
     else if (d.qxall != null) { ui.qxAll = d.qxall === '1'; renderMeta(); }
@@ -2552,7 +2584,8 @@
     else if (d.fab) { ui.fabOpen = !ui.fabOpen; renderHome(); }
     else if (t.id === 'logSet' || d.logset) { ui.fabOpen = false; renderHome(); logSetDialog(); }
     else if (t.id === 'logLot' || d.loglot) { ui.fabOpen = false; renderHome(); if (!ui.lot || ui.lot.brand !== brand) ui.lot = { brand, name: '', date: today(), price: '', note: '', q: '', cat: 'all', items: {} }; lotDialog(); }
-    else if (d.ftoggle) { const g = d.ftoggle; ui[g + 'Open'] = !ui[g + 'Open']; (g === 'pf' ? renderParts : renderSets)(); }
+    else if (d.ftoggle) { const g = d.ftoggle; ui[g + 'Open'] = !ui[g + 'Open']; (g === 'pf' ? renderParts : g === 'mf' ? renderMeta : renderSets)(); }
+    else if (d.mfclear) { ui.comboFilter = 'all'; ui.comboType = 'all'; ui.comboLimit = 0; renderMeta(); }
     else if (d.fclear) { const g = d.fclear; ui[g] = ui[g].sort ? { sort: ui[g].sort } : {}; try { localStorage.setItem('beyvault-' + g, JSON.stringify(ui[g])); } catch (x) {} (g === 'pf' ? renderParts : renderSets)(); }
     else if (d.fillprices) fillPricesDialog();
     else if (d.more) { const y = scrollY; if (d.more === 'parts') { ui.partsLimit = (ui.partsLimit || 40) + 60; renderParts(); } else if (d.more === 'combos') { ui.comboLimit = (ui.comboLimit || 20) + 40; renderMeta(); } else { ui.setsLimit = (ui.setsLimit || 24) + 36; renderSets(); } scrollTo(0, y); }
@@ -2593,7 +2626,7 @@
     }
     else if (t.id === 'deckMeta') { ui.deck = bestMetaDeck(true); renderDecks(); toast(ui.deck.note.replace(/<[^>]+>/g, '')); }
     else if (t.id === 'deckShop') { const dd = bestMetaDeck(false); dd.onlyOwned = false; ui.deck = dd; renderDecks(); shopDialog(dd); }
-    else if (t.id === 'deckNew') { ui.deck = newDeck(); renderDecks(); }
+    else if (t.id === 'deckNew') { ui.deck = newDeck(); ui.slotOpen = {}; renderDecks(); }
     else if (t.id === 'deckSave') {
       const dd = ui.deck; const i = S.decks.findIndex(y => y.id === dd.id);
       const copy = JSON.parse(JSON.stringify(dd)); if (i >= 0) S.decks[i] = copy; else S.decks.push(copy);
