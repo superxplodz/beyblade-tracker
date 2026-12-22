@@ -73,7 +73,7 @@ window.CATALOG = (() => {
     'Bear Scratch': ['BX', 'Attack', 30.3, 'R', 'Savage Bear'], 'Crimson Garuda': ['BX', 'Balance', 35.2, 'R', 'Scarlet Garuda'],
     'Shelter Drake': ['BX', 'Balance', 32.5, 'R', 'Shelter Drake'], 'Tricera Press': ['BX', 'Defense', 36.5, 'R', 'Ridge Triceratops'],
     'Samurai Calibur': ['BX', 'Balance', 36.0, 'R', 'Calibur Samurai'], 'Goat Tackle': ['BX', 'Balance', 31.8, 'R', 'Tackle Goat'],
-    'Mammoth Tusk': ['BX', 'Balance', 32.5, 'R', 'Tusk Mammoth'], 'Croc Crunch': ['BX', 'Attack', 33.8, 'R', 'Bite Croc'],
+    'Cyclops Eye': ['BX', 'Stamina', null, 'R', 'Glare Cyclops'], 'Mammoth Tusk': ['BX', 'Balance', 32.5, 'R', 'Tusk Mammoth'], 'Croc Crunch': ['BX', 'Attack', 33.8, 'R', 'Bite Croc'],
     'Shinobi Knife': ['BX', 'Attack', 31.0, 'R', 'Knife Shinobi'], 'Dran Strike': ['BX', 'Attack', 41.2, 'R', 'Strike Dran'],
     'Heavens Ring': ['BX', 'Defense', 37.4, 'R', 'Ring Aether'], 'Luster Dragoon': ['BX', 'Attack', null, 'L', ''],
     'Sieg Superion': ['BX', 'Balance', null, 'R', 'Suppress Superion'], 'Horus Shatter': ['BX', '', null, 'R', 'Shatter Horus'],
@@ -316,6 +316,10 @@ window.CATALOG = (() => {
     ['CX-00', 'Booster Kraken Wriggle S3-70O Metal Coat: Blue', ['@Kraken/Wriggle/S|3-70|O']],
     ['CX-00', 'Booster Drake Brave G4-70I Metal Coat: Blue', ['@Drake/Brave/G|4-70|I']],
     ['CX-00', 'Starter Bahamut Blitz BK1-50I Metal Coat: Black', ['@Bahamut/Blitz/B+K|1-50|I']],
+    // App and event limiteds released 23 Dec 2026 (Takara Tomy lineup, BeybladeHub BXG-72 / BXG-76 / BXG-84)
+    ['BX-00', 'Booster Cyclops Eye 7-55FB Metal Coat: Green', ['Cyclops Eye|7-55|FB']],
+    ['UX-00', 'Booster Meteor Dragoon 3-70J Metal Coat: Orange', ['Meteor Dragoon|3-70|J']],
+    ['BX-00', 'String Launcher (White×Gold)', [], ['acc:String Launcher']],
   ];
 
   // ---------- Hasbro ----------

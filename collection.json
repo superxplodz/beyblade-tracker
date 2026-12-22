@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updatedAt": 1797837776028,
+ "updatedAt": 1797912116979,
  "owned": {
   "tt:lock:emperor@tt:p:cx-11-emperor-might-deck-set#0": 1,
   "tt:main:might@tt:p:cx-11-emperor-might-deck-set#0": 1,
@@ -75,14 +75,11 @@
   "tt:blade:phoenix-wing@tt:p:bx-23-starter-phoenix-wing-9-60gf#0": 1,
   "tt:ratchet:9-60@tt:p:bx-23-starter-phoenix-wing-9-60gf#0": 1,
   "tt:bit:gf@tt:p:bx-23-starter-phoenix-wing-9-60gf#0": 1,
-  "tt:launcher:winder-launcher@tt:p:bx-23-starter-phoenix-wing-9-60gf#x": 1,
   "tt:blade:meteor-dragoon@tt:p:ux-17-starter-meteor-dragoon-3-70j#0": 1,
   "tt:ratchet:3-70@tt:p:ux-17-starter-meteor-dragoon-3-70j#0": 1,
-  "tt:launcher:winder-launcher@tt:p:ux-17-starter-meteor-dragoon-3-70j#x": 1,
   "tt:blade:luster-dragoon@tt:p:bx-52-starter-luster-dragoon-6-60lc#0": 1,
   "tt:ratchet:6-60@tt:p:bx-52-starter-luster-dragoon-6-60lc#0": 1,
   "tt:bit:lc@tt:p:bx-52-starter-luster-dragoon-6-60lc#0": 1,
-  "tt:launcher:winder-launcher@tt:p:bx-52-starter-luster-dragoon-6-60lc#x": 1,
   "tt:blade:cobalt-dragoon@tt:p:bx-48-random-booster-vol-9#0": 1,
   "tt:blade:wyvern-hover@tt:p:ux-00-wyvern-hover-2-80gn#0": 1,
   "tt:ratchet:5-60@tt:p:bx-27-random-booster-sphinx-cowl-select#2": 1,
@@ -137,7 +134,10 @@
   "tt:rblade:bullet-griffon@tt:p:ux-19-starter-bullet-griffon-h#0": 1,
   "tt:ratchet:5-70@tt:p:cx-18-random-booster-brachio-whip-select#2": 1,
   "tt:ratchet:1-60@tt:p:ux-01-starter-dran-buster-1-60a#0": 1,
-  "tt:blade:impact-drake@tt:p:ux-11-starter-impact-drake-9-60lr#0": 1
+  "tt:blade:impact-drake@tt:p:ux-11-starter-impact-drake-9-60lr#0": 1,
+  "tt:launcher:string-launcher@tt:p:bx-23-starter-phoenix-wing-9-60gf#x": 1,
+  "tt:launcher:winder-launcher-l@tt:p:ux-17-starter-meteor-dragoon-3-70j#x": 1,
+  "tt:launcher:winder-launcher-l@tt:p:bx-52-starter-luster-dragoon-6-60lc#x": 1
  },
  "wish": {},
  "want": {},
@@ -265,7 +265,7 @@
     "tt:blade:luster-dragoon@tt:p:bx-52-starter-luster-dragoon-6-60lc#0",
     "tt:ratchet:6-60@tt:p:bx-52-starter-luster-dragoon-6-60lc#0",
     "tt:bit:lc@tt:p:bx-52-starter-luster-dragoon-6-60lc#0",
-    "tt:launcher:winder-launcher@tt:p:bx-52-starter-luster-dragoon-6-60lc#x"
+    "tt:launcher:winder-launcher-l@tt:p:bx-52-starter-luster-dragoon-6-60lc#x"
    ],
    "date": "2026-12-07",
    "price": 395000,
@@ -279,7 +279,7 @@
     "tt:blade:meteor-dragoon@tt:p:ux-17-starter-meteor-dragoon-3-70j#0",
     "tt:ratchet:3-70@tt:p:ux-17-starter-meteor-dragoon-3-70j#0",
     "tt:bit:j@tt:p:ux-17-starter-meteor-dragoon-3-70j#0",
-    "tt:launcher:winder-launcher@tt:p:ux-17-starter-meteor-dragoon-3-70j#x"
+    "tt:launcher:winder-launcher-l@tt:p:ux-17-starter-meteor-dragoon-3-70j#x"
    ],
    "date": "2026-12-06",
    "price": 312000,
@@ -293,7 +293,7 @@
     "tt:blade:phoenix-wing@tt:p:bx-23-starter-phoenix-wing-9-60gf#0",
     "tt:ratchet:9-60@tt:p:bx-23-starter-phoenix-wing-9-60gf#0",
     "tt:bit:gf@tt:p:bx-23-starter-phoenix-wing-9-60gf#0",
-    "tt:launcher:winder-launcher@tt:p:bx-23-starter-phoenix-wing-9-60gf#x"
+    "tt:launcher:string-launcher@tt:p:bx-23-starter-phoenix-wing-9-60gf#x"
    ],
    "date": "2026-12-02",
    "price": 283000,

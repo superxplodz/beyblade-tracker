@@ -226,6 +226,11 @@
     background: radial-gradient(circle at 50% 45%, #fff 0%, #eef1f7 70%, #dfe4ee 100%); box-shadow: inset 0 0 0 3px rgba(255,255,255,.25), 0 6px 18px rgba(0,0,0,.35); }
   .box-art img { position: absolute; inset: 6px; width: calc(100% - 12px); height: calc(100% - 12px); object-fit: contain; }
   .box-art img.noimg { background: none; }
+  .box-art::before { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.55) 50%, transparent 70%); background-size: 250% 100%; animation: bvshim 1.3s linear infinite; }
+  .box-art:has(img.ld)::before, .box-art:has(.noimg)::before { display: none; }
+  .box-art img { opacity: 0; transition: opacity .25s; } .box-art img.ld, .box-art img.noimg { opacity: 1; }
+  @keyframes bvshim { from { background-position: 150% 0; } to { background-position: -100% 0; } }
+  @media (prefers-reduced-motion: reduce) { .box-art::before { animation: none; } }
   .box-title { position: relative; z-index: 2; padding: 8px 10px 10px; font-size: 13px; font-weight: 800; line-height: 1.25;
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: calc(2 * 1.25em + 18px); }
   .box-x { position: absolute; right: 8px; bottom: 4px; z-index: 1; font-weight: 900; font-size: 40px; font-style: italic; line-height: 1; color: rgba(255,255,255,.1); }
@@ -274,6 +279,8 @@
 
   /* Deck builder */
   .slot { display: flex; flex-direction: column; gap: var(--s-2); position: relative; overflow: hidden; }
+  .slot-add { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; cursor: pointer; border: 1px dashed var(--border); background: transparent; color: var(--text); font: inherit; min-height: 64px; justify-content: center; }
+  .slot-add b { color: var(--accent); }
   .slot::after { content: attr(data-n); position: absolute; right: 10px; top: -6px; font-size: 64px; font-weight: 900; font-style: italic; color: var(--ring); pointer-events: none; }
   .slot label { font-size: var(--fs-xs); color: var(--muted); display: grid; grid-template-columns: 62px 1fr; align-items: center; gap: 8px; font-weight: 600; }
   .slot select { min-height: 40px; padding-top: 6px; padding-bottom: 6px; }
@@ -311,6 +318,7 @@
   details.contents summary::-webkit-details-marker { display: none; } details.contents[open] summary svg { transform: rotate(90deg); }
   details.contents .beys { margin-top: 4px; }
   /* Phones: bigger tap targets for chips, sort and view buttons */
+  @media (max-width: 560px) { .listhead > .muted { flex: 1; min-width: 0; line-height: 1.3; } .splbl { display: none; } .sortpick select { max-width: 150px; } .vtoggle button { min-width: 34px; padding: 0 8px; } }
   @media (max-width: 560px) { .chip { min-height: 42px; padding: 8px 14px; } .sortpick select { min-height: 42px; } .vtoggle button, .seg button { min-height: 40px; } .fbtn { min-height: 46px; } }
   .chip-own[aria-pressed="true"] { background: var(--pos-soft); border-color: var(--pos); color: var(--pos); }
   .chipsep { flex: none; width: 1px; background: var(--border); margin: 6px 2px; }
@@ -363,6 +371,12 @@
   details.fold > summary.section-head { border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 8px; }
   details.fold > summary h2 { flex: 1; }
   .foldchev { color: var(--muted); display: inline-flex; }
+  details.fold > summary.section-head { flex-wrap: wrap; }
+  .listhead.mhead { flex-wrap: wrap; justify-content: flex-start; gap: 8px; }
+  .listhead.mhead > .muted { flex: 1 0 100% !important; order: 3; }
+  .listhead.mhead .sortpick { margin-left: auto; }
+  .foldprev { flex-basis: 100%; order: 9; color: var(--muted); font-size: .82rem; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+  details.fold[open] .foldprev { display: none; }
   .fab { position: fixed; right: 16px; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 40; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
   .fab-btn { width: 56px; height: 56px; border-radius: 50%; border: 0; background: var(--accent); color: #fff; font-size: 30px; line-height: 1; box-shadow: 0 6px 18px rgba(0,0,0,.3); cursor: pointer; }
   .fab-item { display: flex; flex-direction: column; align-items: flex-end; padding: 10px 14px; border-radius: var(--r-md); border: 1px solid var(--border); background: var(--surface); color: var(--text); box-shadow: 0 6px 18px rgba(0,0,0,.25); cursor: pointer; font: inherit; }
@@ -482,9 +496,9 @@
 <script>
   function imgFail(el) { const fb = (el.dataset.fb || '').split('|').filter(Boolean); if (fb.length) { el.src = fb.shift(); el.dataset.fb = fb.join('|'); } else { el.removeAttribute('src'); el.classList.add('noimg'); } }
 </script>
-<script src="data.js?v=20261221b"></script>
-<script src="colors.js?v=20261221b"></script>
-<script src="extras.js?v=20261221b"></script>
+<script src="data.js?v=20261222b"></script>
+<script src="colors.js?v=20261222b"></script>
+<script src="extras.js?v=20261222b"></script>
 <script>
 (() => {
   const C = window.CATALOG;
@@ -632,7 +646,7 @@
   const WIN_NAME = Object.fromEntries(WINS);
   const TIERV = { X: 6, S: 5, A: 4, B: 3, C: 2, D: 1, '?': .5 };
   const CONS_TIER = { 'S+': 'X', S: 'S', A: 'A', B: 'B' };
-  let META = null, BC = null, metaCache = {};
+  let META = null, BC = null, QX = null, metaCache = {};
   // ---------- BeyCrate Meta (meta-beycrate.json, refreshed Saturdays by a GitHub Action) ----------
   const SRC_NAME = { bw: 'BEYWATCH', bc: 'BeyCrate', mix: 'BEYWATCH + BeyCrate' };
   const BC_REGIONS = [['wbo', 'WBO'], ['de', 'Germany'], ['uk', 'UK']];
@@ -825,6 +839,9 @@
   async function loadMeta() {
     try { const r = await fetch('meta.json?t=' + Math.floor(Date.now() / 36e5), { cache: 'no-cache' }); if (r.ok) { META = await r.json(); metaCache = {}; if (!$('app').hidden) render(); } } catch (e) {}
   }
+  async function loadQueueX() {
+    try { const r = await fetch('meta-queuex.json?t=' + Math.floor(Date.now() / 36e5), { cache: 'no-cache' }); if (r.ok) { QX = await r.json(); if (!$('app').hidden && tab === 'meta') render(); } } catch (e) {}
+  }
   async function loadBeyCrate() {
     try { const r = await fetch('meta-beycrate.json?t=' + Math.floor(Date.now() / 36e5), { cache: 'no-cache' }); if (r.ok) { BC = await r.json(); metaCache = {}; if (!$('app').hidden) render(); } } catch (e) {}
   }
@@ -972,7 +989,7 @@
   const partType = p => p.type || pStat(p)?.type || '';
   const TYPE_ICON = { Attack: '⚔', Defense: '🛡', Stamina: '∞', Balance: '◎' };
   const typeTag = t => t ? `<span class="tag t-${esc(t)}"><span class="tdot"></span>${esc(t)}</span>` : '';
-  const img = (src, fb, cls = 'thumb', alt = '') => src ? `<img class="${cls}" src="${esc(src)}" data-fb="${esc(fb || '')}" loading="lazy" referrerpolicy="no-referrer" alt="${esc(alt)}" onerror="imgFail(this)">` : `<span class="${cls} noimg"></span>`;
+  const img = (src, fb, cls = 'thumb', alt = '') => src ? `<img class="${cls}" src="${esc(src)}" data-fb="${esc(fb || '')}" loading="lazy" referrerpolicy="no-referrer" alt="${esc(alt)}" onload="this.classList.add('ld')" onerror="imgFail(this)">` : `<span class="${cls} noimg"></span>`;
   const tierBadge = (t, title = '') => t ? `<span class="tier tier-${t === '?' ? 'q' : esc(t.replace('+', 'p'))}" title="${esc(title)}">${esc(t)}</span>` : '';
   function tierTag(p) {
     const st = pStat(p);
@@ -1225,7 +1242,13 @@
       if (!n) return chunk;
       const m = chunk.match(/^<div class="section-head"([^>]*)>([\s\S]*?)<\/div>/); if (!m) return chunk;
       const key = (m[2].match(/<h2>([^<]+)<\/h2>/) || [])[1] || 'section' + n;
-      return `<details class="fold" data-fold="${esc(key)}"${ui.fold[key] ? ' open' : ''}><summary class="section-head"${m[1]}>${m[2]}<span class="foldchev">${chev}</span></summary>${chunk.slice(m[0].length)}</details>`;
+      const body = chunk.slice(m[0].length);
+      const strip = t => t.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim();
+      const names = [...body.matchAll(/class="name">([\s\S]*?)<\/div>|<b>([^<]{3,60})<\/b>/g)].map(x => strip(x[1] || x[2] || '')).filter(x => x && x !== '—' && !/^Rp/.test(x));
+      const cnt = (body.match(/class="item\b/g) || []).length;
+      const uniqN = [...new Set(names)];
+      const prev = uniqN.length ? (cnt > 2 ? `${cnt} items · ` : '') + uniqN.slice(0, 2).join(', ') + (uniqN.length > 2 ? '…' : '') : strip(body).slice(0, 70);
+      return `<details class="fold" data-fold="${esc(key)}"${ui.fold[key] ? ' open' : ''}><summary class="section-head"${m[1]}>${m[2]}<span class="foldchev">${chev}</span>${prev ? `<span class="foldprev">${esc(prev)}</span>` : ''}</summary>${body}</details>`;
     }).join('');
   }
   const fabHtml = () => `<div class="fab ${ui.fabOpen ? 'open' : ''}">
@@ -1296,7 +1319,7 @@
       <div class="fsheet-foot">${n ? `<button class="btn btn-sm btn-ghost" data-fclear="${group}">Clear all</button>` : ''}<button class="btn btn-sm btn-primary" data-ftoggle="${group}">Done</button></div></div>`;
   }
   const sortOpts = (opts, val) => { let h = '', open = false; for (const [v, l] of opts) { if (v === '#') { h += (open ? '</optgroup>' : '') + `<optgroup label="${esc(l)}">`; open = true; } else h += `<option value="${v}" ${val === v ? 'selected' : ''}>${esc(l)}</option>`; } return h + (open ? '</optgroup>' : ''); };
-  const sortPick = (group, opts, val, key = 'sort') => `<label class="sortpick">Sort<select class="input" data-fgroup="${group}" data-fkey="${key}" aria-label="Sort">${sortOpts(opts, val)}</select></label>`;
+  const sortPick = (group, opts, val, key = 'sort') => `<label class="sortpick"><span class="splbl">Sort</span><select class="input" data-fgroup="${group}" data-fkey="${key}" aria-label="Sort">${sortOpts(opts, val)}</select></label>`;
   function sortPartsBy(list, how) {
     const price = p => midPrice(p.id), st = p => pStat(p) || {}, cuts = p => st(p).cuts || st(p).comboCuts || 0;
     const nullLast = (f, dir = -1) => list.sort((a, b) => (f(a) == null) - (f(b) == null) || dir * ((f(a) ?? 0) - (f(b) ?? 0)) || byName(a, b));
@@ -1339,7 +1362,7 @@
       ${findBar('partsQ', 'Search parts: Wizard Rod, 1-60, Hexa…', ui.partsQ, 'pf', nOn)}
       <div class="chips"><button class="chip chip-own" data-ownonly="1" aria-pressed="${show === 'owned'}">✓ Owned</button><span class="chipsep"></span>${cats.map(([k, n]) => `<button class="chip" data-pcat="${k}" aria-pressed="${ui.partsCat === k}">${n}</button>`).join('')}</div>
       ${filterSheet('pf', [['show', 'Show', PART_SHOWS], ['type', 'Type', PART_TYPES], ...defs], nOn)}
-      <div class="listhead"><span class="muted small">${list.length} shown · ${inCat.filter(p => qty(p.id)).length} owned${nOn && !ui.pfOpen ? ` · <button class="linkbtn" data-fclear="pf">clear ${nOn} filter${nOn > 1 ? 's' : ''}</button>` : ''}</span><span class="row" style="gap:6px">${viewToggle()}${sortPick('pf', PART_SORTS, ui.pf.sort || ui.partsSort)}</span></div>
+      <div class="listhead"><span class="muted small">${list.length} parts · ${inCat.filter(p => qty(p.id)).length} owned${nOn && !ui.pfOpen ? ` · <button class="linkbtn" data-fclear="pf">clear ${nOn} filter${nOn > 1 ? 's' : ''}</button>` : ''}</span><span class="row" style="gap:6px">${viewToggle()}${sortPick('pf', PART_SORTS, ui.pf.sort || ui.partsSort)}</span></div>
       ${list.length ? `${ui.pview === 'grid' ? `<div class="pgrid">${list.slice(0, ui.partsLimit || 40).map(partCard).join('')}</div>` : `<div class="list">${list.slice(0, ui.partsLimit || 40).map(p => partRow(p)).join('')}</div>`}
         ${list.length > (ui.partsLimit || 40) ? `<button class="btn" data-more="parts" style="width:100%">Show more (${list.length - (ui.partsLimit || 40)} left)</button>` : ''}` : '<div class="card empty">No parts match.</div>'}
       <button class="btn btn-ghost addcustom" id="addCustom">Part not listed? Add a custom part</button>
@@ -1411,6 +1434,7 @@
           const list = `<ul class="beys">${p.beys.map(b => `<li>${esc(b.name)}</li>`).join('')}${nx ? `<li>+ ${[...new Set(p.extra)].map(id => { const n = p.extra.filter(x => x === id).length; return esc(part(id).name) + (n > 1 ? ' ×' + n : ''); }).join(', ')}</li>` : ''}</ul>`;
           return nb + (nx ? 1 : 0) > 1 ? `<details class="contents"><summary>${sum} ${chev}</summary>${list}</details>` : `<div class="small muted">${sum}</div>`; })()}
         ${p.partial ? '<div class="note">Some contents not confirmed yet.</div>' : ''}
+        ${C.msrp?.[p.id] ? `<div class="small muted" title="Takara Tomy price in Japan, tax included">Official price <b style="color:var(--text)">¥${C.msrp[p.id].toLocaleString('en-US')}</b> · about ${rp(Math.round(C.msrp[p.id] * (C.msrpRate || 110) / 1000) * 1000)}</div>` : ''}
         ${(() => { const m = marketOf(p.brand + '|' + p.code); return m ? `<div class="small muted" data-setprice="${esc(p.id)}" style="cursor:pointer">Market ≈ <b style="color:var(--text)">${rp(m.mid)}</b>${m.low < m.mid ? ` · from ${rp(m.low)}` : ''}</div>` : `<button class="btn btn-sm btn-ghost" data-setprice="${esc(p.id)}" style="align-self:flex-start;padding-left:0">Check price →</button>`; })()}
         <div style="margin-top:auto"><div class="row between small muted"><span>${have} of ${ids.length} parts owned</span></div><div class="bar"><i style="width:${ids.length ? Math.round(have / ids.length * 100) : 0}%"></i></div></div>
         <div class="row between">
@@ -1453,17 +1477,79 @@
       ${opts.add !== false && c.known ? `<button class="btn btn-sm" data-usecombo="${esc(c.slug)}" title="Put into your deck">Use</button>` : ''}
     </div>`;
   }
+  // ---- QueueX: pick and win rate from rounds scored at QueueX events (mostly Indonesia) ----
+  // Slugs look like blade/sharkscale, blade/main/blast, ratchet/1-60, bit/low-rush. Match on the name with spaces and hyphens removed,
+  // against the TT name, the Hasbro name and the bit code.
+  let qxIdx = null;
+  const QX_ALIAS = { diskball: 'discball', diskspike: 'diskspike' };
+  function qxResolve(slug, name) {
+    if (!qxIdx) { qxIdx = {}; const add = (k, id) => (qxIdx[k] = qxIdx[k] || []).includes(id) || qxIdx[k].push(id);
+      for (const p of Object.values(C.parts)) { const cat = catOf(p.kind);
+        for (const n of [p.name, (p.alt || '').replace(/^Hasbro:\s*/, ''), p.tt, p.code].filter(Boolean)) add(`${p.brand}|${cat}|${String(n).toLowerCase().replace(/\(metal\)/, '').replace(/[^a-z0-9]/g, '')}`, p.id); } }
+    const seg = slug.split('/'), raw = seg[seg.length - 1].replace(/[^a-z0-9]/g, ''), key = QX_ALIAS[raw] || raw;
+    const cats = seg[0] === 'ratchet' ? ['ratchet'] : seg[0] === 'bit' ? ['bit'] : seg[1] === 'main' ? ['main'] : seg[1] === 'metal' ? ['metal'] : ['blade', 'main', 'metal'];
+    const hit = cats.flatMap(c => qxIdx[`${brand}|${c}|${key}`] || []);
+    if (hit.length || !name) return hit;
+    // Some slugs use another word order (bisonvalor); the shown name is the Hasbro name, which we know too
+    const nk = name.toLowerCase().replace(/[^a-z0-9]/g, '');
+    return cats.flatMap(c => qxIdx[`${brand}|${c}|${QX_ALIAS[nk] || nk}`] || []);
+  }
+  const QX_DAYS = { '14d': 30, '30d': 30, '90d': 90, all: 'all' };
+  const qxView = () => { if (!QX) return null; const c = ui.qxAll ? 'all' : 'ID', d = QX_DAYS[ui.win] || 30; return QX.views[`${c}|${d}`] || QX.views[`${c}|90`] || QX.views[`${c}|30`]; };
+  // A QueueX combo as one of ours: blade from its icon, ratchet and bit from the code (or the last word for ratchet-integrated blades)
+  function qxCombo(x) {
+    const blade = qxResolve(x.icons[0] || '', x.name.replace(/\s+\S+$/, ''));
+    const code = x.code || x.name.split(' ').pop();
+    const m = code.match(/^((?:[A-Z]{0,2})?\d+-\d+|M-\d+)?(.+)$/i) || [];
+    const bits = Object.values(C.parts).filter(p => p.brand === brand && (p.kind === 'bit' || p.kind === 'rbit') && String(p.code || '').toLowerCase() === String(m[2] || '').toLowerCase()).map(p => p.id);
+    const rat = m[1] ? qxResolve('ratchet/' + m[1].replace(/^[A-Z]+/i, '')) : [];
+    const bp = part(blade[0]);
+    const slots = [{ slug: 'qx-' + x.icons[0], ids: blade }, ...(m[1] ? [{ slug: 'ratchet-' + m[1], ids: rat }] : []), { slug: 'bit-' + m[2], ids: bits }];
+    const name = bp ? `${bp.name} ${code}` : x.name;
+    return { slug: 'qx-' + x.id, name, cuts: 0, first: null, slots, type: bp?.type || '', known: slots.every(s => s.ids.length) && !!bp };
+  }
+  const pct = n => n == null ? '—' : (Math.round(n * 10) / 10) + '%';
+  function qxStatLine(x) { return `<b class="num" style="color:var(--text)">${pct(x.pick)}</b> picked · <b class="num" style="color:var(--text)">${pct(x.win)}</b> wins${x.lo != null ? ` (${x.lo}–${x.hi}%)` : ''} · ${Number(x.rounds || 0).toLocaleString()} rounds`; }
+  function qxBody() {
+    const V = qxView();
+    if (!V) return '<div class="card empty">Loading QueueX data…</div>';
+    const t = ui.qxTab || 'combos';
+    const head = `<div class="infobox">Pick rate and win rate from rounds scored live at QueueX events. Most QueueX events are in Indonesia, so this is the closest thing to local meta. Win rate counts every round, not just top cuts.</div>
+      <div class="row between wrap" style="gap:8px"><div class="chips" style="margin:0">${[['combos', 'Combos'], ['blade', 'Blades'], ['ratchet', 'Ratchets'], ['bit', 'Bits']].map(([k, n]) => `<button class="chip" data-qxtab="${k}" aria-pressed="${t === k}">${n}</button>`).join('')}</div>
+        <div class="seg" role="group" aria-label="Region"><button data-qxall="0" aria-pressed="${!ui.qxAll}">Indonesia</button><button data-qxall="1" aria-pressed="${!!ui.qxAll}">All QueueX</button></div></div>
+      ${ui.win === '14d' ? '<div class="note">QueueX has no 14-day window. Showing 30 days.</div>' : ''}`;
+    if (t === 'combos') {
+      const list = V.combos.map(x => ({ x, c: qxCombo(x) }));
+      const lim = ui.comboLimit || 20;
+      return head + `<div class="list">${list.slice(0, lim).map(({ x, c }, i) => comboRow(c, i, { src: `${pct(x.pick)} picked · ${pct(x.win)} wins${x.lo != null ? ` (${x.lo}–${x.hi}%)` : ''} · ${Number(x.rounds || 0).toLocaleString()} rounds`, add: c.known })).join('')}</div>
+        ${list.length > lim ? `<button class="btn" data-more="combos" style="width:100%">Show more (${list.length - lim} left)</button>` : ''}`;
+    }
+    const rows = V[t].map(x => ({ x, p: part(qxResolve(x.slug, x.name)[0]) }));
+    return head + `<div class="list">${rows.slice(0, 40).map(({ x, p }, i) => `<div class="item ${p && qty(p.id) ? 'owned' : ''}"><span class="rank">${i + 1}</span>${p ? img(p.img) : ''}
+        <div class="main" ${p ? `data-open="${esc(p.id)}"` : ''}><div class="name">${esc(p ? label(p) : x.name)}</div><div class="sub">${p ? typeTag(partType(p)) : '<span class="tag">not in catalog</span>'}${p && qty(p.id) ? '<span class="tag tag-own">Own</span>' : ''}<span>${qxStatLine(x)}</span></div></div></div>`).join('')}</div>`;
+  }
+  function qxBlock(p) {
+    const V = QX && (QX.views['ID|90'] || QX.views['ID|30']); if (!V) return '';
+    const cat = catOf(p.kind), tabs = cat === 'ratchet' ? ['ratchet'] : cat === 'bit' ? ['bit'] : ['blade'];
+    const x = tabs.flatMap(t => V[t] || []).find(r => qxResolve(r.slug, r.name).includes(p.id)); if (!x) return '';
+    return `<h3>Indonesian events (QueueX, 90 days)</h3><div class="small muted">${qxStatLine(x)}</div>`;
+  }
   function renderMeta() {
     const M = metaFor();
-    const views = [['combos', 'Top combos'], ['matchup', 'Matchup helper'], ['parts', 'Best parts'], ['gems', 'Off-meta gems'], ['creators', 'Creator picks']];
+    const views = [['combos', 'Top combos'], ['local', 'Indonesia'], ['matchup', 'Matchup helper'], ['parts', 'Best parts'], ['gems', 'Off-meta gems'], ['creators', 'Creator picks']];
     let body = '';
-    if (!metaReady()) body = '<div class="card empty">Loading live meta…</div>';
+    if (ui.metaView === 'local') body = qxBody();
+    else if (!metaReady()) body = '<div class="card empty">Loading live meta…</div>';
     else if (ui.metaView === 'combos') {
       const pre = M.combos.filter(c => ui.comboFilter === 'all' || (ui.comboFilter === 'can' && c.known && !comboMissing(c).length) || (ui.comboFilter === 'near' && c.known && comboMissing(c).length === 1)).slice(0, 80);
       const list = sortCombos(byType(pre)), lim = ui.comboLimit || 20, ranked = (ui.cf.sort || 'rank') === 'rank';
-      body = `<div class="chips">${[['all', 'All'], ['can', 'I can build'], ['near', '1 part away']].map(([k, n]) => `<button class="chip" data-cfilter="${k}" aria-pressed="${ui.comboFilter === k}">${n}</button>`).join('')}</div>
-        ${typeChips(pre)}
-        <div class="listhead"><span class="muted small">${list.length} combo${list.length === 1 ? '' : 's'}</span>${sortPick('cf', comboSorts(), ui.cf.sort || 'rank')}</div>
+      const nf = (ui.comboFilter !== 'all') + (ui.comboType !== 'all');
+      const fdesc = [ui.comboFilter === 'can' ? 'I can build' : ui.comboFilter === 'near' ? '1 part away' : '', ui.comboType !== 'all' ? ui.comboType : ''].filter(Boolean).join(' · ');
+      body = `<div class="listhead mhead"><span class="muted small">${list.length} combo${list.length === 1 ? '' : 's'}${fdesc ? ` · ${esc(fdesc)} <button class="linkbtn" data-mfclear="1">clear</button>` : ''}</span>
+          <button class="btn btn-sm fbtn" data-ftoggle="mf" aria-expanded="${!!ui.mfOpen}">${FICON}<span>Filters</span>${nf ? `<span class="count">${nf}</span>` : ''}</button>${sortPick('cf', comboSorts(), ui.cf.sort || 'rank')}</div>
+        ${ui.mfOpen ? `<div class="card fsheet"><div class="muted small">Show</div><div class="chips">${[['all', 'All'], ['can', 'I can build'], ['near', '1 part away']].map(([k, n]) => `<button class="chip" data-cfilter="${k}" aria-pressed="${ui.comboFilter === k}">${n}</button>`).join('')}</div>
+          <div class="muted small">Battle type</div>${typeChips(pre)}
+          <div class="fsheet-foot">${nf ? '<button class="btn btn-sm btn-ghost" data-mfclear="1">Clear all</button>' : ''}<button class="btn btn-sm btn-primary" data-ftoggle="mf">Done</button></div></div>` : ''}
         ${list.length ? `<div class="list">${list.slice(0, lim).map((c, i) => comboRow(c, ranked ? i : null)).join('')}</div>
           ${list.length > lim ? `<button class="btn" data-more="combos" style="width:100%">Show more (${list.length - lim} left)</button>` : ''}` : '<div class="card empty">No combos match.</div>'}`;
     } else if (ui.metaView === 'matchup') {
@@ -1680,14 +1766,22 @@
       </div>
       ${dupes.length ? `<div class="warnbox">Repeated part: ${esc([...new Set(dupes)].join(', '))}. 3on3 rules allow each part once.</div>` : ''}
       ${!dupes.length && Object.keys(used).length ? `<div class="okbox">Legal 3on3 deck.${notOwned.length ? ' Still need: ' + esc(notOwned.join(', ')) : ' You own every part.'}</div>` : ''}
-      <div class="grid grid-3">${d.slots.map((s, i) => `<div class="card slot" data-n="${i + 1}">
+      <div class="grid grid-3">${d.slots.map((s, i) => {
+        const empty = !slotIds(s).length && !(ui.slotOpen || {})[i];
+        if (empty) {
+          const emptyIdx = d.slots.map((x, j) => !slotIds(x).length && !(ui.slotOpen || {})[j] ? j : -1).filter(j => j >= 0);
+          if (emptyIdx[0] !== i) return '';
+          const left = emptyIdx.length;
+          return `<button class="card slot-add" data-slotopen="${i}"><b>+ Add a bey</b><span class="muted small">${left === 3 ? 'All 3 slots empty' : left === 1 ? 'Last slot' : left + ' slots left'} · or use ⚡ above</span></button>`;
+        }
+        return `<div class="card slot" data-n="${i + 1}">
         <div class="row between"><div class="seg"><button data-mode="${i}:bx" aria-pressed="${s.mode === 'bx'}">BX / UX</button><button data-mode="${i}:cx" aria-pressed="${s.mode === 'cx'}">CX</button></div></div>
         ${slotIds(s).length ? `<div class="row" style="gap:0;min-height:30px">${slotIds(s).map(id => img(part(id).img, '', 'thumb-sm')).join('')}</div>` : ''}
         <div class="bey">${esc(slotName(s)) || '<span class="muted">Empty slot</span>'}</div>
         <div class="muted small">${esc(weight(s))}${s.src ? ' · ' + esc(s.src) : ''}</div>
         ${SLOT_FIELDS[s.mode].filter(([f]) => !slotHidden(s, f)).map(([f, kinds]) =>
           `<label>${FIELD_NAME[f]}<select class="input" data-slot="${i}:${f}">${options(kinds, s.p[f], i)}</select></label>`).join('')}
-      </div>`).join('')}</div>
+      </div>`; }).join('')}</div>
       <div class="section-head"><h2>Combos you can build</h2><button class="btn btn-sm" data-tab="meta">All</button></div>
       ${typeChips([...buildable, ...near])}
       <div class="listhead"><span class="muted small">${byType(buildable).length} you can build</span>${sortPick('cf', comboSorts(), ui.cf.sort || 'rank')}</div>
@@ -1871,6 +1965,7 @@
       ${combos.length ? `<h3>Best combos</h3><div class="list">${combos.slice(0, 8).map(c => comboRow(c)).join('')}</div>` : ''}
       ${combos.length ? `<div class="grid grid-2">${pairCats.map(([ttl, cs]) => pairTable(ttl, pairStats(combos, cs, id))).join('')}</div>` : ''}
       ${isTop ? beycrateBlock(p) : ''}
+      ${qxBlock(p)}
       ${recentHtml(id)}
       <h3>Overview</h3>
       <div class="card stack" style="padding:14px"><p style="margin:0">${overviewText(p, st, combos, win, trend)}</p>
@@ -2458,7 +2553,10 @@
     else if (d.psort) { ui.partsSort = d.psort; renderParts(); }
     else if (d.sline) { ui.setsLine = d.sline; renderSets(); }
     else if (d.sshow) { ui.setsShow = d.sshow; renderSets(); }
-    else if (d.mview) { ui.metaView = d.mview; renderMeta(); }
+    else if (d.slotopen != null) { ui.slotOpen = { ...(ui.slotOpen || {}), [d.slotopen]: true }; renderDecks(); }
+    else if (d.mview) { ui.metaView = d.mview; ui.comboLimit = 20; renderMeta(); }
+    else if (d.qxtab) { ui.qxTab = d.qxtab; renderMeta(); }
+    else if (d.qxall != null) { ui.qxAll = d.qxall === '1'; renderMeta(); }
     else if (d.mcat) { ui.metaCat = d.mcat; renderMeta(); }
     else if (d.cfilter) { ui.comboFilter = d.cfilter; ui.comboLimit = 0; renderMeta(); }
     else if (d.ctype) { ui.comboType = d.ctype; ui.comboLimit = 0; (tab === 'decks' ? renderDecks : renderMeta)(); }
@@ -2467,7 +2565,7 @@
     else if (d.confirmbuy) { const sel = $('buyBey'); addPurchase(d.confirmbuy, sel ? (sel.value === 'all' ? 'all' : +sel.value) : 'all', $('buyNote').value.trim(), { date: $('buyDate').value || today(), price: parsePrice($('buyPrice').value), details: readDetails('buy', {}) }); dlg.close(); }
     else if (d.unbuy) { if (dlg.open) dlg.close(); if (confirm('Remove this purchase and its parts from your collection?')) removePurchase(d.unbuy); }
     else if (d.usecombo) {
-      const c = metaFor().combos.find(x => x.slug === d.usecombo) || (C.creatorPicks || []).map(x => comboFromName(x.name)).find(x => x?.slug === d.usecombo);
+      const c = metaFor().combos.find(x => x.slug === d.usecombo) || (C.creatorPicks || []).map(x => comboFromName(x.name)).find(x => x?.slug === d.usecombo) || (qxView()?.combos || []).map(qxCombo).find(x => x.slug === d.usecombo);
       if (!c) return;
       if (!ui.deck || ui.deck.brand !== brand) ui.deck = newDeck();
       let i = ui.deck.slots.findIndex(s => !Object.keys(s.p).length); if (i < 0) i = 2;
@@ -2486,7 +2584,8 @@
     else if (d.fab) { ui.fabOpen = !ui.fabOpen; renderHome(); }
     else if (t.id === 'logSet' || d.logset) { ui.fabOpen = false; renderHome(); logSetDialog(); }
     else if (t.id === 'logLot' || d.loglot) { ui.fabOpen = false; renderHome(); if (!ui.lot || ui.lot.brand !== brand) ui.lot = { brand, name: '', date: today(), price: '', note: '', q: '', cat: 'all', items: {} }; lotDialog(); }
-    else if (d.ftoggle) { const g = d.ftoggle; ui[g + 'Open'] = !ui[g + 'Open']; (g === 'pf' ? renderParts : renderSets)(); }
+    else if (d.ftoggle) { const g = d.ftoggle; ui[g + 'Open'] = !ui[g + 'Open']; (g === 'pf' ? renderParts : g === 'mf' ? renderMeta : renderSets)(); }
+    else if (d.mfclear) { ui.comboFilter = 'all'; ui.comboType = 'all'; ui.comboLimit = 0; renderMeta(); }
     else if (d.fclear) { const g = d.fclear; ui[g] = ui[g].sort ? { sort: ui[g].sort } : {}; try { localStorage.setItem('beyvault-' + g, JSON.stringify(ui[g])); } catch (x) {} (g === 'pf' ? renderParts : renderSets)(); }
     else if (d.fillprices) fillPricesDialog();
     else if (d.more) { const y = scrollY; if (d.more === 'parts') { ui.partsLimit = (ui.partsLimit || 40) + 60; renderParts(); } else if (d.more === 'combos') { ui.comboLimit = (ui.comboLimit || 20) + 40; renderMeta(); } else { ui.setsLimit = (ui.setsLimit || 24) + 36; renderSets(); } scrollTo(0, y); }
@@ -2527,7 +2626,7 @@
     }
     else if (t.id === 'deckMeta') { ui.deck = bestMetaDeck(true); renderDecks(); toast(ui.deck.note.replace(/<[^>]+>/g, '')); }
     else if (t.id === 'deckShop') { const dd = bestMetaDeck(false); dd.onlyOwned = false; ui.deck = dd; renderDecks(); shopDialog(dd); }
-    else if (t.id === 'deckNew') { ui.deck = newDeck(); renderDecks(); }
+    else if (t.id === 'deckNew') { ui.deck = newDeck(); ui.slotOpen = {}; renderDecks(); }
     else if (t.id === 'deckSave') {
       const dd = ui.deck; const i = S.decks.findIndex(y => y.id === dd.id);
       const copy = JSON.parse(JSON.stringify(dd)); if (i >= 0) S.decks[i] = copy; else S.decks.push(copy);
@@ -2594,7 +2693,7 @@
     S = blank(); enterApp();
   }
   boot();
-  loadMeta(); loadBeyCrate(); loadPrices();
+  loadMeta(); loadBeyCrate(); loadQueueX(); loadPrices();
   // Offline mode: cache the app, data and photos; show when the phone is offline; offer "Install app"
   if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
   const netState = () => { const off = !navigator.onLine; document.documentElement.classList.toggle('offline', off); if (off) setSync('Offline. Changes are saved on this device'); else scheduleSync(); };
