@@ -431,6 +431,9 @@
   // Creator picks: combos named in YouTube videos from Nov 2026 (video descriptions and chapter titles), plus older picks that still hold up
   C.picksUpdated = 'December 2026';
   C.creatorPicks = [
+    { name: 'Wizard Rod 1-60 Narrow', src: 'BeyBase (Blader Kei) · top 5, Xtreme Stadium · Dec 5' },
+    { name: 'Shark Scale 7-60 Rush', src: 'BeyBase (Blader Kei) · top 5, Xtreme Stadium · Dec 5' },
+    { name: 'Knight Shield 2.0 9-60 Free Ball', src: 'BeyBase (Blader Kei) · top 5, Xtreme Stadium · Dec 5' },
     { name: 'Ragna Rage Flow Heavy 1-50 Point', src: 'HobbyTalk Haru Ren · favourite Ragna Rage combo · Dec 15' },
     { name: 'Ragna Rage Flow Free 9-60 Low Orb', src: 'HobbyTalk Haru Ren · favourite Ragna Rage combo · Dec 15' },
     { name: 'Ragna Rage Flow Heavy 1-60 Low Point', src: 'HobbyTalk Haru Ren · favourite Ragna Rage combo · Dec 15' },
