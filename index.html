@@ -311,6 +311,7 @@
   details.contents summary::-webkit-details-marker { display: none; } details.contents[open] summary svg { transform: rotate(90deg); }
   details.contents .beys { margin-top: 4px; }
   /* Phones: bigger tap targets for chips, sort and view buttons */
+  @media (max-width: 560px) { .listhead > .muted { flex: 1; min-width: 0; line-height: 1.3; } .splbl { display: none; } .sortpick select { max-width: 150px; } .vtoggle button { min-width: 34px; padding: 0 8px; } }
   @media (max-width: 560px) { .chip { min-height: 42px; padding: 8px 14px; } .sortpick select { min-height: 42px; } .vtoggle button, .seg button { min-height: 40px; } .fbtn { min-height: 46px; } }
   .chip-own[aria-pressed="true"] { background: var(--pos-soft); border-color: var(--pos); color: var(--pos); }
   .chipsep { flex: none; width: 1px; background: var(--border); margin: 6px 2px; }
@@ -1299,7 +1300,7 @@
       <div class="fsheet-foot">${n ? `<button class="btn btn-sm btn-ghost" data-fclear="${group}">Clear all</button>` : ''}<button class="btn btn-sm btn-primary" data-ftoggle="${group}">Done</button></div></div>`;
   }
   const sortOpts = (opts, val) => { let h = '', open = false; for (const [v, l] of opts) { if (v === '#') { h += (open ? '</optgroup>' : '') + `<optgroup label="${esc(l)}">`; open = true; } else h += `<option value="${v}" ${val === v ? 'selected' : ''}>${esc(l)}</option>`; } return h + (open ? '</optgroup>' : ''); };
-  const sortPick = (group, opts, val, key = 'sort') => `<label class="sortpick">Sort<select class="input" data-fgroup="${group}" data-fkey="${key}" aria-label="Sort">${sortOpts(opts, val)}</select></label>`;
+  const sortPick = (group, opts, val, key = 'sort') => `<label class="sortpick"><span class="splbl">Sort</span><select class="input" data-fgroup="${group}" data-fkey="${key}" aria-label="Sort">${sortOpts(opts, val)}</select></label>`;
   function sortPartsBy(list, how) {
     const price = p => midPrice(p.id), st = p => pStat(p) || {}, cuts = p => st(p).cuts || st(p).comboCuts || 0;
     const nullLast = (f, dir = -1) => list.sort((a, b) => (f(a) == null) - (f(b) == null) || dir * ((f(a) ?? 0) - (f(b) ?? 0)) || byName(a, b));
@@ -1342,7 +1343,7 @@
       ${findBar('partsQ', 'Search parts: Wizard Rod, 1-60, Hexa…', ui.partsQ, 'pf', nOn)}
       <div class="chips"><button class="chip chip-own" data-ownonly="1" aria-pressed="${show === 'owned'}">✓ Owned</button><span class="chipsep"></span>${cats.map(([k, n]) => `<button class="chip" data-pcat="${k}" aria-pressed="${ui.partsCat === k}">${n}</button>`).join('')}</div>
       ${filterSheet('pf', [['show', 'Show', PART_SHOWS], ['type', 'Type', PART_TYPES], ...defs], nOn)}
-      <div class="listhead"><span class="muted small">${list.length} shown · ${inCat.filter(p => qty(p.id)).length} owned${nOn && !ui.pfOpen ? ` · <button class="linkbtn" data-fclear="pf">clear ${nOn} filter${nOn > 1 ? 's' : ''}</button>` : ''}</span><span class="row" style="gap:6px">${viewToggle()}${sortPick('pf', PART_SORTS, ui.pf.sort || ui.partsSort)}</span></div>
+      <div class="listhead"><span class="muted small">${list.length} parts · ${inCat.filter(p => qty(p.id)).length} owned${nOn && !ui.pfOpen ? ` · <button class="linkbtn" data-fclear="pf">clear ${nOn} filter${nOn > 1 ? 's' : ''}</button>` : ''}</span><span class="row" style="gap:6px">${viewToggle()}${sortPick('pf', PART_SORTS, ui.pf.sort || ui.partsSort)}</span></div>
       ${list.length ? `${ui.pview === 'grid' ? `<div class="pgrid">${list.slice(0, ui.partsLimit || 40).map(partCard).join('')}</div>` : `<div class="list">${list.slice(0, ui.partsLimit || 40).map(p => partRow(p)).join('')}</div>`}
         ${list.length > (ui.partsLimit || 40) ? `<button class="btn" data-more="parts" style="width:100%">Show more (${list.length - (ui.partsLimit || 40)} left)</button>` : ''}` : '<div class="card empty">No parts match.</div>'}
       <button class="btn btn-ghost addcustom" id="addCustom">Part not listed? Add a custom part</button>
@@ -1516,7 +1517,7 @@
   }
   function renderMeta() {
     const M = metaFor();
-    const views = [['combos', 'Top combos'], ['local', '🇮🇩 Indonesia'], ['matchup', 'Matchup helper'], ['parts', 'Best parts'], ['gems', 'Off-meta gems'], ['creators', 'Creator picks']];
+    const views = [['combos', 'Top combos'], ['local', 'Indonesia'], ['matchup', 'Matchup helper'], ['parts', 'Best parts'], ['gems', 'Off-meta gems'], ['creators', 'Creator picks']];
     let body = '';
     if (ui.metaView === 'local') body = qxBody();
     else if (!metaReady()) body = '<div class="card empty">Loading live meta…</div>';
