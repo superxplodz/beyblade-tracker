@@ -60,7 +60,7 @@ window.CATALOG = (() => {
     'Dran Sword': ['BX', 'Attack', 34.9, 'R', 'Sword Dran'], 'Hells Scythe': ['BX', 'Balance', 33.7, 'R', 'Scythe Incendio'],
     'Wizard Arrow': ['BX', 'Stamina', 31.8, 'R', 'Arrow Wizard'], 'Knight Shield': ['BX', 'Defense', 32.5, 'R', 'Helm Knight'],
     // Version 2.0 remolds: heavier, separate parts (BeyWarehouse, BeysAndBricks, Mall of Toys). Weights not published yet.
-    'Dran Sword 2.0': ['BX', 'Attack', null, 'R', 'Sword Dran'], 'Wizard Arrow 2.0': ['BX', 'Stamina', null, 'R', 'Arrow Wizard'], 'Knight Shield 2.0': ['BX', 'Defense', null, 'R', 'Helm Knight'], 'Hells Scythe 2.0': ['BX', 'Balance', null, 'R', 'Scythe Incendio'],
+    'Dran Sword 2.0': ['BX', 'Attack', 37.42, 'R', 'Sword Dran'], 'Wizard Arrow 2.0': ['BX', 'Stamina', null, 'R', 'Arrow Wizard'], 'Knight Shield 2.0': ['BX', 'Defense', null, 'R', 'Helm Knight'], 'Hells Scythe 2.0': ['BX', 'Balance', null, 'R', 'Scythe Incendio'],
     'Knight Lance': ['BX', 'Defense', 32.7, 'R', 'Lance Knight'], 'Shark Edge': ['BX', 'Attack', 34.5, 'R', 'Keel Shark'],
     'Leon Claw': ['BX', 'Balance', 31.4, 'R', 'Claw Leon'], 'Viper Tail': ['BX', 'Stamina', 34.6, 'R', 'Tail Viper'],
     'Rhino Horn': ['BX', 'Defense', 32.8, 'R', 'Horn Rhino'], 'Dran Dagger': ['BX', 'Attack', 35.2, 'R', 'Dagger Dran'],
@@ -93,7 +93,7 @@ window.CATALOG = (() => {
     'Shark Scale': ['UX', 'Attack', 37.6, 'R', 'Scale Shark'], 'Tyranno Roar': ['UX', 'Attack', 36.0, 'R', 'Roar Tyranno'],
     'Clock Mirage': ['UX', 'Stamina', 37.7, 'R', 'Mirage Clock'], 'Meteor Dragoon': ['UX', 'Attack', 39.0, 'L', 'Meteoroid Dragoon'],
     'Mummy Curse': ['UX', 'Defense', 37.5, 'R', 'Curse Mummy'], 'Aero Pegasus': ['UX', 'Attack', 38.7, 'R', ''],
-    'Wyvern Hover': ['UX', 'Defense', 34.9, 'R', 'Hover Wyvern'], 'Orochi Cluster': ['UX', 'Attack', null, 'R', 'Coil Orochi'],
+    'Wyvern Hover': ['UX', 'Defense', 34.9, 'R', 'Hover Wyvern'], 'Orochi Cluster': ['UX', 'Attack', 36.62, 'R', 'Coil Orochi'],
     'Shark Gill': ['BX', 'Stamina', 29.9, 'R', 'Gill Shark'],
     // Ratchet-integrated blades (Unique Line Expand): no separate ratchet
     'Bullet Griffon': ['UX', 'Balance', 38.5, 'R', 'Rocket Griffon', true], 'Glory Valkyrie': ['UX', 'Attack', 39.5, 'R', 'Glory Valkerion', true],
