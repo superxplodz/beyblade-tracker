@@ -377,8 +377,13 @@
   .listhead.mhead .sortpick { margin-left: auto; }
   .foldprev { flex-basis: 100%; order: 9; color: var(--muted); font-size: .82rem; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
   details.fold[open] .foldprev { display: none; }
-  .fab { position: fixed; right: 16px; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 40; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+  /* Bottom-left, so it never covers the + buttons on the right of Parts rows */
+  .fab { position: fixed; left: 16px; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 40; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+  .fab .fab-item { align-items: flex-start; }
   .fab-btn { width: 56px; height: 56px; border-radius: 50%; border: 0; background: var(--accent); color: #fff; font-size: 30px; line-height: 1; box-shadow: 0 6px 18px rgba(0,0,0,.3); cursor: pointer; }
+  .fab-btn.wide { width: auto; height: 52px; padding: 0 18px 0 14px; border-radius: 26px; font-size: var(--fs-sm); font-weight: 800; display: inline-flex; align-items: center; gap: 6px; }
+  .fab-btn.wide span { font-size: 26px; line-height: 1; }
+  #tab-home, #tab-parts, #tab-sets, #tab-meta, #tab-decks { padding-bottom: 72px; }
   .fab-item { display: flex; flex-direction: column; align-items: flex-end; padding: 10px 14px; border-radius: var(--r-md); border: 1px solid var(--border); background: var(--surface); color: var(--text); box-shadow: 0 6px 18px rgba(0,0,0,.25); cursor: pointer; font: inherit; }
   .fab-item b { font-size: var(--fs-sm); } .fab-item span { font-size: var(--fs-xs); color: var(--muted); }
   @media (min-width: 900px) { .fab { bottom: 24px; } }
@@ -1189,7 +1194,8 @@
       ${img(setImg(p), p.img)}<div class="main" data-gotoset="${esc(p.code)}"><div class="name">${esc(p.code)} ${esc(p.name)}</div><div class="sub">${esc(p.beys.map(b => b.name).join(' · '))}</div></div>
       <button class="btn btn-sm" data-want="${esc(p.id)}">Remove</button></div>`).join('')}</div>`;
     if (wish.length) h += `<div class="section-head"><h2>Wishlist</h2>${wish.length > 3 ? `<button class="btn btn-sm" data-showwish="1">All ${wish.length}</button>` : ''}</div><div class="list">${wish.slice(0, 3).map(p => partRow(p)).join('')}</div>`;
-    h += `<div class="section-head" id="purchases"><h2>Purchases</h2>${spentAll ? `<span class="muted small">Spent <b style="color:var(--text)">${rp(spentAll)}</b>${noPrice.length ? ` (${noPrice.length} without price)` : ''}</span>` : ''}</div>`;
+    h += `<div class="section-head" id="purchases"><h2>Purchases</h2>${spentAll ? `<span class="muted small">Spent <b style="color:var(--text)">${rp(spentAll)}</b>${noPrice.length ? ` (${noPrice.length} without price)` : ''}</span>` : ''}</div>
+      <div class="row" style="gap:8px;margin-bottom:12px"><button class="btn btn-primary" data-logset="1" style="flex:1">+ Log a set</button><button class="btn" data-loglot="1" style="flex:1">+ Loose parts</button></div>`;
     const gaps = purchases.map(x => [x, missingFromBuy(x)]).filter(([, m]) => m.length);
     if (gaps.length) h += `<div class="card" style="margin-bottom:12px"><div class="name" style="font-weight:700">Missing from the box</div>
       <p class="muted" style="margin:4px 0 8px;font-size:14px">These sets were logged before the catalogue listed everything inside.</p>
@@ -1232,7 +1238,7 @@
       <div class="list">${sales.map(s => `<div class="item"><div class="main" style="cursor:default"><div class="name">${esc(saleTitle(s))}</div>
         <div class="sub"><span class="tag">${s.price ? 'Sold' : 'Trade'}</span><span>${esc(s.date)}</span><span>${s.parts.length} part${s.parts.length === 1 ? '' : 's'}</span>${s.price ? `<span>${rp(s.price)}</span>` : ''}${s.note ? `<span>${esc(s.note)}</span>` : ''}</div></div>
         <button class="btn btn-sm" data-unsale="${esc(s.id)}">Undo</button></div>`).join('')}</div>`;
-    $('tab-home').innerHTML = foldSections(h) + fabHtml();
+    $('tab-home').innerHTML = foldSections(h);
     document.querySelectorAll('#tab-home details.fold').forEach(d => d.ontoggle = () => { ui.fold[d.dataset.fold] = d.open; try { localStorage.setItem('beyvault-fold', JSON.stringify(ui.fold)); } catch (x) {} });
   }
   // Collection sections start folded: each section head becomes a tap-to-open summary. Open state is remembered.
@@ -1253,7 +1259,9 @@
   }
   const fabHtml = () => `<div class="fab ${ui.fabOpen ? 'open' : ''}">
       ${ui.fabOpen ? `<button class="fab-item" data-logset="1"><b>Log a set</b><span>Box you bought</span></button><button class="fab-item" data-loglot="1"><b>Loose parts</b><span>Lot or single parts</span></button>` : ''}
-      <button class="fab-btn" data-fab="1" aria-label="${ui.fabOpen ? 'Close' : 'Add to collection'}">${ui.fabOpen ? '×' : '+'}</button></div>`;
+      <button class="fab-btn ${ui.fabOpen ? '' : 'wide'}" data-fab="1" aria-label="${ui.fabOpen ? 'Close' : 'Add a purchase'}">${ui.fabOpen ? '×' : '<span aria-hidden="true">+</span> Add purchase'}</button></div>`;
+  // The add button lives outside the tabs so it shows on every tab
+  function renderFab() { let el = $('fabRoot'); if (!el) { el = document.createElement('div'); el.id = 'fabRoot'; document.body.appendChild(el); } el.innerHTML = $('app').hidden ? '' : fabHtml(); }
 
   // ---------- Tab: parts ----------
   // ---- Extra filters (Parts and Sets). Each: [key, label, [[value, label, test(x)]...]]; first option = no filter
@@ -2473,6 +2481,7 @@
     document.querySelectorAll('nav [data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab));
     for (const t of TABS) $('tab-' + t).hidden = t !== tab;
     ({ home: renderHome, parts: renderParts, sets: renderSets, meta: renderMeta, decks: renderDecks })[tab]();
+    renderFab();
     setHdr();
     if (ui.scanPending && metaReady() && PRICES) { ui.scanPending = false; scanListDialog(); }
   }
@@ -2581,9 +2590,9 @@
       try { d.theme === 'auto' ? localStorage.removeItem('beyvault-theme') : localStorage.setItem('beyvault-theme', d.theme); } catch (x) {} settingsDialog(); }
     else if (t.id === 'settingsBtn') settingsDialog();
     else if (t.id === 'addCustom') customDialog();
-    else if (d.fab) { ui.fabOpen = !ui.fabOpen; renderHome(); }
-    else if (t.id === 'logSet' || d.logset) { ui.fabOpen = false; renderHome(); logSetDialog(); }
-    else if (t.id === 'logLot' || d.loglot) { ui.fabOpen = false; renderHome(); if (!ui.lot || ui.lot.brand !== brand) ui.lot = { brand, name: '', date: today(), price: '', note: '', q: '', cat: 'all', items: {} }; lotDialog(); }
+    else if (d.fab) { ui.fabOpen = !ui.fabOpen; renderFab(); }
+    else if (t.id === 'logSet' || d.logset) { ui.fabOpen = false; renderFab(); logSetDialog(); }
+    else if (t.id === 'logLot' || d.loglot) { ui.fabOpen = false; renderFab(); if (!ui.lot || ui.lot.brand !== brand) ui.lot = { brand, name: '', date: today(), price: '', note: '', q: '', cat: 'all', items: {} }; lotDialog(); }
     else if (d.ftoggle) { const g = d.ftoggle; ui[g + 'Open'] = !ui[g + 'Open']; (g === 'pf' ? renderParts : g === 'mf' ? renderMeta : renderSets)(); }
     else if (d.mfclear) { ui.comboFilter = 'all'; ui.comboType = 'all'; ui.comboLimit = 0; renderMeta(); }
     else if (d.fclear) { const g = d.fclear; ui[g] = ui[g].sort ? { sort: ui[g].sort } : {}; try { localStorage.setItem('beyvault-' + g, JSON.stringify(ui[g])); } catch (x) {} (g === 'pf' ? renderParts : renderSets)(); }

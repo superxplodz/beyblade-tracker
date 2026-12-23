@@ -115,6 +115,7 @@ Read this first. It is the compacted history of the project so a new session can
 - Wishlist star moved into the part dialog (`.wishbtn`, updates itself on click).
 - Collection hero (`.hero-c`): 3 count boxes (`.hstat`; `.stat` is taken by the deck stat bars), then a `details.moneyrow` "Spent · Worth" that opens the money tiles, then Completion.
 - Shortcuts are one swipeable row (`.shortcuts.swipe`). Log a set and Loose parts moved to a floating + (`fabHtml()`, `ui.fabOpen`, `data-logset` / `data-loglot`).
+- 2026-12-23: he couldn't find it. The button is now a labelled "+ Add purchase" pill on every tab (`renderFab()` into `#fabRoot`, called from `render()`), bottom-left so it never covers the Parts row + buttons. Purchases section also has Log a set / Loose parts buttons again.
 - `foldSections()` turns every Collection section head into a tap-to-open `details.fold`. Open state per section title in localStorage `beyvault-fold` (`ui.fold`). All start closed.
 
 ## Parts and Sets polish (2026-12-21 evening)
