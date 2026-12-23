@@ -1,0 +1,18 @@
+name: Syntax check
+on:
+  push:
+    paths: ['*.js', 'index.html', '*.json']
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - name: Check JS, inline script and JSON
+        run: |
+          for f in data.js colors.js extras.js sw.js scripts/*.mjs; do node --check "$f"; done
+          node -e "const h=require('fs').readFileSync('index.html','utf8');const s=[...h.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).sort((a,b)=>b.length-a.length)[0];require('fs').writeFileSync('/tmp/app.js',s)" && node --check /tmp/app.js
+          for f in *.json; do node -e "JSON.parse(require('fs').readFileSync('$f','utf8'))" || { echo "bad JSON: $f"; exit 1; }; done
+          node -e "global.window=global;for(const f of ['data.js','colors.js','extras.js'])eval(require('fs').readFileSync(f,'utf8'));const C=window.CATALOG;if(!C.msrp||!C.creatorPicks||!C.releases)throw new Error('extras.js did not finish loading');console.log('catalog ok')"
