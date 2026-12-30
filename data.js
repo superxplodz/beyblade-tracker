@@ -320,6 +320,8 @@ window.CATALOG = (() => {
     ['BX-00', 'Booster Cyclops Eye 7-55FB Metal Coat: Green', ['Cyclops Eye|7-55|FB']],
     ['UX-00', 'Booster Meteor Dragoon 3-70J Metal Coat: Orange', ['Meteor Dragoon|3-70|J']],
     ['BX-00', 'String Launcher (White×Gold)', [], ['acc:String Launcher']],
+    // CoroCoro Sept 2026 mail-order (BeyWarehouse, toy-people, beycommunity). No exact ship date published, so undated.
+    ['UX-00', 'CoroCoro: Clock Mirage 4-55S Metal Coat: Black (Fate Rewinder Ver.)', ['Clock Mirage|4-55|S'], null, { limited: true }],
   ];
 
   // ---------- Hasbro ----------

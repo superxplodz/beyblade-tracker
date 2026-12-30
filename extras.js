@@ -128,7 +128,8 @@
     'tt|BX-39#1': 'Yellow', 'tt|BX-39#2': 'Green',
     'tt|BX-48#0': 'Black', 'tt|BX-48#1': 'Blue', 'tt|BX-48#2': 'Black', 'tt|BX-48#3': 'Gold', 'tt|BX-48#4': 'Red',
     'tt|BX-50#1': 'Black', 'tt|BX-50#2': 'White / green', 'tt|BX-50#3': 'Red', 'tt|BX-50#4': 'Gold', 'tt|BX-50#5': 'Purple',
-    'tt|BX-55#0': 'Silver / clear green', 'tt|BX-55#1': 'Silver?', 'tt|BX-55#2': 'Gold?', 'tt|BX-55#3': 'Blue?', 'tt|BX-55#4': 'Red?', 'tt|BX-55#5': 'Lime green?',
+    // BX-55 checked after release (2026-12-30): BeybladeHub photos plus retailer listings. 03 rests on the photo only.
+    'tt|BX-55#0': 'Silver / clear green', 'tt|BX-55#1': 'Silver / white', 'tt|BX-55#2': 'Gold / black?', 'tt|BX-55#3': 'Blue', 'tt|BX-55#4': 'Red / silver', 'tt|BX-55#5': 'Lime green',
     'tt|UX-05#0': 'Purple', 'tt|UX-05#1': 'Black', 'tt|UX-05#2': 'Yellow',
     'tt|UX-12#0': 'Pink / purple', 'tt|UX-12#1': 'Green', 'tt|UX-12#2': 'Blue', 'tt|UX-12#3': 'Yellow', 'tt|UX-12#4': 'Black', 'tt|UX-12#5': 'Red',
     'tt|UX-16#0': 'Teal / green', 'tt|UX-16#1': 'Black / silver', 'tt|UX-16#2': 'Pink / yellow',
