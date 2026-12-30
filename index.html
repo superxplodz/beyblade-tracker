@@ -660,6 +660,14 @@
   const bcSlug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   // Window for a region. All-time exists for WBO only, so other regions fall back to 12 months.
   function bcKey(win, r = ui.bcRegion) { if (r === 'all') return BC ? BC_WIN[win] : null; const d = BC?.data?.[r]; if (!d) return null; const k = BC_WIN[win]; return d[k] ? k : win === 'all' && d['12m'] ? '12m' : null; }
+  // Pages without a deck total (BeyCrate dropped it on 26 Dec 2026): work it out from decks / share, or every blended share is wildly wrong
+  function fillBcTotals(d) {
+    for (const r of Object.values(d?.data || {})) for (const X of Object.values(r)) if (!X.decks) {
+      const k = X.blades.filter(b => b.decks && b.share), s = k.reduce((t, b) => t + b.share, 0);
+      if (s) X.decks = Math.round(k.reduce((t, b) => t + b.decks, 0) / s * 100);
+    }
+    return d;
+  }
   // All regions as one page: podium decks added up, shares and 1st rates weighted by decks
   function bcBlend(pages) {
     pages = pages.filter(Boolean); if (!pages.length) return null;
@@ -848,7 +856,7 @@
     try { const r = await fetch('meta-queuex.json?t=' + Math.floor(Date.now() / 36e5), { cache: 'no-cache' }); if (r.ok) { QX = await r.json(); if (!$('app').hidden && tab === 'meta') render(); } } catch (e) {}
   }
   async function loadBeyCrate() {
-    try { const r = await fetch('meta-beycrate.json?t=' + Math.floor(Date.now() / 36e5), { cache: 'no-cache' }); if (r.ok) { BC = await r.json(); metaCache = {}; if (!$('app').hidden) render(); } } catch (e) {}
+    try { const r = await fetch('meta-beycrate.json?t=' + Math.floor(Date.now() / 36e5), { cache: 'no-cache' }); if (r.ok) { BC = fillBcTotals(await r.json()); metaCache = {}; if (!$('app').hidden) render(); } } catch (e) {}
   }
 
   // ---------- Saving ----------
@@ -1031,7 +1039,7 @@
   function metaStamp() {
     const A = META?.windows?.[ui.win], k = bcKey(ui.win), B = k ? bcWin(ui.win) : null;
     const bw = A ? `BEYWATCH ${A.tournaments?.toLocaleString() || '?'} events, to ${esc(A.updated || '')}` : ui.win === '14d' ? 'BEYWATCH has no 14-day view, so this is BeyCrate only' : '';
-    const bc = B ? `<a href="https://meta.beycrate.com" target="_blank" rel="noopener">BeyCrate</a> ${(B.tournaments || 0).toLocaleString()} events, ${(B.decks || 0).toLocaleString()} podiums (USA/Canada, Germany, UK${win12(k)})` : '';
+    const bc = B ? `<a href="https://meta.beycrate.com" target="_blank" rel="noopener">BeyCrate</a> ${B.tournaments ? B.tournaments.toLocaleString() + ' events, ' : ''}${(B.decks || 0).toLocaleString()} podiums (USA/Canada, Germany, UK${win12(k)})` : '';
     const out = ui.metaSrc === 'bw' ? bw : ui.metaSrc === 'bc' ? bc : [bw, bc].filter(Boolean).join(' · ');
     return out ? `<b>${esc(WIN_NAME[ui.win])}</b> · ${out}${B?.range ? ` (${esc(B.range)})` : ''}` : 'Live meta not loaded yet';
   }

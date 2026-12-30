@@ -188,8 +188,9 @@ Read this first. It is the compacted history of the project so a new session can
 ## Update 2026-12-30
 - Prices: Tokopedia scan of the scan list and every numbered TT set, run in the built-in browser with hidden iframes (4 workers, about 8 s per search). Keys with no clean match keep their old rows. CX-11 and UX-18 left alone (only outliers found).
 - Tokopedia traps: **Bikyu Toys lists 50% deposits ("Surat PO") as the price**, so read the description for the total. Hurricane Hobby prices (titles with ~) look like the cheapest variant, not the full set.
-- Shopee and Facebook not scanned: Claude in Chrome was not connected. Same reason the weekly task skipped them on 16 and 21 Dec.
+- Shopee and Facebook scanned later the same day once Claude in Chrome connected. Shopee shows a CAPTCHA after about 32 searches in a row, so keep runs near 25 and do the scan list first. Not reached: 4-60, 5-80, 9-65, Turbo, over and assist blades, winder L, launcher grip, BX-55, UX-22. Shopee prices from Hurricane Hobby (Denpasar, titles with ~) are the cheapest variant too.
 - BX-55 colours confirmed after release (BeybladeHub photos + retailers). 03 Leon Fang "Gold / black?" rests on the photo only. The Fabel'd sheet still has no BX-55, UX-22 or Horus Shatter.
 - Added UX-00 Clock Mirage 4-55S Metal Coat: Black (CoroCoro Sept 2026 mail-order, 2,600 yen including shipping). Undated.
 - No 2027 Takara Tomy release is official yet. WBO thread mentions UX-23 (Jan) and CX-21 (Feb): single source, not added. BEYWATCH lists Hasbro G4711 Tread Hedgehog NJ 4-55LF (1 Dec): single source, not added.
 - The weekly task now finds git by itself in the newest GitHubDesktop\app-* folder.
+- **BeyCrate dropped its deck total on 26 Dec** (summary line is now "89 tournaments, 11 Dec to 24 Dec"). Blended shares showed as 3600% and nearly every blade became tier X. `fetch-beycrate.mjs` reads the new line and derives decks from each blade's decks / share; `fillBcTotals()` in index.html does the same for files without a total. If a podium share ever tops 100%, check this first.

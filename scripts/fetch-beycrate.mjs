@@ -40,6 +40,11 @@ function parse(html, tag = '') {
   // Summary line under the period menu: "<range> · 84 tournaments · 244 podium decks" (all-time has no range)
   const sum = body.match(/(?:(\d{1,2} [A-Z][a-z]{2}(?: \d{4})? [–-] \d{1,2} [A-Z][a-z]{2}(?: \d{4})?) · )?([\d,]+) tournaments · ([\d,]+) podium decks/);
   out.range = sum?.[1] || null; out.tournaments = num(sum?.[2]); out.decks = num(sum?.[3]);
+  // Since 26 Dec 2026 period pages say "89 tournaments, 11 Dec to 24 Dec" and give no deck total
+  if (!sum) {
+    const s2 = body.match(/([\d,]+) tournaments, (\d{1,2} [A-Z][a-z]{2}(?: \d{4})?) to (\d{1,2} [A-Z][a-z]{2}(?: \d{4})?)/);
+    if (s2) { out.tournaments = num(s2[1]); out.range = `${s2[2]} – ${s2[3]}`; }
+  }
   if (process.env.DEBUG) console.log('DEBUG', tag, '\n', body.slice(0, 2500), '\nROW', (html.split('<li data-rank="')[1] || '').slice(0, 3000));
   const rows = html.split('<li data-rank="').slice(1);
   for (const raw of rows) {
@@ -72,6 +77,12 @@ function parse(html, tag = '') {
       firstVsTypical: frM ? frM[1] : null,
       move, combos,
     });
+  }
+  // No total on the page: work it out from the blades (decks / share), which agree with each other
+  if (!out.decks) {
+    const k = out.blades.filter(b => b.decks && b.share);
+    const share = k.reduce((t, b) => t + b.share, 0);
+    if (share) out.decks = Math.round(k.reduce((t, b) => t + b.decks, 0) / share * 100);
   }
   return out;
 }
